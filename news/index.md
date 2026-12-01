@@ -1,6 +1,6 @@
 # Changelog
 
-## boe (development version)
+## boe 0.4.1
 
 - Download failures caused by an HTTP error status (for example a 404
   after the Bank of England moves a file) are now reported with the

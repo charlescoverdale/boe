@@ -11,7 +11,7 @@ daily from late 1993; real zero-coupon yields from 1985."></head><body>
 
     <a class="navbar-brand me-2" href="../index.html">boe</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.4.0.9000</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.4.1</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -119,9 +119,9 @@ daily from late 1993; real zero-coupon yields from 1985.</p>
 <span class="r-in"><span><span class="co"># 10-year nominal gilt yield since 2020</span></span></span>
 <span class="r-in"><span><span class="fu">boe_yield_curve</span><span class="op">(</span>from <span class="op">=</span> <span class="st">"2020-01-01"</span>, maturity <span class="op">=</span> <span class="st">"10yr"</span><span class="op">)</span></span></span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">ℹ</span> Downloading from Bank of England</span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BB00;">✔</span> Downloading from Bank of England <span style="color: #B2B2B2;">[476ms]</span></span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BB00;">✔</span> Downloading from Bank of England <span style="color: #B2B2B2;">[542ms]</span></span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> # BoE [boe_yield_curve]: 1 series [IUDMNPY] · 1737 obs · 2020-01-01 to 2026-11-19 · freq=daily</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> # BoE [boe_yield_curve]: 1 series [IUDMNPY] · 1746 obs · 2020-01-01 to 2026-12-01 · freq=daily</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>            date maturity yield_pct</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 1    2020-01-02     10yr    0.8523</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 2    2020-01-03     10yr    0.8094</span>
@@ -1860,13 +1860,22 @@ daily from late 1993; real zero-coupon yields from 1985.</p>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 1735 2026-11-12     10yr    5.2514</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 1736 2026-11-13     10yr    5.3011</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 1737 2026-11-16     10yr    5.3151</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 1738 2026-11-17     10yr    5.3520</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 1739 2026-11-18     10yr    5.2680</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 1740 2026-11-19     10yr    5.2885</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 1741 2026-11-20     10yr    5.2072</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 1742 2026-11-23     10yr    5.1793</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 1743 2026-11-24     10yr    5.1531</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 1744 2026-11-25     10yr    5.0986</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 1745 2026-11-26     10yr    5.1242</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 1746 2026-11-27     10yr    5.1560</span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># Full nominal curve</span></span></span>
 <span class="r-in"><span><span class="fu">boe_yield_curve</span><span class="op">(</span>from <span class="op">=</span> <span class="st">"2020-01-01"</span><span class="op">)</span></span></span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">ℹ</span> Downloading from Bank of England</span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BB00;">✔</span> Downloading from Bank of England <span style="color: #B2B2B2;">[810ms]</span></span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BB00;">✔</span> Downloading from Bank of England <span style="color: #B2B2B2;">[720ms]</span></span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> # BoE [boe_yield_curve]: 3 series [IUDSNPY,IUDMNPY,IUDLNPY] · 5211 obs · 2020-01-01 to 2026-11-19 · freq=daily</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> # BoE [boe_yield_curve]: 3 series [IUDSNPY,IUDMNPY,IUDLNPY] · 5238 obs · 2020-01-01 to 2026-12-01 · freq=daily</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>            date maturity yield_pct</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 1    2020-01-02     10yr    0.8523</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 2    2020-01-02     20yr    1.1599</span>
@@ -7079,13 +7088,40 @@ daily from late 1993; real zero-coupon yields from 1985.</p>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 5209 2026-11-16     10yr    5.3151</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 5210 2026-11-16     20yr    5.6042</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 5211 2026-11-16      5yr    4.9734</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 5212 2026-11-17     10yr    5.3520</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 5213 2026-11-17     20yr    5.6498</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 5214 2026-11-17      5yr    5.0000</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 5215 2026-11-18     10yr    5.2680</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 5216 2026-11-18     20yr    5.5624</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 5217 2026-11-18      5yr    4.9244</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 5218 2026-11-19     10yr    5.2885</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 5219 2026-11-19     20yr    5.5835</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 5220 2026-11-19      5yr    4.9407</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 5221 2026-11-20     10yr    5.2072</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 5222 2026-11-20     20yr    5.5124</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 5223 2026-11-20      5yr    4.8697</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 5224 2026-11-23     10yr    5.1793</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 5225 2026-11-23     20yr    5.4656</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 5226 2026-11-23      5yr    4.8630</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 5227 2026-11-24     10yr    5.1531</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 5228 2026-11-24     20yr    5.4353</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 5229 2026-11-24      5yr    4.8494</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 5230 2026-11-25     10yr    5.0986</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 5231 2026-11-25     20yr    5.4568</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 5232 2026-11-25      5yr    4.7549</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 5233 2026-11-26     10yr    5.1242</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 5234 2026-11-26     20yr    5.4581</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 5235 2026-11-26      5yr    4.7953</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 5236 2026-11-27     10yr    5.1560</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 5237 2026-11-27     20yr    5.4171</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 5238 2026-11-27      5yr    4.8496</span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># Real yields</span></span></span>
 <span class="r-in"><span><span class="fu">boe_yield_curve</span><span class="op">(</span>from <span class="op">=</span> <span class="st">"2020-01-01"</span>, type <span class="op">=</span> <span class="st">"real"</span>, measure <span class="op">=</span> <span class="st">"zero_coupon"</span><span class="op">)</span></span></span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">ℹ</span> Downloading from Bank of England</span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BB00;">✔</span> Downloading from Bank of England <span style="color: #B2B2B2;">[706ms]</span></span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BB00;">✔</span> Downloading from Bank of England <span style="color: #B2B2B2;">[766ms]</span></span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> # BoE [boe_yield_curve]: 3 series [IUDSRZC,IUDMRZC,IUDLRZC] · 5211 obs · 2020-01-01 to 2026-11-19 · freq=daily</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> # BoE [boe_yield_curve]: 3 series [IUDSRZC,IUDMRZC,IUDLRZC] · 5238 obs · 2020-01-01 to 2026-12-01 · freq=daily</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>            date maturity yield_pct</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 1    2020-01-02     10yr   -2.4368</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 2    2020-01-02     20yr   -2.0833</span>
@@ -12298,6 +12334,33 @@ daily from late 1993; real zero-coupon yields from 1985.</p>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 5209 2026-11-16     10yr    2.1597</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 5210 2026-11-16     20yr    2.5885</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 5211 2026-11-16      5yr    1.5906</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 5212 2026-11-17     10yr    2.2003</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 5213 2026-11-17     20yr    2.6378</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 5214 2026-11-17      5yr    1.6160</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 5215 2026-11-18     10yr    2.1242</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 5216 2026-11-18     20yr    2.5672</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 5217 2026-11-18      5yr    1.5341</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 5218 2026-11-19     10yr    2.1224</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 5219 2026-11-19     20yr    2.5590</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 5220 2026-11-19      5yr    1.5401</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 5221 2026-11-20     10yr    2.0963</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 5222 2026-11-20     20yr    2.5443</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 5223 2026-11-20      5yr    1.5158</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 5224 2026-11-23     10yr    2.0877</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 5225 2026-11-23     20yr    2.5064</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 5226 2026-11-23      5yr    1.5383</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 5227 2026-11-24     10yr    2.0671</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 5228 2026-11-24     20yr    2.4954</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 5229 2026-11-24      5yr    1.5140</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 5230 2026-11-25     10yr    2.0625</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 5231 2026-11-25     20yr    2.4996</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 5232 2026-11-25      5yr    1.5248</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 5233 2026-11-26     10yr    2.0962</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 5234 2026-11-26     20yr    2.5153</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 5235 2026-11-26      5yr    1.5828</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 5236 2026-11-27     10yr    2.1337</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 5237 2026-11-27     20yr    2.5317</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 5238 2026-11-27      5yr    1.6390</span>
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/base/options.html" class="external-link">options</a></span><span class="op">(</span><span class="va">op</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="co"># }</span></span></span>
 <span class="r-in"><span></span></span>

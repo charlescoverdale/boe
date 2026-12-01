@@ -67,9 +67,9 @@ op <- options(boe.cache_dir = tempdir())
 # Bank Rate since 2000
 boe_bank_rate(from = "2000-01-01")
 #> ℹ Downloading from Bank of England
-#> ✔ Downloading from Bank of England [1.2s]
+#> ✔ Downloading from Bank of England [1.8s]
 #> 
-#> # BoE [boe_bank_rate]: 1 series [IUDBEDR] · 6792 obs · 2000-01-01 to 2026-11-19 · freq=daily
+#> # BoE [boe_bank_rate]: 1 series [IUDBEDR] · 6801 obs · 2000-01-01 to 2026-12-01 · freq=daily
 #>            date rate_pct
 #> 1    2000-01-04     5.50
 #> 2    2000-01-05     5.50
@@ -6863,13 +6863,22 @@ boe_bank_rate(from = "2000-01-01")
 #> 6790 2026-11-13     4.00
 #> 6791 2026-11-16     4.00
 #> 6792 2026-11-17     4.00
+#> 6793 2026-11-18     4.00
+#> 6794 2026-11-19     4.00
+#> 6795 2026-11-20     4.00
+#> 6796 2026-11-23     4.00
+#> 6797 2026-11-24     4.00
+#> 6798 2026-11-25     4.00
+#> 6799 2026-11-26     4.00
+#> 6800 2026-11-27     4.00
+#> 6801 2026-11-30     4.00
 
 # Monthly average
 boe_bank_rate(from = "2020-01-01", frequency = "monthly")
 #> ℹ Downloading from Bank of England
-#> ✔ Downloading from Bank of England [407ms]
+#> ✔ Downloading from Bank of England [486ms]
 #> 
-#> # BoE [boe_bank_rate]: 1 series [IUMABEDR] · 82 obs · 2020-01-01 to 2026-11-19 · freq=monthly
+#> # BoE [boe_bank_rate]: 1 series [IUMABEDR] · 82 obs · 2020-01-01 to 2026-12-01 · freq=monthly
 #>          date rate_pct
 #> 1  2020-01-31   0.7500
 #> 2  2020-02-29   0.7500

@@ -23,10 +23,10 @@ archive, which extends back as far as 1979 for nominal gilts.
 
 latest <- boe_curve(curve = "nominal", measure = "spot")
 #> ℹ Downloading yield curve archive from Bank of England
-#> ✔ Downloading yield curve archive from Bank of England [470ms]
+#> ✔ Downloading yield curve archive from Bank of England [363ms]
 #> 
 range(latest$date)
-#> [1] "2026-11-02" "2026-11-17"
+#> [1] "2026-11-02" "2026-11-30"
 range(latest$maturity_years)
 #> [1]  0.5 40.0
 ```
@@ -61,10 +61,10 @@ panel <- boe_curve_panel(
   maturities = c(2, 5, 10, 20)
 )
 #> ℹ Downloading nominal monthly yield-curve archive from Bank of England
-#> ✔ Downloading nominal monthly yield-curve archive from Bank of England [376ms]
+#> ✔ Downloading nominal monthly yield-curve archive from Bank of England [561ms]
 #> 
 head(panel)
-#> # BoE [boe_curve_panel]: 1 series [AS_NOMINAL_SPOT] · 6 obs · 2000-01-31 to 2026-10-30 · freq=monthly
+#> # BoE [boe_curve_panel]: 1 series [AS_NOMINAL_SPOT] · 6 obs · 2000-01-31 to 2026-11-30 · freq=monthly
 #>         date       m2       m5      m10      m20
 #> 1 2000-01-31 6.474909 6.286147 5.613887 4.478985
 #> 2 2000-02-29 6.302563 6.010255 5.334982 4.363222
@@ -108,7 +108,7 @@ inflation_fwd <- boe_curve_panel(
   maturities = c(5, 10)
 )
 #> ℹ Downloading inflation monthly yield-curve archive from Bank of England
-#> ✔ Downloading inflation monthly yield-curve archive from Bank of England [424ms]
+#> ✔ Downloading inflation monthly yield-curve archive from Bank of England [760ms]
 #> 
 
 inflation_fwd$five_y_five_y <- (inflation_fwd$m10 * 10 -
@@ -162,12 +162,12 @@ ois <- boe_curve_panel(
   maturities = c(0.5, 1, 2, 5)
 )
 #> ℹ Downloading ois monthly yield-curve archive from Bank of England
-#> ✔ Downloading ois monthly yield-curve archive from Bank of England [245ms]
+#> ✔ Downloading ois monthly yield-curve archive from Bank of England [333ms]
 #> 
 
 mpc <- boe_mpc_decisions(from = "2020-01-01")
 #> ℹ Downloading from Bank of England
-#> ✔ Downloading from Bank of England [416ms]
+#> ✔ Downloading from Bank of England [585ms]
 #> 
 mpc <- data.frame(date = mpc$date, bank_rate = mpc$new_rate_pct)
 
@@ -182,12 +182,12 @@ for (i in seq_along(merged$bank_rate)) {
 }
 tail(merged)
 #>          date     m0.5       m1       m2       m5 bank_rate
-#> 76 2026-05-29 3.837568 3.955861 4.024661 4.078898        NA
 #> 77 2026-06-30 3.810490 3.909603 3.983603 4.027876        NA
 #> 78 2026-07-31 3.877098 4.065922 4.231619 4.339930        NA
 #> 79 2026-08-28 3.901343 4.099172 4.271078 4.378089        NA
 #> 80 2026-09-30 4.069870 4.376078 4.648013 4.735639        NA
 #> 81 2026-10-30 4.163216 4.424215 4.638946 4.668383        NA
+#> 82 2026-11-30 4.357510 4.568368 4.684874 4.592997        NA
 ```
 
 ``` r
@@ -213,7 +213,7 @@ if (requireNamespace("ggplot2", quietly = TRUE)) {
     ggplot2::theme_minimal() +
     ggplot2::theme(legend.position = "bottom")
 }
-#> Warning: Removed 81 rows containing missing values or values outside the scale range
+#> Warning: Removed 82 rows containing missing values or values outside the scale range
 #> (`geom_line()`).
 ```
 
@@ -253,14 +253,14 @@ ois_short  <- boe_curve(curve = "ois", measure = "forward", segment = "short")
 #> 
 latest_day <- ois_short[ois_short$date == max(ois_short$date), ]
 head(latest_day)
-#> # BoE [boe_curve]: 1 series [AS_OIS_FORWARD_SHORT] · 6 obs · 2026-11-02 to 2026-11-17 · freq=daily
-#>           date maturity_years rate_pct
-#> 661 2026-11-17     0.08333333 4.077425
-#> 662 2026-11-17     0.16666667 4.214435
-#> 663 2026-11-17     0.25000000 4.338595
-#> 664 2026-11-17     0.33333333 4.455243
-#> 665 2026-11-17     0.41666667 4.561329
-#> 666 2026-11-17     0.50000000 4.652300
+#> # BoE [boe_curve]: 1 series [AS_OIS_FORWARD_SHORT] · 6 obs · 2026-11-02 to 2026-11-30 · freq=daily
+#>            date maturity_years rate_pct
+#> 1201 2026-11-30     0.08333333 4.159512
+#> 1202 2026-11-30     0.16666667 4.259840
+#> 1203 2026-11-30     0.25000000 4.368958
+#> 1204 2026-11-30     0.33333333 4.475061
+#> 1205 2026-11-30     0.41666667 4.569071
+#> 1206 2026-11-30     0.50000000 4.647403
 ```
 
 ``` r

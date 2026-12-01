@@ -65,9 +65,9 @@ Other interest rates:
 op <- options(boe.cache_dir = tempdir())
 boe_sonia(from = "2020-01-01")
 #> ℹ Downloading from Bank of England
-#> ✔ Downloading from Bank of England [849ms]
+#> ✔ Downloading from Bank of England [649ms]
 #> 
-#> # BoE [boe_sonia]: 1 series [IUDSOIA] · 1737 obs · 2020-01-01 to 2026-11-19 · freq=daily
+#> # BoE [boe_sonia]: 1 series [IUDSOIA] · 1746 obs · 2020-01-01 to 2026-12-01 · freq=daily
 #>            date rate_pct
 #> 1    2020-01-02   0.7125
 #> 2    2020-01-03   0.7110
@@ -1806,6 +1806,15 @@ boe_sonia(from = "2020-01-01")
 #> 1735 2026-11-12   3.9846
 #> 1736 2026-11-13   3.9832
 #> 1737 2026-11-16   3.9833
+#> 1738 2026-11-17   3.9840
+#> 1739 2026-11-18   3.9840
+#> 1740 2026-11-19   3.9841
+#> 1741 2026-11-20   3.9837
+#> 1742 2026-11-23   3.9847
+#> 1743 2026-11-24   3.9861
+#> 1744 2026-11-25   3.9855
+#> 1745 2026-11-26   3.9857
+#> 1746 2026-11-27   3.9859
 options(op)
 # }
 ```
