@@ -2,7 +2,7 @@
 
 > Provides functions to download and tidy statistical data published by the 'Bank of England'.
 
-- Version: 0.4.0
+- Version: 0.4.1
 - Install: `install.packages("boe")`
 - CRAN: https://CRAN.R-project.org/package=boe
 - GitHub: https://github.com/charlescoverdale/boe
