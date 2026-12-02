@@ -64,9 +64,9 @@ Other credit and housing:
 op <- options(boe.cache_dir = tempdir())
 boe_mortgage_approvals(from = "2015-01-01")
 #> ℹ Downloading from Bank of England
-#> ✔ Downloading from Bank of England [415ms]
+#> ✔ Downloading from Bank of England [334ms]
 #> 
-#> # BoE [boe_mortgage_approvals]: 1 series [LPMVTVX] · 142 obs · 2015-01-01 to 2026-12-01 · freq=monthly
+#> # BoE [boe_mortgage_approvals]: 1 series [LPMVTVX] · 142 obs · 2015-01-01 to 2026-12-02 · freq=monthly
 #>           date approvals
 #> 1   2015-01-31     58906
 #> 2   2015-02-28     61434

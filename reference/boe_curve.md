@@ -138,10 +138,10 @@ if (requireNamespace("readxl", quietly = TRUE)) {
   options(op)
 }
 #> ℹ Downloading yield curve archive from Bank of England
-#> ✔ Downloading yield curve archive from Bank of England [308ms]
+#> ✔ Downloading yield curve archive from Bank of England [144ms]
 #> 
 #> ℹ Using cached yield curve archive
-#> ✔ Using cached yield curve archive [9ms]
+#> ✔ Using cached yield curve archive [6ms]
 #> 
 # }
 
