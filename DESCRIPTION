@@ -3,7 +3,8 @@ Title: Download Data from the 'Bank of England' Statistical Database
 Version: 0.4.1
 Authors@R:
     person("Charles", "Coverdale", , "charlesfcoverdale@gmail.com",
-           role = c("aut", "cre"))
+           role = c("aut", "cre"),
+           comment = c(ORCID = "0009-0005-0405-6153"))
 Description: Provides functions to download and tidy statistical data
     published by the 'Bank of England' <https://www.bankofengland.co.uk>.
     Covers Bank Rate, 'SONIA', gilt yields, exchange rates, mortgage rates,
