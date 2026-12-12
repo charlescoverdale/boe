@@ -69,7 +69,7 @@ op <- options(boe.cache_dir = tempdir())
 # GBP/USD since 2020
 boe_exchange_rate("USD", from = "2020-01-01")
 #> ℹ Downloading from Bank of England
-#> ✔ Downloading from Bank of England [423ms]
+#> ✔ Downloading from Bank of England [831ms]
 #> 
 #> # BoE [boe_exchange_rate]: 1 series [XUDLGBD] · 1755 obs · 2020-01-01 to 2026-12-12 · freq=daily
 #>            date currency   rate
@@ -1832,7 +1832,7 @@ boe_exchange_rate("USD", from = "2020-01-01")
 # Multiple currencies
 boe_exchange_rate(c("USD", "EUR", "JPY"), from = "2020-01-01")
 #> ℹ Downloading from Bank of England
-#> ✔ Downloading from Bank of England [677ms]
+#> ✔ Downloading from Bank of England [928ms]
 #> 
 #> # BoE [boe_exchange_rate]: 3 series [XUDLGBD,XUDLERS,XUDLJYS] · 5265 obs · 2020-01-01 to 2026-12-12 · freq=daily
 #>            date currency     rate
