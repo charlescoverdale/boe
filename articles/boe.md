@@ -1,0 +1,1037 @@
+# Getting started with boe
+
+The **boe** package provides clean, tidy access to data published by the
+Bank of England. No API key is required — data is fetched directly from
+the BoE’s public CSV and Excel endpoints.
+
+## Installation
+
+``` r
+
+install.packages("boe")
+```
+
+## Bank Rate
+
+Bank Rate is the UK’s base interest rate, set by the Monetary Policy
+Committee (MPC). It’s the single most important number in UK monetary
+policy:
+
+``` r
+
+library(boe)
+
+rate <- boe_bank_rate(from = "1997-01-01")
+#> ℹ Downloading from Bank of England
+#> ✔ Downloading from Bank of England [1.5s]
+#> 
+tail(rate)
+#> # BoE [boe_bank_rate]: 1 series [IUDBEDR] · 6 obs · 1997-01-01 to 2026-12-12 · freq=daily
+#>            date rate_pct
+#> 7562 2026-12-03        4
+#> 7563 2026-12-04        4
+#> 7564 2026-12-07        4
+#> 7565 2026-12-08        4
+#> 7566 2026-12-09        4
+#> 7567 2026-12-10        4
+```
+
+``` r
+
+library(ggplot2)
+
+ggplot(rate, aes(x = date, y = rate_pct)) +
+  geom_step(colour = "#1A3A5C", linewidth = 0.6) +
+  annotate("rect", xmin = as.Date("2007-12-01"), xmax = as.Date("2009-06-30"),
+           ymin = -Inf, ymax = Inf, fill = "grey80", alpha = 0.3) +
+  annotate("rect", xmin = as.Date("2020-02-01"), xmax = as.Date("2021-03-31"),
+           ymin = -Inf, ymax = Inf, fill = "grey80", alpha = 0.3) +
+  annotate("text", x = as.Date("2008-09-01"), y = 6.5,
+           label = "GFC", size = 3, colour = "grey40") +
+  annotate("text", x = as.Date("2020-07-01"), y = 6.5,
+           label = "COVID", size = 3, colour = "grey40") +
+  labs(title = "Bank of England Bank Rate",
+       subtitle = "Daily series since MPC independence (1997)",
+       x = NULL, y = "Per cent") +
+  theme_minimal(base_size = 13) +
+  theme(plot.title = element_text(face = "bold"),
+        panel.grid.minor = element_blank())
+```
+
+![](boe_files/figure-html/bank-rate-plot-1.png)
+
+## Exchange rates
+
+Sterling spot rates against major currencies:
+
+``` r
+
+fx <- boe_exchange_rate(c("USD", "EUR"), from = "2016-01-01")
+#> ℹ Downloading from Bank of England
+#> ✔ Downloading from Bank of England [748ms]
+#> 
+head(fx)
+#> # BoE [boe_exchange_rate]: 2 series [XUDLGBD,XUDLERS] · 6 obs · 2016-01-01 to 2026-12-12 · freq=daily
+#>         date currency   rate
+#> 1 2016-01-04      EUR 1.3598
+#> 2 2016-01-05      EUR 1.3661
+#> 3 2016-01-06      EUR 1.3595
+#> 4 2016-01-07      EUR 1.3452
+#> 5 2016-01-08      EUR 1.3330
+#> 6 2016-01-11      EUR 1.3391
+```
+
+``` r
+
+ggplot(fx, aes(x = date, y = rate, colour = currency)) +
+  geom_line(linewidth = 0.5, alpha = 0.8) +
+  geom_vline(xintercept = as.Date("2016-06-23"), linetype = "dashed",
+             colour = "grey50", linewidth = 0.3) +
+  annotate("text", x = as.Date("2016-06-23"), y = max(fx$rate, na.rm = TRUE),
+           label = "Brexit\nreferendum", size = 2.8, colour = "grey40",
+           hjust = -0.1, vjust = 1) +
+  scale_colour_manual(values = c("USD" = "#1A3A5C", "EUR" = "#C0392B")) +
+  labs(title = "Sterling exchange rates",
+       subtitle = "Units of foreign currency per GBP",
+       x = NULL, y = "Rate", colour = NULL) +
+  theme_minimal(base_size = 13) +
+  theme(plot.title = element_text(face = "bold"),
+        legend.position = "bottom",
+        panel.grid.minor = element_blank())
+```
+
+![](boe_files/figure-html/exchange-rates-plot-1.png)
+
+Use
+[`list_exchange_rates()`](https://charlescoverdale.github.io/boe/reference/list_exchange_rates.md)
+to see all available currency pairs.
+
+## Mortgage rates
+
+Monthly quoted mortgage rates across product types:
+
+``` r
+
+mortgages <- boe_mortgage_rates(from = "2010-01-01")
+#> ℹ Downloading from Bank of England
+#> ✔ Downloading from Bank of England [486ms]
+#> 
+head(mortgages)
+#> # BoE [boe_mortgage_rates]: 4 series [IUMBV34,IUMBV37,IUMBV42,IUMTLMV] · 6 obs · 2010-01-01 to 2026-12-12 · freq=monthly
+#>         date      type rate_pct
+#> 1 2010-01-31 2yr_fixed     3.97
+#> 2 2010-02-28 2yr_fixed     3.88
+#> 3 2010-03-31 2yr_fixed     3.92
+#> 4 2010-04-30 2yr_fixed     3.82
+#> 5 2010-05-31 2yr_fixed     3.78
+#> 6 2010-06-30 2yr_fixed     3.67
+```
+
+``` r
+
+type_labels <- c("2yr_fixed" = "2-year fixed",
+                 "3yr_fixed" = "3-year fixed",
+                 "5yr_fixed" = "5-year fixed",
+                 "svr"       = "SVR")
+mortgages$label <- type_labels[mortgages$type]
+mortgages$label <- factor(mortgages$label,
+                          levels = c("SVR", "5-year fixed",
+                                     "3-year fixed", "2-year fixed"))
+
+ggplot(mortgages, aes(x = date, y = rate_pct, colour = label)) +
+  geom_line(linewidth = 0.6) +
+  scale_colour_manual(values = c("SVR" = "#8B5E83",
+                                 "5-year fixed" = "#D4833B",
+                                 "3-year fixed" = "#5A8A6E",
+                                 "2-year fixed" = "#1A3A5C")) +
+  labs(title = "UK quoted mortgage rates",
+       subtitle = "Monthly averages from the Bank of England",
+       x = NULL, y = "Per cent", colour = NULL) +
+  theme_minimal(base_size = 13) +
+  theme(plot.title = element_text(face = "bold"),
+        legend.position = "bottom",
+        panel.grid.minor = element_blank())
+```
+
+![](boe_files/figure-html/mortgage-rates-plot-1.png)
+
+## Mortgage approvals
+
+The number of mortgage approvals is a leading indicator of housing
+market activity:
+
+``` r
+
+approvals <- boe_mortgage_approvals(from = "2005-01-01")
+#> ℹ Downloading from Bank of England
+#> ✔ Downloading from Bank of England [306ms]
+#> 
+head(approvals)
+#> # BoE [boe_mortgage_approvals]: 1 series [LPMVTVX] · 6 obs · 2005-01-01 to 2026-12-12 · freq=monthly
+#>         date approvals
+#> 1 2005-01-31     81622
+#> 2 2005-02-28     86277
+#> 3 2005-03-31     91606
+#> 4 2005-04-30     98458
+#> 5 2005-05-31     94670
+#> 6 2005-06-30     94446
+```
+
+``` r
+
+ggplot(approvals, aes(x = date, y = approvals / 1000)) +
+  geom_line(colour = "#1A3A5C", linewidth = 0.5) +
+  annotate("rect", xmin = as.Date("2007-12-01"), xmax = as.Date("2009-06-30"),
+           ymin = -Inf, ymax = Inf, fill = "grey80", alpha = 0.3) +
+  annotate("rect", xmin = as.Date("2020-03-01"), xmax = as.Date("2020-06-30"),
+           ymin = -Inf, ymax = Inf, fill = "grey80", alpha = 0.3) +
+  labs(title = "UK mortgage approvals for house purchase",
+       subtitle = "Thousands per month",
+       x = NULL, y = "Thousands") +
+  theme_minimal(base_size = 13) +
+  theme(plot.title = element_text(face = "bold"),
+        panel.grid.minor = element_blank())
+```
+
+![](boe_files/figure-html/mortgage-approvals-plot-1.png)
+
+## SONIA
+
+The Sterling Overnight Index Average — the risk-free reference rate that
+underpins most sterling derivatives:
+
+``` r
+
+sonia <- boe_sonia(from = "2018-04-23")
+#> ℹ Downloading from Bank of England
+#> ✔ Downloading from Bank of England [460ms]
+#> 
+tail(sonia)
+#> # BoE [boe_sonia]: 1 series [IUDSOIA] · 6 obs · 2018-04-23 to 2026-12-12 · freq=daily
+#>            date rate_pct
+#> 2178 2026-12-02   3.9859
+#> 2179 2026-12-03   3.9860
+#> 2180 2026-12-04   3.9865
+#> 2181 2026-12-07   3.9857
+#> 2182 2026-12-08   3.9856
+#> 2183 2026-12-09   3.9856
+```
+
+## Consumer credit and money supply
+
+``` r
+
+credit <- boe_consumer_credit(from = "2010-01-01")
+#> ℹ Downloading from Bank of England
+#> ✔ Downloading from Bank of England [396ms]
+#> 
+tail(credit)
+#> # BoE [boe_consumer_credit]: 3 series [LPMBI2O,LPMVZRJ,LPMB4TS] · 6 obs · 2010-01-01 to 2026-12-12 · freq=monthly
+#>           date  type amount_gbp_m
+#> 601 2026-05-31 total       255077
+#> 602 2026-06-30 total       256504
+#> 603 2026-07-31 total       257834
+#> 604 2026-08-31 total       259776
+#> 605 2026-09-30 total       261086
+#> 606 2026-10-31 total       262587
+```
+
+## Searching for series
+
+The package wraps the most commonly used BoE series. To browse what’s
+available:
+
+``` r
+
+boe_search("mortgage")
+#>      code                                       title        category frequency
+#> 1 IUMBV34 Quoted 2-year fixed-rate mortgage (75% LTV) mortgage_market   monthly
+#> 2 IUMBV37 Quoted 3-year fixed-rate mortgage (75% LTV) mortgage_market   monthly
+#> 3 IUMBV42 Quoted 5-year fixed-rate mortgage (75% LTV) mortgage_market   monthly
+#> 4 IUMTLMV      Quoted standard variable rate mortgage mortgage_market   monthly
+#> 5 LPMVTVU Mortgage approvals for house purchase (NSA) mortgage_market   monthly
+#> 6 LPMVTVX  Mortgage approvals for house purchase (SA) mortgage_market   monthly
+#>      unit start_date seasonal_adjustment                 helper
+#> 1 percent 1995-01-01                <NA>     boe_mortgage_rates
+#> 2 percent 1995-01-01                <NA>     boe_mortgage_rates
+#> 3 percent 1995-01-01                <NA>     boe_mortgage_rates
+#> 4 percent 1995-01-01                <NA>     boe_mortgage_rates
+#> 5   count 1993-04-01                 NSA boe_mortgage_approvals
+#> 6   count 1993-04-01                  SA boe_mortgage_approvals
+```
+
+For any series not covered by a dedicated function, fetch it directly by
+its BoE series code:
+
+``` r
+
+boe_get("IUDBEDR", from = "2024-01-01")
+#> ℹ Downloading from Bank of England
+#> ✔ Downloading from Bank of England [33ms]
+#> 
+#> # BoE [boe_get]: 1 series [IUDBEDR] · 747 obs · 2024-01-01 to 2026-12-12
+#>           date    code value
+#> 1   2024-01-02 IUDBEDR  5.25
+#> 2   2024-01-03 IUDBEDR  5.25
+#> 3   2024-01-04 IUDBEDR  5.25
+#> 4   2024-01-05 IUDBEDR  5.25
+#> 5   2024-01-08 IUDBEDR  5.25
+#> 6   2024-01-09 IUDBEDR  5.25
+#> 7   2024-01-10 IUDBEDR  5.25
+#> 8   2024-01-11 IUDBEDR  5.25
+#> 9   2024-01-12 IUDBEDR  5.25
+#> 10  2024-01-15 IUDBEDR  5.25
+#> 11  2024-01-16 IUDBEDR  5.25
+#> 12  2024-01-17 IUDBEDR  5.25
+#> 13  2024-01-18 IUDBEDR  5.25
+#> 14  2024-01-19 IUDBEDR  5.25
+#> 15  2024-01-22 IUDBEDR  5.25
+#> 16  2024-01-23 IUDBEDR  5.25
+#> 17  2024-01-24 IUDBEDR  5.25
+#> 18  2024-01-25 IUDBEDR  5.25
+#> 19  2024-01-26 IUDBEDR  5.25
+#> 20  2024-01-29 IUDBEDR  5.25
+#> 21  2024-01-30 IUDBEDR  5.25
+#> 22  2024-01-31 IUDBEDR  5.25
+#> 23  2024-02-01 IUDBEDR  5.25
+#> 24  2024-02-02 IUDBEDR  5.25
+#> 25  2024-02-05 IUDBEDR  5.25
+#> 26  2024-02-06 IUDBEDR  5.25
+#> 27  2024-02-07 IUDBEDR  5.25
+#> 28  2024-02-08 IUDBEDR  5.25
+#> 29  2024-02-09 IUDBEDR  5.25
+#> 30  2024-02-12 IUDBEDR  5.25
+#> 31  2024-02-13 IUDBEDR  5.25
+#> 32  2024-02-14 IUDBEDR  5.25
+#> 33  2024-02-15 IUDBEDR  5.25
+#> 34  2024-02-16 IUDBEDR  5.25
+#> 35  2024-02-19 IUDBEDR  5.25
+#> 36  2024-02-20 IUDBEDR  5.25
+#> 37  2024-02-21 IUDBEDR  5.25
+#> 38  2024-02-22 IUDBEDR  5.25
+#> 39  2024-02-23 IUDBEDR  5.25
+#> 40  2024-02-26 IUDBEDR  5.25
+#> 41  2024-02-27 IUDBEDR  5.25
+#> 42  2024-02-28 IUDBEDR  5.25
+#> 43  2024-02-29 IUDBEDR  5.25
+#> 44  2024-03-01 IUDBEDR  5.25
+#> 45  2024-03-04 IUDBEDR  5.25
+#> 46  2024-03-05 IUDBEDR  5.25
+#> 47  2024-03-06 IUDBEDR  5.25
+#> 48  2024-03-07 IUDBEDR  5.25
+#> 49  2024-03-08 IUDBEDR  5.25
+#> 50  2024-03-11 IUDBEDR  5.25
+#> 51  2024-03-12 IUDBEDR  5.25
+#> 52  2024-03-13 IUDBEDR  5.25
+#> 53  2024-03-14 IUDBEDR  5.25
+#> 54  2024-03-15 IUDBEDR  5.25
+#> 55  2024-03-18 IUDBEDR  5.25
+#> 56  2024-03-19 IUDBEDR  5.25
+#> 57  2024-03-20 IUDBEDR  5.25
+#> 58  2024-03-21 IUDBEDR  5.25
+#> 59  2024-03-22 IUDBEDR  5.25
+#> 60  2024-03-25 IUDBEDR  5.25
+#> 61  2024-03-26 IUDBEDR  5.25
+#> 62  2024-03-27 IUDBEDR  5.25
+#> 63  2024-03-28 IUDBEDR  5.25
+#> 64  2024-04-02 IUDBEDR  5.25
+#> 65  2024-04-03 IUDBEDR  5.25
+#> 66  2024-04-04 IUDBEDR  5.25
+#> 67  2024-04-05 IUDBEDR  5.25
+#> 68  2024-04-08 IUDBEDR  5.25
+#> 69  2024-04-09 IUDBEDR  5.25
+#> 70  2024-04-10 IUDBEDR  5.25
+#> 71  2024-04-11 IUDBEDR  5.25
+#> 72  2024-04-12 IUDBEDR  5.25
+#> 73  2024-04-15 IUDBEDR  5.25
+#> 74  2024-04-16 IUDBEDR  5.25
+#> 75  2024-04-17 IUDBEDR  5.25
+#> 76  2024-04-18 IUDBEDR  5.25
+#> 77  2024-04-19 IUDBEDR  5.25
+#> 78  2024-04-22 IUDBEDR  5.25
+#> 79  2024-04-23 IUDBEDR  5.25
+#> 80  2024-04-24 IUDBEDR  5.25
+#> 81  2024-04-25 IUDBEDR  5.25
+#> 82  2024-04-26 IUDBEDR  5.25
+#> 83  2024-04-29 IUDBEDR  5.25
+#> 84  2024-04-30 IUDBEDR  5.25
+#> 85  2024-05-01 IUDBEDR  5.25
+#> 86  2024-05-02 IUDBEDR  5.25
+#> 87  2024-05-03 IUDBEDR  5.25
+#> 88  2024-05-07 IUDBEDR  5.25
+#> 89  2024-05-08 IUDBEDR  5.25
+#> 90  2024-05-09 IUDBEDR  5.25
+#> 91  2024-05-10 IUDBEDR  5.25
+#> 92  2024-05-13 IUDBEDR  5.25
+#> 93  2024-05-14 IUDBEDR  5.25
+#> 94  2024-05-15 IUDBEDR  5.25
+#> 95  2024-05-16 IUDBEDR  5.25
+#> 96  2024-05-17 IUDBEDR  5.25
+#> 97  2024-05-20 IUDBEDR  5.25
+#> 98  2024-05-21 IUDBEDR  5.25
+#> 99  2024-05-22 IUDBEDR  5.25
+#> 100 2024-05-23 IUDBEDR  5.25
+#> 101 2024-05-24 IUDBEDR  5.25
+#> 102 2024-05-28 IUDBEDR  5.25
+#> 103 2024-05-29 IUDBEDR  5.25
+#> 104 2024-05-30 IUDBEDR  5.25
+#> 105 2024-05-31 IUDBEDR  5.25
+#> 106 2024-06-03 IUDBEDR  5.25
+#> 107 2024-06-04 IUDBEDR  5.25
+#> 108 2024-06-05 IUDBEDR  5.25
+#> 109 2024-06-06 IUDBEDR  5.25
+#> 110 2024-06-07 IUDBEDR  5.25
+#> 111 2024-06-10 IUDBEDR  5.25
+#> 112 2024-06-11 IUDBEDR  5.25
+#> 113 2024-06-12 IUDBEDR  5.25
+#> 114 2024-06-13 IUDBEDR  5.25
+#> 115 2024-06-14 IUDBEDR  5.25
+#> 116 2024-06-17 IUDBEDR  5.25
+#> 117 2024-06-18 IUDBEDR  5.25
+#> 118 2024-06-19 IUDBEDR  5.25
+#> 119 2024-06-20 IUDBEDR  5.25
+#> 120 2024-06-21 IUDBEDR  5.25
+#> 121 2024-06-24 IUDBEDR  5.25
+#> 122 2024-06-25 IUDBEDR  5.25
+#> 123 2024-06-26 IUDBEDR  5.25
+#> 124 2024-06-27 IUDBEDR  5.25
+#> 125 2024-06-28 IUDBEDR  5.25
+#> 126 2024-07-01 IUDBEDR  5.25
+#> 127 2024-07-02 IUDBEDR  5.25
+#> 128 2024-07-03 IUDBEDR  5.25
+#> 129 2024-07-04 IUDBEDR  5.25
+#> 130 2024-07-05 IUDBEDR  5.25
+#> 131 2024-07-08 IUDBEDR  5.25
+#> 132 2024-07-09 IUDBEDR  5.25
+#> 133 2024-07-10 IUDBEDR  5.25
+#> 134 2024-07-11 IUDBEDR  5.25
+#> 135 2024-07-12 IUDBEDR  5.25
+#> 136 2024-07-15 IUDBEDR  5.25
+#> 137 2024-07-16 IUDBEDR  5.25
+#> 138 2024-07-17 IUDBEDR  5.25
+#> 139 2024-07-18 IUDBEDR  5.25
+#> 140 2024-07-19 IUDBEDR  5.25
+#> 141 2024-07-22 IUDBEDR  5.25
+#> 142 2024-07-23 IUDBEDR  5.25
+#> 143 2024-07-24 IUDBEDR  5.25
+#> 144 2024-07-25 IUDBEDR  5.25
+#> 145 2024-07-26 IUDBEDR  5.25
+#> 146 2024-07-29 IUDBEDR  5.25
+#> 147 2024-07-30 IUDBEDR  5.25
+#> 148 2024-07-31 IUDBEDR  5.25
+#> 149 2024-08-01 IUDBEDR  5.00
+#> 150 2024-08-02 IUDBEDR  5.00
+#> 151 2024-08-05 IUDBEDR  5.00
+#> 152 2024-08-06 IUDBEDR  5.00
+#> 153 2024-08-07 IUDBEDR  5.00
+#> 154 2024-08-08 IUDBEDR  5.00
+#> 155 2024-08-09 IUDBEDR  5.00
+#> 156 2024-08-12 IUDBEDR  5.00
+#> 157 2024-08-13 IUDBEDR  5.00
+#> 158 2024-08-14 IUDBEDR  5.00
+#> 159 2024-08-15 IUDBEDR  5.00
+#> 160 2024-08-16 IUDBEDR  5.00
+#> 161 2024-08-19 IUDBEDR  5.00
+#> 162 2024-08-20 IUDBEDR  5.00
+#> 163 2024-08-21 IUDBEDR  5.00
+#> 164 2024-08-22 IUDBEDR  5.00
+#> 165 2024-08-23 IUDBEDR  5.00
+#> 166 2024-08-27 IUDBEDR  5.00
+#> 167 2024-08-28 IUDBEDR  5.00
+#> 168 2024-08-29 IUDBEDR  5.00
+#> 169 2024-08-30 IUDBEDR  5.00
+#> 170 2024-09-02 IUDBEDR  5.00
+#> 171 2024-09-03 IUDBEDR  5.00
+#> 172 2024-09-04 IUDBEDR  5.00
+#> 173 2024-09-05 IUDBEDR  5.00
+#> 174 2024-09-06 IUDBEDR  5.00
+#> 175 2024-09-09 IUDBEDR  5.00
+#> 176 2024-09-10 IUDBEDR  5.00
+#> 177 2024-09-11 IUDBEDR  5.00
+#> 178 2024-09-12 IUDBEDR  5.00
+#> 179 2024-09-13 IUDBEDR  5.00
+#> 180 2024-09-16 IUDBEDR  5.00
+#> 181 2024-09-17 IUDBEDR  5.00
+#> 182 2024-09-18 IUDBEDR  5.00
+#> 183 2024-09-19 IUDBEDR  5.00
+#> 184 2024-09-20 IUDBEDR  5.00
+#> 185 2024-09-23 IUDBEDR  5.00
+#> 186 2024-09-24 IUDBEDR  5.00
+#> 187 2024-09-25 IUDBEDR  5.00
+#> 188 2024-09-26 IUDBEDR  5.00
+#> 189 2024-09-27 IUDBEDR  5.00
+#> 190 2024-09-30 IUDBEDR  5.00
+#> 191 2024-10-01 IUDBEDR  5.00
+#> 192 2024-10-02 IUDBEDR  5.00
+#> 193 2024-10-03 IUDBEDR  5.00
+#> 194 2024-10-04 IUDBEDR  5.00
+#> 195 2024-10-07 IUDBEDR  5.00
+#> 196 2024-10-08 IUDBEDR  5.00
+#> 197 2024-10-09 IUDBEDR  5.00
+#> 198 2024-10-10 IUDBEDR  5.00
+#> 199 2024-10-11 IUDBEDR  5.00
+#> 200 2024-10-14 IUDBEDR  5.00
+#> 201 2024-10-15 IUDBEDR  5.00
+#> 202 2024-10-16 IUDBEDR  5.00
+#> 203 2024-10-17 IUDBEDR  5.00
+#> 204 2024-10-18 IUDBEDR  5.00
+#> 205 2024-10-21 IUDBEDR  5.00
+#> 206 2024-10-22 IUDBEDR  5.00
+#> 207 2024-10-23 IUDBEDR  5.00
+#> 208 2024-10-24 IUDBEDR  5.00
+#> 209 2024-10-25 IUDBEDR  5.00
+#> 210 2024-10-28 IUDBEDR  5.00
+#> 211 2024-10-29 IUDBEDR  5.00
+#> 212 2024-10-30 IUDBEDR  5.00
+#> 213 2024-10-31 IUDBEDR  5.00
+#> 214 2024-11-01 IUDBEDR  5.00
+#> 215 2024-11-04 IUDBEDR  5.00
+#> 216 2024-11-05 IUDBEDR  5.00
+#> 217 2024-11-06 IUDBEDR  5.00
+#> 218 2024-11-07 IUDBEDR  4.75
+#> 219 2024-11-08 IUDBEDR  4.75
+#> 220 2024-11-11 IUDBEDR  4.75
+#> 221 2024-11-12 IUDBEDR  4.75
+#> 222 2024-11-13 IUDBEDR  4.75
+#> 223 2024-11-14 IUDBEDR  4.75
+#> 224 2024-11-15 IUDBEDR  4.75
+#> 225 2024-11-18 IUDBEDR  4.75
+#> 226 2024-11-19 IUDBEDR  4.75
+#> 227 2024-11-20 IUDBEDR  4.75
+#> 228 2024-11-21 IUDBEDR  4.75
+#> 229 2024-11-22 IUDBEDR  4.75
+#> 230 2024-11-25 IUDBEDR  4.75
+#> 231 2024-11-26 IUDBEDR  4.75
+#> 232 2024-11-27 IUDBEDR  4.75
+#> 233 2024-11-28 IUDBEDR  4.75
+#> 234 2024-11-29 IUDBEDR  4.75
+#> 235 2024-12-02 IUDBEDR  4.75
+#> 236 2024-12-03 IUDBEDR  4.75
+#> 237 2024-12-04 IUDBEDR  4.75
+#> 238 2024-12-05 IUDBEDR  4.75
+#> 239 2024-12-06 IUDBEDR  4.75
+#> 240 2024-12-09 IUDBEDR  4.75
+#> 241 2024-12-10 IUDBEDR  4.75
+#> 242 2024-12-11 IUDBEDR  4.75
+#> 243 2024-12-12 IUDBEDR  4.75
+#> 244 2024-12-13 IUDBEDR  4.75
+#> 245 2024-12-16 IUDBEDR  4.75
+#> 246 2024-12-17 IUDBEDR  4.75
+#> 247 2024-12-18 IUDBEDR  4.75
+#> 248 2024-12-19 IUDBEDR  4.75
+#> 249 2024-12-20 IUDBEDR  4.75
+#> 250 2024-12-23 IUDBEDR  4.75
+#> 251 2024-12-24 IUDBEDR  4.75
+#> 252 2024-12-27 IUDBEDR  4.75
+#> 253 2024-12-30 IUDBEDR  4.75
+#> 254 2024-12-31 IUDBEDR  4.75
+#> 255 2025-01-02 IUDBEDR  4.75
+#> 256 2025-01-03 IUDBEDR  4.75
+#> 257 2025-01-06 IUDBEDR  4.75
+#> 258 2025-01-07 IUDBEDR  4.75
+#> 259 2025-01-08 IUDBEDR  4.75
+#> 260 2025-01-09 IUDBEDR  4.75
+#> 261 2025-01-10 IUDBEDR  4.75
+#> 262 2025-01-13 IUDBEDR  4.75
+#> 263 2025-01-14 IUDBEDR  4.75
+#> 264 2025-01-15 IUDBEDR  4.75
+#> 265 2025-01-16 IUDBEDR  4.75
+#> 266 2025-01-17 IUDBEDR  4.75
+#> 267 2025-01-20 IUDBEDR  4.75
+#> 268 2025-01-21 IUDBEDR  4.75
+#> 269 2025-01-22 IUDBEDR  4.75
+#> 270 2025-01-23 IUDBEDR  4.75
+#> 271 2025-01-24 IUDBEDR  4.75
+#> 272 2025-01-27 IUDBEDR  4.75
+#> 273 2025-01-28 IUDBEDR  4.75
+#> 274 2025-01-29 IUDBEDR  4.75
+#> 275 2025-01-30 IUDBEDR  4.75
+#> 276 2025-01-31 IUDBEDR  4.75
+#> 277 2025-02-03 IUDBEDR  4.75
+#> 278 2025-02-04 IUDBEDR  4.75
+#> 279 2025-02-05 IUDBEDR  4.75
+#> 280 2025-02-06 IUDBEDR  4.50
+#> 281 2025-02-07 IUDBEDR  4.50
+#> 282 2025-02-10 IUDBEDR  4.50
+#> 283 2025-02-11 IUDBEDR  4.50
+#> 284 2025-02-12 IUDBEDR  4.50
+#> 285 2025-02-13 IUDBEDR  4.50
+#> 286 2025-02-14 IUDBEDR  4.50
+#> 287 2025-02-17 IUDBEDR  4.50
+#> 288 2025-02-18 IUDBEDR  4.50
+#> 289 2025-02-19 IUDBEDR  4.50
+#> 290 2025-02-20 IUDBEDR  4.50
+#> 291 2025-02-21 IUDBEDR  4.50
+#> 292 2025-02-24 IUDBEDR  4.50
+#> 293 2025-02-25 IUDBEDR  4.50
+#> 294 2025-02-26 IUDBEDR  4.50
+#> 295 2025-02-27 IUDBEDR  4.50
+#> 296 2025-02-28 IUDBEDR  4.50
+#> 297 2025-03-03 IUDBEDR  4.50
+#> 298 2025-03-04 IUDBEDR  4.50
+#> 299 2025-03-05 IUDBEDR  4.50
+#> 300 2025-03-06 IUDBEDR  4.50
+#> 301 2025-03-07 IUDBEDR  4.50
+#> 302 2025-03-10 IUDBEDR  4.50
+#> 303 2025-03-11 IUDBEDR  4.50
+#> 304 2025-03-12 IUDBEDR  4.50
+#> 305 2025-03-13 IUDBEDR  4.50
+#> 306 2025-03-14 IUDBEDR  4.50
+#> 307 2025-03-17 IUDBEDR  4.50
+#> 308 2025-03-18 IUDBEDR  4.50
+#> 309 2025-03-19 IUDBEDR  4.50
+#> 310 2025-03-20 IUDBEDR  4.50
+#> 311 2025-03-21 IUDBEDR  4.50
+#> 312 2025-03-24 IUDBEDR  4.50
+#> 313 2025-03-25 IUDBEDR  4.50
+#> 314 2025-03-26 IUDBEDR  4.50
+#> 315 2025-03-27 IUDBEDR  4.50
+#> 316 2025-03-28 IUDBEDR  4.50
+#> 317 2025-03-31 IUDBEDR  4.50
+#> 318 2025-04-01 IUDBEDR  4.50
+#> 319 2025-04-02 IUDBEDR  4.50
+#> 320 2025-04-03 IUDBEDR  4.50
+#> 321 2025-04-04 IUDBEDR  4.50
+#> 322 2025-04-07 IUDBEDR  4.50
+#> 323 2025-04-08 IUDBEDR  4.50
+#> 324 2025-04-09 IUDBEDR  4.50
+#> 325 2025-04-10 IUDBEDR  4.50
+#> 326 2025-04-11 IUDBEDR  4.50
+#> 327 2025-04-14 IUDBEDR  4.50
+#> 328 2025-04-15 IUDBEDR  4.50
+#> 329 2025-04-16 IUDBEDR  4.50
+#> 330 2025-04-17 IUDBEDR  4.50
+#> 331 2025-04-22 IUDBEDR  4.50
+#> 332 2025-04-23 IUDBEDR  4.50
+#> 333 2025-04-24 IUDBEDR  4.50
+#> 334 2025-04-25 IUDBEDR  4.50
+#> 335 2025-04-28 IUDBEDR  4.50
+#> 336 2025-04-29 IUDBEDR  4.50
+#> 337 2025-04-30 IUDBEDR  4.50
+#> 338 2025-05-01 IUDBEDR  4.50
+#> 339 2025-05-02 IUDBEDR  4.50
+#> 340 2025-05-06 IUDBEDR  4.50
+#> 341 2025-05-07 IUDBEDR  4.50
+#> 342 2025-05-08 IUDBEDR  4.25
+#> 343 2025-05-09 IUDBEDR  4.25
+#> 344 2025-05-12 IUDBEDR  4.25
+#> 345 2025-05-13 IUDBEDR  4.25
+#> 346 2025-05-14 IUDBEDR  4.25
+#> 347 2025-05-15 IUDBEDR  4.25
+#> 348 2025-05-16 IUDBEDR  4.25
+#> 349 2025-05-19 IUDBEDR  4.25
+#> 350 2025-05-20 IUDBEDR  4.25
+#> 351 2025-05-21 IUDBEDR  4.25
+#> 352 2025-05-22 IUDBEDR  4.25
+#> 353 2025-05-23 IUDBEDR  4.25
+#> 354 2025-05-27 IUDBEDR  4.25
+#> 355 2025-05-28 IUDBEDR  4.25
+#> 356 2025-05-29 IUDBEDR  4.25
+#> 357 2025-05-30 IUDBEDR  4.25
+#> 358 2025-06-02 IUDBEDR  4.25
+#> 359 2025-06-03 IUDBEDR  4.25
+#> 360 2025-06-04 IUDBEDR  4.25
+#> 361 2025-06-05 IUDBEDR  4.25
+#> 362 2025-06-06 IUDBEDR  4.25
+#> 363 2025-06-09 IUDBEDR  4.25
+#> 364 2025-06-10 IUDBEDR  4.25
+#> 365 2025-06-11 IUDBEDR  4.25
+#> 366 2025-06-12 IUDBEDR  4.25
+#> 367 2025-06-13 IUDBEDR  4.25
+#> 368 2025-06-16 IUDBEDR  4.25
+#> 369 2025-06-17 IUDBEDR  4.25
+#> 370 2025-06-18 IUDBEDR  4.25
+#> 371 2025-06-19 IUDBEDR  4.25
+#> 372 2025-06-20 IUDBEDR  4.25
+#> 373 2025-06-23 IUDBEDR  4.25
+#> 374 2025-06-24 IUDBEDR  4.25
+#> 375 2025-06-25 IUDBEDR  4.25
+#> 376 2025-06-26 IUDBEDR  4.25
+#> 377 2025-06-27 IUDBEDR  4.25
+#> 378 2025-06-30 IUDBEDR  4.25
+#> 379 2025-07-01 IUDBEDR  4.25
+#> 380 2025-07-02 IUDBEDR  4.25
+#> 381 2025-07-03 IUDBEDR  4.25
+#> 382 2025-07-04 IUDBEDR  4.25
+#> 383 2025-07-07 IUDBEDR  4.25
+#> 384 2025-07-08 IUDBEDR  4.25
+#> 385 2025-07-09 IUDBEDR  4.25
+#> 386 2025-07-10 IUDBEDR  4.25
+#> 387 2025-07-11 IUDBEDR  4.25
+#> 388 2025-07-14 IUDBEDR  4.25
+#> 389 2025-07-15 IUDBEDR  4.25
+#> 390 2025-07-16 IUDBEDR  4.25
+#> 391 2025-07-17 IUDBEDR  4.25
+#> 392 2025-07-18 IUDBEDR  4.25
+#> 393 2025-07-21 IUDBEDR  4.25
+#> 394 2025-07-22 IUDBEDR  4.25
+#> 395 2025-07-23 IUDBEDR  4.25
+#> 396 2025-07-24 IUDBEDR  4.25
+#> 397 2025-07-25 IUDBEDR  4.25
+#> 398 2025-07-28 IUDBEDR  4.25
+#> 399 2025-07-29 IUDBEDR  4.25
+#> 400 2025-07-30 IUDBEDR  4.25
+#> 401 2025-07-31 IUDBEDR  4.25
+#> 402 2025-08-01 IUDBEDR  4.25
+#> 403 2025-08-04 IUDBEDR  4.25
+#> 404 2025-08-05 IUDBEDR  4.25
+#> 405 2025-08-06 IUDBEDR  4.25
+#> 406 2025-08-07 IUDBEDR  4.00
+#> 407 2025-08-08 IUDBEDR  4.00
+#> 408 2025-08-11 IUDBEDR  4.00
+#> 409 2025-08-12 IUDBEDR  4.00
+#> 410 2025-08-13 IUDBEDR  4.00
+#> 411 2025-08-14 IUDBEDR  4.00
+#> 412 2025-08-15 IUDBEDR  4.00
+#> 413 2025-08-18 IUDBEDR  4.00
+#> 414 2025-08-19 IUDBEDR  4.00
+#> 415 2025-08-20 IUDBEDR  4.00
+#> 416 2025-08-21 IUDBEDR  4.00
+#> 417 2025-08-22 IUDBEDR  4.00
+#> 418 2025-08-26 IUDBEDR  4.00
+#> 419 2025-08-27 IUDBEDR  4.00
+#> 420 2025-08-28 IUDBEDR  4.00
+#> 421 2025-08-29 IUDBEDR  4.00
+#> 422 2025-09-01 IUDBEDR  4.00
+#> 423 2025-09-02 IUDBEDR  4.00
+#> 424 2025-09-03 IUDBEDR  4.00
+#> 425 2025-09-04 IUDBEDR  4.00
+#> 426 2025-09-05 IUDBEDR  4.00
+#> 427 2025-09-08 IUDBEDR  4.00
+#> 428 2025-09-09 IUDBEDR  4.00
+#> 429 2025-09-10 IUDBEDR  4.00
+#> 430 2025-09-11 IUDBEDR  4.00
+#> 431 2025-09-12 IUDBEDR  4.00
+#> 432 2025-09-15 IUDBEDR  4.00
+#> 433 2025-09-16 IUDBEDR  4.00
+#> 434 2025-09-17 IUDBEDR  4.00
+#> 435 2025-09-18 IUDBEDR  4.00
+#> 436 2025-09-19 IUDBEDR  4.00
+#> 437 2025-09-22 IUDBEDR  4.00
+#> 438 2025-09-23 IUDBEDR  4.00
+#> 439 2025-09-24 IUDBEDR  4.00
+#> 440 2025-09-25 IUDBEDR  4.00
+#> 441 2025-09-26 IUDBEDR  4.00
+#> 442 2025-09-29 IUDBEDR  4.00
+#> 443 2025-09-30 IUDBEDR  4.00
+#> 444 2025-10-01 IUDBEDR  4.00
+#> 445 2025-10-02 IUDBEDR  4.00
+#> 446 2025-10-03 IUDBEDR  4.00
+#> 447 2025-10-06 IUDBEDR  4.00
+#> 448 2025-10-07 IUDBEDR  4.00
+#> 449 2025-10-08 IUDBEDR  4.00
+#> 450 2025-10-09 IUDBEDR  4.00
+#> 451 2025-10-10 IUDBEDR  4.00
+#> 452 2025-10-13 IUDBEDR  4.00
+#> 453 2025-10-14 IUDBEDR  4.00
+#> 454 2025-10-15 IUDBEDR  4.00
+#> 455 2025-10-16 IUDBEDR  4.00
+#> 456 2025-10-17 IUDBEDR  4.00
+#> 457 2025-10-20 IUDBEDR  4.00
+#> 458 2025-10-21 IUDBEDR  4.00
+#> 459 2025-10-22 IUDBEDR  4.00
+#> 460 2025-10-23 IUDBEDR  4.00
+#> 461 2025-10-24 IUDBEDR  4.00
+#> 462 2025-10-27 IUDBEDR  4.00
+#> 463 2025-10-28 IUDBEDR  4.00
+#> 464 2025-10-29 IUDBEDR  4.00
+#> 465 2025-10-30 IUDBEDR  4.00
+#> 466 2025-10-31 IUDBEDR  4.00
+#> 467 2025-11-03 IUDBEDR  4.00
+#> 468 2025-11-04 IUDBEDR  4.00
+#> 469 2025-11-05 IUDBEDR  4.00
+#> 470 2025-11-06 IUDBEDR  4.00
+#> 471 2025-11-07 IUDBEDR  4.00
+#> 472 2025-11-10 IUDBEDR  4.00
+#> 473 2025-11-11 IUDBEDR  4.00
+#> 474 2025-11-12 IUDBEDR  4.00
+#> 475 2025-11-13 IUDBEDR  4.00
+#> 476 2025-11-14 IUDBEDR  4.00
+#> 477 2025-11-17 IUDBEDR  4.00
+#> 478 2025-11-18 IUDBEDR  4.00
+#> 479 2025-11-19 IUDBEDR  4.00
+#> 480 2025-11-20 IUDBEDR  4.00
+#> 481 2025-11-21 IUDBEDR  4.00
+#> 482 2025-11-24 IUDBEDR  4.00
+#> 483 2025-11-25 IUDBEDR  4.00
+#> 484 2025-11-26 IUDBEDR  4.00
+#> 485 2025-11-27 IUDBEDR  4.00
+#> 486 2025-11-28 IUDBEDR  4.00
+#> 487 2025-12-01 IUDBEDR  4.00
+#> 488 2025-12-02 IUDBEDR  4.00
+#> 489 2025-12-03 IUDBEDR  4.00
+#> 490 2025-12-04 IUDBEDR  4.00
+#> 491 2025-12-05 IUDBEDR  4.00
+#> 492 2025-12-08 IUDBEDR  4.00
+#> 493 2025-12-09 IUDBEDR  4.00
+#> 494 2025-12-10 IUDBEDR  4.00
+#> 495 2025-12-11 IUDBEDR  4.00
+#> 496 2025-12-12 IUDBEDR  4.00
+#> 497 2025-12-15 IUDBEDR  4.00
+#> 498 2025-12-16 IUDBEDR  4.00
+#> 499 2025-12-17 IUDBEDR  4.00
+#> 500 2025-12-18 IUDBEDR  3.75
+#> 501 2025-12-19 IUDBEDR  3.75
+#> 502 2025-12-22 IUDBEDR  3.75
+#> 503 2025-12-23 IUDBEDR  3.75
+#> 504 2025-12-24 IUDBEDR  3.75
+#> 505 2025-12-29 IUDBEDR  3.75
+#> 506 2025-12-30 IUDBEDR  3.75
+#> 507 2025-12-31 IUDBEDR  3.75
+#> 508 2026-01-02 IUDBEDR  3.75
+#> 509 2026-01-05 IUDBEDR  3.75
+#> 510 2026-01-06 IUDBEDR  3.75
+#> 511 2026-01-07 IUDBEDR  3.75
+#> 512 2026-01-08 IUDBEDR  3.75
+#> 513 2026-01-09 IUDBEDR  3.75
+#> 514 2026-01-12 IUDBEDR  3.75
+#> 515 2026-01-13 IUDBEDR  3.75
+#> 516 2026-01-14 IUDBEDR  3.75
+#> 517 2026-01-15 IUDBEDR  3.75
+#> 518 2026-01-16 IUDBEDR  3.75
+#> 519 2026-01-19 IUDBEDR  3.75
+#> 520 2026-01-20 IUDBEDR  3.75
+#> 521 2026-01-21 IUDBEDR  3.75
+#> 522 2026-01-22 IUDBEDR  3.75
+#> 523 2026-01-23 IUDBEDR  3.75
+#> 524 2026-01-26 IUDBEDR  3.75
+#> 525 2026-01-27 IUDBEDR  3.75
+#> 526 2026-01-28 IUDBEDR  3.75
+#> 527 2026-01-29 IUDBEDR  3.75
+#> 528 2026-01-30 IUDBEDR  3.75
+#> 529 2026-02-02 IUDBEDR  3.75
+#> 530 2026-02-03 IUDBEDR  3.75
+#> 531 2026-02-04 IUDBEDR  3.75
+#> 532 2026-02-05 IUDBEDR  3.75
+#> 533 2026-02-06 IUDBEDR  3.75
+#> 534 2026-02-09 IUDBEDR  3.75
+#> 535 2026-02-10 IUDBEDR  3.75
+#> 536 2026-02-11 IUDBEDR  3.75
+#> 537 2026-02-12 IUDBEDR  3.75
+#> 538 2026-02-13 IUDBEDR  3.75
+#> 539 2026-02-16 IUDBEDR  3.75
+#> 540 2026-02-17 IUDBEDR  3.75
+#> 541 2026-02-18 IUDBEDR  3.75
+#> 542 2026-02-19 IUDBEDR  3.75
+#> 543 2026-02-20 IUDBEDR  3.75
+#> 544 2026-02-23 IUDBEDR  3.75
+#> 545 2026-02-24 IUDBEDR  3.75
+#> 546 2026-02-25 IUDBEDR  3.75
+#> 547 2026-02-26 IUDBEDR  3.75
+#> 548 2026-02-27 IUDBEDR  3.75
+#> 549 2026-03-02 IUDBEDR  3.75
+#> 550 2026-03-03 IUDBEDR  3.75
+#> 551 2026-03-04 IUDBEDR  3.75
+#> 552 2026-03-05 IUDBEDR  3.75
+#> 553 2026-03-06 IUDBEDR  3.75
+#> 554 2026-03-09 IUDBEDR  3.75
+#> 555 2026-03-10 IUDBEDR  3.75
+#> 556 2026-03-11 IUDBEDR  3.75
+#> 557 2026-03-12 IUDBEDR  3.75
+#> 558 2026-03-13 IUDBEDR  3.75
+#> 559 2026-03-16 IUDBEDR  3.75
+#> 560 2026-03-17 IUDBEDR  3.75
+#> 561 2026-03-18 IUDBEDR  3.75
+#> 562 2026-03-19 IUDBEDR  3.75
+#> 563 2026-03-20 IUDBEDR  3.75
+#> 564 2026-03-23 IUDBEDR  3.75
+#> 565 2026-03-24 IUDBEDR  3.75
+#> 566 2026-03-25 IUDBEDR  3.75
+#> 567 2026-03-26 IUDBEDR  3.75
+#> 568 2026-03-27 IUDBEDR  3.75
+#> 569 2026-03-30 IUDBEDR  3.75
+#> 570 2026-03-31 IUDBEDR  3.75
+#> 571 2026-04-01 IUDBEDR  3.75
+#> 572 2026-04-02 IUDBEDR  3.75
+#> 573 2026-04-07 IUDBEDR  3.75
+#> 574 2026-04-08 IUDBEDR  3.75
+#> 575 2026-04-09 IUDBEDR  3.75
+#> 576 2026-04-10 IUDBEDR  3.75
+#> 577 2026-04-13 IUDBEDR  3.75
+#> 578 2026-04-14 IUDBEDR  3.75
+#> 579 2026-04-15 IUDBEDR  3.75
+#> 580 2026-04-16 IUDBEDR  3.75
+#> 581 2026-04-17 IUDBEDR  3.75
+#> 582 2026-04-20 IUDBEDR  3.75
+#> 583 2026-04-21 IUDBEDR  3.75
+#> 584 2026-04-22 IUDBEDR  3.75
+#> 585 2026-04-23 IUDBEDR  3.75
+#> 586 2026-04-24 IUDBEDR  3.75
+#> 587 2026-04-27 IUDBEDR  3.75
+#> 588 2026-04-28 IUDBEDR  3.75
+#> 589 2026-04-29 IUDBEDR  3.75
+#> 590 2026-04-30 IUDBEDR  3.75
+#> 591 2026-05-01 IUDBEDR  3.75
+#> 592 2026-05-05 IUDBEDR  3.75
+#> 593 2026-05-06 IUDBEDR  3.75
+#> 594 2026-05-07 IUDBEDR  3.75
+#> 595 2026-05-08 IUDBEDR  3.75
+#> 596 2026-05-11 IUDBEDR  3.75
+#> 597 2026-05-12 IUDBEDR  3.75
+#> 598 2026-05-13 IUDBEDR  3.75
+#> 599 2026-05-14 IUDBEDR  3.75
+#> 600 2026-05-15 IUDBEDR  3.75
+#> 601 2026-05-18 IUDBEDR  3.75
+#> 602 2026-05-19 IUDBEDR  3.75
+#> 603 2026-05-20 IUDBEDR  3.75
+#> 604 2026-05-21 IUDBEDR  3.75
+#> 605 2026-05-22 IUDBEDR  3.75
+#> 606 2026-05-26 IUDBEDR  3.75
+#> 607 2026-05-27 IUDBEDR  3.75
+#> 608 2026-05-28 IUDBEDR  3.75
+#> 609 2026-05-29 IUDBEDR  3.75
+#> 610 2026-06-01 IUDBEDR  3.75
+#> 611 2026-06-02 IUDBEDR  3.75
+#> 612 2026-06-03 IUDBEDR  3.75
+#> 613 2026-06-04 IUDBEDR  3.75
+#> 614 2026-06-05 IUDBEDR  3.75
+#> 615 2026-06-08 IUDBEDR  3.75
+#> 616 2026-06-09 IUDBEDR  3.75
+#> 617 2026-06-10 IUDBEDR  3.75
+#> 618 2026-06-11 IUDBEDR  3.75
+#> 619 2026-06-12 IUDBEDR  3.75
+#> 620 2026-06-15 IUDBEDR  3.75
+#> 621 2026-06-16 IUDBEDR  3.75
+#> 622 2026-06-17 IUDBEDR  3.75
+#> 623 2026-06-18 IUDBEDR  3.75
+#> 624 2026-06-19 IUDBEDR  3.75
+#> 625 2026-06-22 IUDBEDR  3.75
+#> 626 2026-06-23 IUDBEDR  3.75
+#> 627 2026-06-24 IUDBEDR  3.75
+#> 628 2026-06-25 IUDBEDR  3.75
+#> 629 2026-06-26 IUDBEDR  3.75
+#> 630 2026-06-29 IUDBEDR  3.75
+#> 631 2026-06-30 IUDBEDR  3.75
+#> 632 2026-07-01 IUDBEDR  3.75
+#> 633 2026-07-02 IUDBEDR  3.75
+#> 634 2026-07-03 IUDBEDR  3.75
+#> 635 2026-07-06 IUDBEDR  3.75
+#> 636 2026-07-07 IUDBEDR  3.75
+#> 637 2026-07-08 IUDBEDR  3.75
+#> 638 2026-07-09 IUDBEDR  3.75
+#> 639 2026-07-10 IUDBEDR  3.75
+#> 640 2026-07-13 IUDBEDR  3.75
+#> 641 2026-07-14 IUDBEDR  3.75
+#> 642 2026-07-15 IUDBEDR  3.75
+#> 643 2026-07-16 IUDBEDR  3.75
+#> 644 2026-07-17 IUDBEDR  3.75
+#> 645 2026-07-20 IUDBEDR  3.75
+#> 646 2026-07-21 IUDBEDR  3.75
+#> 647 2026-07-22 IUDBEDR  3.75
+#> 648 2026-07-23 IUDBEDR  3.75
+#> 649 2026-07-24 IUDBEDR  3.75
+#> 650 2026-07-27 IUDBEDR  3.75
+#> 651 2026-07-28 IUDBEDR  3.75
+#> 652 2026-07-29 IUDBEDR  3.75
+#> 653 2026-07-30 IUDBEDR  3.75
+#> 654 2026-07-31 IUDBEDR  3.75
+#> 655 2026-08-03 IUDBEDR  3.75
+#> 656 2026-08-04 IUDBEDR  3.75
+#> 657 2026-08-05 IUDBEDR  3.75
+#> 658 2026-08-06 IUDBEDR  3.75
+#> 659 2026-08-07 IUDBEDR  3.75
+#> 660 2026-08-10 IUDBEDR  3.75
+#> 661 2026-08-11 IUDBEDR  3.75
+#> 662 2026-08-12 IUDBEDR  3.75
+#> 663 2026-08-13 IUDBEDR  3.75
+#> 664 2026-08-14 IUDBEDR  3.75
+#> 665 2026-08-17 IUDBEDR  3.75
+#> 666 2026-08-18 IUDBEDR  3.75
+#> 667 2026-08-19 IUDBEDR  3.75
+#> 668 2026-08-20 IUDBEDR  3.75
+#> 669 2026-08-21 IUDBEDR  3.75
+#> 670 2026-08-24 IUDBEDR  3.75
+#> 671 2026-08-25 IUDBEDR  3.75
+#> 672 2026-08-26 IUDBEDR  3.75
+#> 673 2026-08-27 IUDBEDR  3.75
+#> 674 2026-08-28 IUDBEDR  3.75
+#> 675 2026-09-01 IUDBEDR  3.75
+#> 676 2026-09-02 IUDBEDR  3.75
+#> 677 2026-09-03 IUDBEDR  3.75
+#> 678 2026-09-04 IUDBEDR  3.75
+#> 679 2026-09-07 IUDBEDR  3.75
+#> 680 2026-09-08 IUDBEDR  3.75
+#> 681 2026-09-09 IUDBEDR  3.75
+#> 682 2026-09-10 IUDBEDR  3.75
+#> 683 2026-09-11 IUDBEDR  3.75
+#> 684 2026-09-14 IUDBEDR  3.75
+#> 685 2026-09-15 IUDBEDR  3.75
+#> 686 2026-09-16 IUDBEDR  3.75
+#> 687 2026-09-17 IUDBEDR  3.75
+#> 688 2026-09-18 IUDBEDR  3.75
+#> 689 2026-09-21 IUDBEDR  3.75
+#> 690 2026-09-22 IUDBEDR  3.75
+#> 691 2026-09-23 IUDBEDR  3.75
+#> 692 2026-09-24 IUDBEDR  3.75
+#> 693 2026-09-25 IUDBEDR  3.75
+#> 694 2026-09-28 IUDBEDR  3.75
+#> 695 2026-09-29 IUDBEDR  3.75
+#> 696 2026-09-30 IUDBEDR  3.75
+#> 697 2026-10-01 IUDBEDR  3.75
+#> 698 2026-10-02 IUDBEDR  3.75
+#> 699 2026-10-05 IUDBEDR  3.75
+#> 700 2026-10-06 IUDBEDR  3.75
+#> 701 2026-10-07 IUDBEDR  3.75
+#> 702 2026-10-08 IUDBEDR  3.75
+#> 703 2026-10-09 IUDBEDR  3.75
+#> 704 2026-10-12 IUDBEDR  3.75
+#> 705 2026-10-13 IUDBEDR  3.75
+#> 706 2026-10-14 IUDBEDR  3.75
+#> 707 2026-10-15 IUDBEDR  3.75
+#> 708 2026-10-16 IUDBEDR  3.75
+#> 709 2026-10-19 IUDBEDR  3.75
+#> 710 2026-10-20 IUDBEDR  3.75
+#> 711 2026-10-21 IUDBEDR  3.75
+#> 712 2026-10-22 IUDBEDR  3.75
+#> 713 2026-10-23 IUDBEDR  3.75
+#> 714 2026-10-26 IUDBEDR  3.75
+#> 715 2026-10-27 IUDBEDR  3.75
+#> 716 2026-10-28 IUDBEDR  3.75
+#> 717 2026-10-29 IUDBEDR  3.75
+#> 718 2026-10-30 IUDBEDR  3.75
+#> 719 2026-11-02 IUDBEDR  3.75
+#> 720 2026-11-03 IUDBEDR  3.75
+#> 721 2026-11-04 IUDBEDR  3.75
+#> 722 2026-11-05 IUDBEDR  4.00
+#> 723 2026-11-06 IUDBEDR  4.00
+#> 724 2026-11-09 IUDBEDR  4.00
+#> 725 2026-11-10 IUDBEDR  4.00
+#> 726 2026-11-11 IUDBEDR  4.00
+#> 727 2026-11-12 IUDBEDR  4.00
+#> 728 2026-11-13 IUDBEDR  4.00
+#> 729 2026-11-16 IUDBEDR  4.00
+#> 730 2026-11-17 IUDBEDR  4.00
+#> 731 2026-11-18 IUDBEDR  4.00
+#> 732 2026-11-19 IUDBEDR  4.00
+#> 733 2026-11-20 IUDBEDR  4.00
+#> 734 2026-11-23 IUDBEDR  4.00
+#> 735 2026-11-24 IUDBEDR  4.00
+#> 736 2026-11-25 IUDBEDR  4.00
+#> 737 2026-11-26 IUDBEDR  4.00
+#> 738 2026-11-27 IUDBEDR  4.00
+#> 739 2026-11-30 IUDBEDR  4.00
+#> 740 2026-12-01 IUDBEDR  4.00
+#> 741 2026-12-02 IUDBEDR  4.00
+#> 742 2026-12-03 IUDBEDR  4.00
+#> 743 2026-12-04 IUDBEDR  4.00
+#> 744 2026-12-07 IUDBEDR  4.00
+#> 745 2026-12-08 IUDBEDR  4.00
+#> 746 2026-12-09 IUDBEDR  4.00
+#> 747 2026-12-10 IUDBEDR  4.00
+```
+
+## Caching
+
+Data is cached locally after the first download. Use
+[`boe_cache_info()`](https://charlescoverdale.github.io/boe/reference/boe_cache_info.md)
+to see what’s stored, and
+[`clear_cache()`](https://charlescoverdale.github.io/boe/reference/clear_cache.md)
+to reset.
+
+## Next steps
+
+- [`vignette("monetary-policy")`](https://charlescoverdale.github.io/boe/articles/monetary-policy.md)
+  — MPC voting analysis, decision history, and MPR forecast fan charts
+- [`vignette("yield-curves")`](https://charlescoverdale.github.io/boe/articles/yield-curves.md)
+  — Anderson-Sleath yield curves, 5y5y implied inflation, and OIS curve
+  evolution

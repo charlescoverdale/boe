@@ -80,9 +80,9 @@ op <- options(boe.cache_dir = tempdir())
 # 10-year nominal gilt yield since 2020
 boe_yield_curve(from = "2020-01-01", maturity = "10yr")
 #> ℹ Downloading from Bank of England
-#> ✔ Downloading from Bank of England [670ms]
+#> ✔ Downloading from Bank of England [686ms]
 #> 
-#> # BoE [boe_yield_curve]: 1 series [IUDMNPY] · 1747 obs · 2020-01-01 to 2026-12-02 · freq=daily
+#> # BoE [boe_yield_curve]: 1 series [IUDMNPY] · 1754 obs · 2020-01-01 to 2026-12-12 · freq=daily
 #>            date maturity yield_pct
 #> 1    2020-01-02     10yr    0.8523
 #> 2    2020-01-03     10yr    0.8094
@@ -1831,13 +1831,20 @@ boe_yield_curve(from = "2020-01-01", maturity = "10yr")
 #> 1745 2026-11-26     10yr    5.1242
 #> 1746 2026-11-27     10yr    5.1560
 #> 1747 2026-11-30     10yr    5.1491
+#> 1748 2026-12-01     10yr    5.2348
+#> 1749 2026-12-02     10yr    5.2248
+#> 1750 2026-12-03     10yr    5.2402
+#> 1751 2026-12-04     10yr    5.1501
+#> 1752 2026-12-07     10yr    5.1136
+#> 1753 2026-12-08     10yr    5.0882
+#> 1754 2026-12-09     10yr    5.0920
 
 # Full nominal curve
 boe_yield_curve(from = "2020-01-01")
 #> ℹ Downloading from Bank of England
-#> ✔ Downloading from Bank of England [805ms]
+#> ✔ Downloading from Bank of England [901ms]
 #> 
-#> # BoE [boe_yield_curve]: 3 series [IUDSNPY,IUDMNPY,IUDLNPY] · 5241 obs · 2020-01-01 to 2026-12-02 · freq=daily
+#> # BoE [boe_yield_curve]: 3 series [IUDSNPY,IUDMNPY,IUDLNPY] · 5262 obs · 2020-01-01 to 2026-12-12 · freq=daily
 #>            date maturity yield_pct
 #> 1    2020-01-02     10yr    0.8523
 #> 2    2020-01-02     20yr    1.1599
@@ -7080,13 +7087,34 @@ boe_yield_curve(from = "2020-01-01")
 #> 5239 2026-11-30     10yr    5.1491
 #> 5240 2026-11-30     20yr    5.4148
 #> 5241 2026-11-30      5yr    4.8535
+#> 5242 2026-12-01     10yr    5.2348
+#> 5243 2026-12-01     20yr    5.5212
+#> 5244 2026-12-01      5yr    4.9129
+#> 5245 2026-12-02     10yr    5.2248
+#> 5246 2026-12-02     20yr    5.5103
+#> 5247 2026-12-02      5yr    4.9034
+#> 5248 2026-12-03     10yr    5.2402
+#> 5249 2026-12-03     20yr    5.5274
+#> 5250 2026-12-03      5yr    4.9085
+#> 5251 2026-12-04     10yr    5.1501
+#> 5252 2026-12-04     20yr    5.4063
+#> 5253 2026-12-04      5yr    4.8622
+#> 5254 2026-12-07     10yr    5.1136
+#> 5255 2026-12-07     20yr    5.4436
+#> 5256 2026-12-07      5yr    4.7916
+#> 5257 2026-12-08     10yr    5.0882
+#> 5258 2026-12-08     20yr    5.4156
+#> 5259 2026-12-08      5yr    4.7801
+#> 5260 2026-12-09     10yr    5.0920
+#> 5261 2026-12-09     20yr    5.4264
+#> 5262 2026-12-09      5yr    4.7736
 
 # Real yields
 boe_yield_curve(from = "2020-01-01", type = "real", measure = "zero_coupon")
 #> ℹ Downloading from Bank of England
-#> ✔ Downloading from Bank of England [691ms]
+#> ✔ Downloading from Bank of England [995ms]
 #> 
-#> # BoE [boe_yield_curve]: 3 series [IUDSRZC,IUDMRZC,IUDLRZC] · 5241 obs · 2020-01-01 to 2026-12-02 · freq=daily
+#> # BoE [boe_yield_curve]: 3 series [IUDSRZC,IUDMRZC,IUDLRZC] · 5262 obs · 2020-01-01 to 2026-12-12 · freq=daily
 #>            date maturity yield_pct
 #> 1    2020-01-02     10yr   -2.4368
 #> 2    2020-01-02     20yr   -2.0833
@@ -12329,6 +12357,27 @@ boe_yield_curve(from = "2020-01-01", type = "real", measure = "zero_coupon")
 #> 5239 2026-11-30     10yr    2.1267
 #> 5240 2026-11-30     20yr    2.5337
 #> 5241 2026-11-30      5yr    1.6228
+#> 5242 2026-12-01     10yr    2.1527
+#> 5243 2026-12-01     20yr    2.5686
+#> 5244 2026-12-01      5yr    1.6252
+#> 5245 2026-12-02     10yr    2.1029
+#> 5246 2026-12-02     20yr    2.5374
+#> 5247 2026-12-02      5yr    1.5543
+#> 5248 2026-12-03     10yr    2.1246
+#> 5249 2026-12-03     20yr    2.5568
+#> 5250 2026-12-03      5yr    1.5841
+#> 5251 2026-12-04     10yr    2.0739
+#> 5252 2026-12-04     20yr    2.4887
+#> 5253 2026-12-04      5yr    1.5630
+#> 5254 2026-12-07     10yr    2.0380
+#> 5255 2026-12-07     20yr    2.4587
+#> 5256 2026-12-07      5yr    1.5295
+#> 5257 2026-12-08     10yr    2.0160
+#> 5258 2026-12-08     20yr    2.4307
+#> 5259 2026-12-08      5yr    1.5169
+#> 5260 2026-12-09     10yr    2.0062
+#> 5261 2026-12-09     20yr    2.4349
+#> 5262 2026-12-09      5yr    1.5035
 options(op)
 # }
 ```

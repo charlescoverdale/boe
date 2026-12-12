@@ -15,8 +15,13 @@
     </button>
 
     <div id="navbar" class="collapse navbar-collapse ms-3">
-      <ul class="navbar-nav me-auto"><li class="nav-item"><a class="nav-link" href="../reference/index.html">Reference</a></li>
-<li class="nav-item"><a class="nav-link" href="../articles/index.html">Articles</a></li>
+      <ul class="navbar-nav me-auto"><li class="nav-item"><a class="nav-link" href="../articles/boe.html">Get started</a></li>
+<li class="nav-item"><a class="nav-link" href="../reference/index.html">Reference</a></li>
+<li class="nav-item dropdown">
+  <button class="nav-link dropdown-toggle" type="button" id="dropdown-articles" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Articles</button>
+  <ul class="dropdown-menu" aria-labelledby="dropdown-articles"><li><hr class="dropdown-divider"></li>
+    <li><a class="dropdown-item" href="../articles/index.html">More articles...</a></li>
+  </ul></li>
 <li class="active nav-item"><a class="nav-link" href="../news/index.html">Changelog</a></li>
       </ul><ul class="navbar-nav"><li class="nav-item"><form class="form-inline" role="search">
  <input class="form-control" type="search" name="search-input" id="search-input" autocomplete="off" aria-label="Search site" placeholder="Search for" data-search-index="../search.json"></form></li>
@@ -34,7 +39,7 @@
     </div>
 
     <div class="section level2">
-<h2 class="pkg-version" data-toc-text="0.4.1" id="boe-041">boe 0.4.1<a class="anchor" aria-label="anchor" href="#boe-041"></a></h2>
+<h2 class="pkg-version" data-toc-text="0.4.1" id="boe-041">boe 0.4.1<a class="anchor" aria-label="anchor" href="#boe-041"></a></h2><p class="text-muted">CRAN release: 2026-12-02</p>
 <ul><li>Download failures caused by an HTTP error status (for example a 404 after the Bank of England moves a file) are now reported with the status code and URL. Previously every download wrapped <code>req_perform()</code> in a catch-all handler that told the user to check their internet connection, which sent anyone hitting a moved or withdrawn file (yield curves, MPC votes, MPR archives, IADB series) looking for a network fault that did not exist. Genuine transport failures keep the connection hint. All five download paths now go through one helper.</li>
 </ul></div>
     <div class="section level2">

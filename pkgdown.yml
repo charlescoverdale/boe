@@ -2,8 +2,10 @@ pandoc: 3.8.3
 pkgdown: 2.2.1
 pkgdown_sha: ~
 articles:
+  boe: boe.html
+  monetary-policy: monetary-policy.html
   yield-curves: yield-curves.html
-last_built: 2026-12-02T20:21Z
+last_built: 2026-12-12T12:17Z
 urls:
   reference: https://charlescoverdale.github.io/boe/reference
   article: https://charlescoverdale.github.io/boe/articles

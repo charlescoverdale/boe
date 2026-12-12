@@ -2,6 +2,8 @@
 
 ## boe 0.4.1
 
+CRAN release: 2026-12-02
+
 - Download failures caused by an HTTP error status (for example a 404
   after the Bank of England moves a file) are now reported with the
   status code and URL. Previously every download wrapped `req_perform()`
