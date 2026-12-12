@@ -1,0 +1,253 @@
+---
+title: "UK monetary policy analysis"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{UK monetary policy analysis}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+library(boe)
+not_on_cran <- identical(Sys.getenv("NOT_CRAN"), "true")
+knitr::opts_chunk$set(
+  collapse   = TRUE,
+  comment    = "#>",
+  fig.width  = 8,
+  fig.height = 5,
+  fig.align  = "center",
+  dpi        = 120,
+  eval       = not_on_cran
+)
+op <- options(boe.cache_dir = tempfile("boe_vignette_"))
+```
+
+The Bank of England publishes detailed data on every Monetary Policy
+Committee meeting: the decision, every member's vote, and the quarterly
+Monetary Policy Report forecasts. The **boe** package makes all of this
+accessible in R.
+
+## MPC decisions
+
+`boe_mpc_decisions()` returns every rate change since MPC independence
+in 1997:
+
+```{r decisions}
+library(boe)
+library(ggplot2)
+
+decisions <- boe_mpc_decisions()
+tail(decisions, 10)
+```
+
+```{r decisions-plot}
+decisions$colour <- ifelse(decisions$direction == "hike", "#C0392B", "#2C5F8A")
+
+ggplot(decisions, aes(x = date, y = change_bps, fill = direction)) +
+  geom_col(width = 60, alpha = 0.85) +
+  scale_fill_manual(values = c("hike" = "#C0392B", "cut" = "#2C5F8A")) +
+  labs(title = "MPC rate changes since 1997",
+       subtitle = "Basis points per decision — red: hikes, blue: cuts",
+       x = NULL, y = "Change (bps)", fill = NULL) +
+  theme_minimal(base_size = 13) +
+  theme(plot.title = element_text(face = "bold"),
+        legend.position = "none",
+        panel.grid.minor = element_blank())
+```
+
+## MPC voting record
+
+`boe_mpc_votes()` gives the individual vote of every MPC member at
+every meeting — the richest view of the committee's deliberations:
+
+```{r votes}
+votes <- boe_mpc_votes()
+head(votes)
+```
+
+### Dissent over time
+
+Dissent — when a member votes for a different rate than the committee
+decision — signals tension about the policy direction:
+
+```{r dissent-rate, fig.height = 4.5}
+meetings <- unique(votes$date)
+dissent_pct <- sapply(meetings, function(d) {
+  v <- votes[votes$date == d, ]
+  100 * sum(v$dissent) / nrow(v)
+})
+dissent_df <- data.frame(date = meetings, pct = dissent_pct)
+
+ggplot(dissent_df, aes(x = date, y = pct)) +
+  geom_col(fill = "#D4833B", alpha = 0.7, width = 25) +
+  labs(title = "MPC dissent rate",
+       subtitle = "Percentage of members voting against the decision at each meeting",
+       x = NULL, y = "Dissent (%)") +
+  theme_minimal(base_size = 13) +
+  theme(plot.title = element_text(face = "bold"),
+        panel.grid.minor = element_blank())
+```
+
+### Hawkish vs dovish dissent
+
+Not all dissent is the same. Members can vote for a higher rate
+(hawkish dissent) or a lower rate (dovish dissent):
+
+```{r hawk-dove, fig.height = 4.5}
+dissenters <- votes[votes$dissent, ]
+dissenters$direction <- ifelse(
+  dissenters$member_vote_pct > dissenters$decision_pct,
+  "Hawkish", "Dovish"
+)
+
+hawk_dove <- aggregate(
+  member ~ date + direction,
+  data = dissenters,
+  FUN = length
+)
+names(hawk_dove)[3] <- "n_dissenters"
+hawk_dove$n_dissenters <- ifelse(
+  hawk_dove$direction == "Dovish",
+  -hawk_dove$n_dissenters,
+  hawk_dove$n_dissenters
+)
+
+ggplot(hawk_dove, aes(x = date, y = n_dissenters, fill = direction)) +
+  geom_col(width = 25, alpha = 0.85) +
+  geom_hline(yintercept = 0, linewidth = 0.3) +
+  scale_fill_manual(values = c("Hawkish" = "#C0392B", "Dovish" = "#2C5F8A")) +
+  labs(title = "Hawkish vs dovish MPC dissent",
+       subtitle = "Number of dissenters at each meeting (above: wanted higher rate, below: wanted lower)",
+       x = NULL, y = "Dissenters", fill = NULL) +
+  theme_minimal(base_size = 13) +
+  theme(plot.title = element_text(face = "bold"),
+        legend.position = "bottom",
+        panel.grid.minor = element_blank())
+```
+
+### Who dissents most?
+
+```{r top-dissenters}
+member_stats <- aggregate(dissent ~ member, data = votes, FUN = sum)
+member_meetings <- aggregate(date ~ member, data = votes, FUN = length)
+names(member_meetings)[2] <- "meetings"
+member_stats <- merge(member_stats, member_meetings)
+member_stats$dissent_rate <- round(100 * member_stats$dissent / member_stats$meetings, 1)
+member_stats <- member_stats[member_stats$meetings >= 10, ]
+top <- head(member_stats[order(-member_stats$dissent_rate), ], 15)
+```
+
+```{r top-dissenters-plot}
+top$member <- factor(top$member, levels = rev(top$member))
+
+ggplot(top, aes(x = dissent_rate, y = member)) +
+  geom_col(fill = "#1A3A5C", alpha = 0.8, width = 0.7) +
+  geom_text(aes(label = paste0(dissent_rate, "%")),
+            hjust = -0.1, size = 3.2, colour = "grey30") +
+  labs(title = "Most frequent MPC dissenters",
+       subtitle = "Dissent rate among members with 10+ meetings",
+       x = "Dissent rate (%)", y = NULL) +
+  theme_minimal(base_size = 13) +
+  theme(plot.title = element_text(face = "bold"),
+        panel.grid.minor = element_blank(),
+        panel.grid.major.y = element_blank())
+```
+
+## MPR forecasts
+
+The Monetary Policy Report (published quarterly) contains the BoE's
+economic projections. `boe_mpr_forecasts()` extracts the headline
+series:
+
+```{r mpr-fetch}
+mpr <- boe_mpr_forecasts()
+head(mpr)
+```
+
+### CPI inflation projection
+
+```{r cpi-forecast, fig.height = 5}
+cpi <- mpr[mpr$series == "cpi_inflation", ]
+latest_pub <- max(cpi$date)
+cpi_latest <- cpi[cpi$date == latest_pub, ]
+
+ggplot() +
+  geom_hline(yintercept = 2.0, linetype = "dashed",
+             colour = "grey50", linewidth = 0.3) +
+  annotate("text", x = max(cpi_latest$horizon_date),
+           y = 2.0, label = "2% target", hjust = 1, vjust = -0.5,
+           colour = "grey40", size = 3) +
+  geom_line(data = cpi_latest,
+            aes(x = horizon_date, y = value),
+            colour = "#C0392B", linewidth = 1) +
+  geom_point(data = cpi_latest,
+             aes(x = horizon_date, y = value),
+             colour = "#C0392B", size = 2) +
+  labs(title = "BoE CPI inflation projection",
+       subtitle = paste("From the", format(latest_pub, "%B %Y"),
+                        "Monetary Policy Report"),
+       x = NULL, y = "Per cent") +
+  theme_minimal(base_size = 13) +
+  theme(plot.title = element_text(face = "bold"),
+        panel.grid.minor = element_blank())
+```
+
+### GDP growth projection
+
+```{r gdp-forecast, fig.height = 5}
+gdp <- mpr[mpr$series == "gdp_growth", ]
+gdp_latest <- gdp[gdp$date == max(gdp$date), ]
+
+ggplot(gdp_latest, aes(x = horizon_date, y = value)) +
+  geom_hline(yintercept = 0, linewidth = 0.3) +
+  geom_col(fill = "#1A3A5C", alpha = 0.7, width = 60) +
+  labs(title = "BoE GDP growth projection",
+       subtitle = paste("From the", format(max(gdp$date), "%B %Y"),
+                        "Monetary Policy Report"),
+       x = NULL, y = "Per cent") +
+  theme_minimal(base_size = 13) +
+  theme(plot.title = element_text(face = "bold"),
+        panel.grid.minor = element_blank())
+```
+
+## Bank Rate and mortgage rates together
+
+Combining data sources shows how policy rate changes pass through to
+the rates households actually pay:
+
+```{r rate-passthrough, fig.height = 5}
+rate <- boe_bank_rate(from = "2010-01-01", frequency = "monthly")
+mort <- boe_mortgage_rates(type = "2yr_fixed", from = "2010-01-01")
+
+combined <- data.frame(
+  date = c(rate$date, mort$date),
+  rate = c(rate$rate_pct, mort$rate_pct),
+  series = c(rep("Bank Rate", nrow(rate)),
+             rep("2-year fixed mortgage", nrow(mort)))
+)
+
+ggplot(combined, aes(x = date, y = rate, colour = series)) +
+  geom_line(linewidth = 0.6) +
+  scale_colour_manual(values = c("Bank Rate" = "#1A3A5C",
+                                 "2-year fixed mortgage" = "#C0392B")) +
+  labs(title = "Bank Rate vs 2-year fixed mortgage rate",
+       subtitle = "Monthly series — the gap shows the lending spread",
+       x = NULL, y = "Per cent", colour = NULL) +
+  theme_minimal(base_size = 13) +
+  theme(plot.title = element_text(face = "bold"),
+        legend.position = "bottom",
+        panel.grid.minor = element_blank())
+```
+
+The spread between Bank Rate and mortgage rates widened sharply during
+the 2022–23 hiking cycle as lenders priced in higher funding costs
+and term premia.
+
+## Next steps
+
+- `vignette("yield-curves")` — Anderson-Sleath yield curves, 5y5y
+  implied inflation, and OIS curve evolution
+
+```{r teardown, include = FALSE}
+options(op)
+```

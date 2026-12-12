@@ -1,0 +1,204 @@
+---
+title: "Getting started with boe"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Getting started with boe}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+library(boe)
+not_on_cran <- identical(Sys.getenv("NOT_CRAN"), "true")
+knitr::opts_chunk$set(
+  collapse   = TRUE,
+  comment    = "#>",
+  fig.width  = 8,
+  fig.height = 4.5,
+  fig.align  = "center",
+  dpi        = 120,
+  eval       = not_on_cran
+)
+op <- options(boe.cache_dir = tempfile("boe_vignette_"))
+```
+
+The **boe** package provides clean, tidy access to data published by the
+Bank of England. No API key is required — data is fetched directly from
+the BoE's public CSV and Excel endpoints.
+
+## Installation
+
+```r
+install.packages("boe")
+```
+
+## Bank Rate
+
+Bank Rate is the UK's base interest rate, set by the Monetary Policy
+Committee (MPC). It's the single most important number in UK monetary
+policy:
+
+```{r bank-rate}
+library(boe)
+
+rate <- boe_bank_rate(from = "1997-01-01")
+tail(rate)
+```
+
+```{r bank-rate-plot}
+library(ggplot2)
+
+ggplot(rate, aes(x = date, y = rate_pct)) +
+  geom_step(colour = "#1A3A5C", linewidth = 0.6) +
+  annotate("rect", xmin = as.Date("2007-12-01"), xmax = as.Date("2009-06-30"),
+           ymin = -Inf, ymax = Inf, fill = "grey80", alpha = 0.3) +
+  annotate("rect", xmin = as.Date("2020-02-01"), xmax = as.Date("2021-03-31"),
+           ymin = -Inf, ymax = Inf, fill = "grey80", alpha = 0.3) +
+  annotate("text", x = as.Date("2008-09-01"), y = 6.5,
+           label = "GFC", size = 3, colour = "grey40") +
+  annotate("text", x = as.Date("2020-07-01"), y = 6.5,
+           label = "COVID", size = 3, colour = "grey40") +
+  labs(title = "Bank of England Bank Rate",
+       subtitle = "Daily series since MPC independence (1997)",
+       x = NULL, y = "Per cent") +
+  theme_minimal(base_size = 13) +
+  theme(plot.title = element_text(face = "bold"),
+        panel.grid.minor = element_blank())
+```
+
+## Exchange rates
+
+Sterling spot rates against major currencies:
+
+```{r exchange-rates}
+fx <- boe_exchange_rate(c("USD", "EUR"), from = "2016-01-01")
+head(fx)
+```
+
+```{r exchange-rates-plot}
+ggplot(fx, aes(x = date, y = rate, colour = currency)) +
+  geom_line(linewidth = 0.5, alpha = 0.8) +
+  geom_vline(xintercept = as.Date("2016-06-23"), linetype = "dashed",
+             colour = "grey50", linewidth = 0.3) +
+  annotate("text", x = as.Date("2016-06-23"), y = max(fx$rate, na.rm = TRUE),
+           label = "Brexit\nreferendum", size = 2.8, colour = "grey40",
+           hjust = -0.1, vjust = 1) +
+  scale_colour_manual(values = c("USD" = "#1A3A5C", "EUR" = "#C0392B")) +
+  labs(title = "Sterling exchange rates",
+       subtitle = "Units of foreign currency per GBP",
+       x = NULL, y = "Rate", colour = NULL) +
+  theme_minimal(base_size = 13) +
+  theme(plot.title = element_text(face = "bold"),
+        legend.position = "bottom",
+        panel.grid.minor = element_blank())
+```
+
+Use `list_exchange_rates()` to see all available currency pairs.
+
+## Mortgage rates
+
+Monthly quoted mortgage rates across product types:
+
+```{r mortgage-rates}
+mortgages <- boe_mortgage_rates(from = "2010-01-01")
+head(mortgages)
+```
+
+```{r mortgage-rates-plot, fig.height = 5}
+type_labels <- c("2yr_fixed" = "2-year fixed",
+                 "3yr_fixed" = "3-year fixed",
+                 "5yr_fixed" = "5-year fixed",
+                 "svr"       = "SVR")
+mortgages$label <- type_labels[mortgages$type]
+mortgages$label <- factor(mortgages$label,
+                          levels = c("SVR", "5-year fixed",
+                                     "3-year fixed", "2-year fixed"))
+
+ggplot(mortgages, aes(x = date, y = rate_pct, colour = label)) +
+  geom_line(linewidth = 0.6) +
+  scale_colour_manual(values = c("SVR" = "#8B5E83",
+                                 "5-year fixed" = "#D4833B",
+                                 "3-year fixed" = "#5A8A6E",
+                                 "2-year fixed" = "#1A3A5C")) +
+  labs(title = "UK quoted mortgage rates",
+       subtitle = "Monthly averages from the Bank of England",
+       x = NULL, y = "Per cent", colour = NULL) +
+  theme_minimal(base_size = 13) +
+  theme(plot.title = element_text(face = "bold"),
+        legend.position = "bottom",
+        panel.grid.minor = element_blank())
+```
+
+## Mortgage approvals
+
+The number of mortgage approvals is a leading indicator of housing
+market activity:
+
+```{r mortgage-approvals}
+approvals <- boe_mortgage_approvals(from = "2005-01-01")
+head(approvals)
+```
+
+```{r mortgage-approvals-plot}
+ggplot(approvals, aes(x = date, y = approvals / 1000)) +
+  geom_line(colour = "#1A3A5C", linewidth = 0.5) +
+  annotate("rect", xmin = as.Date("2007-12-01"), xmax = as.Date("2009-06-30"),
+           ymin = -Inf, ymax = Inf, fill = "grey80", alpha = 0.3) +
+  annotate("rect", xmin = as.Date("2020-03-01"), xmax = as.Date("2020-06-30"),
+           ymin = -Inf, ymax = Inf, fill = "grey80", alpha = 0.3) +
+  labs(title = "UK mortgage approvals for house purchase",
+       subtitle = "Thousands per month",
+       x = NULL, y = "Thousands") +
+  theme_minimal(base_size = 13) +
+  theme(plot.title = element_text(face = "bold"),
+        panel.grid.minor = element_blank())
+```
+
+## SONIA
+
+The Sterling Overnight Index Average — the risk-free reference rate
+that underpins most sterling derivatives:
+
+```{r sonia}
+sonia <- boe_sonia(from = "2018-04-23")
+tail(sonia)
+```
+
+## Consumer credit and money supply
+
+```{r consumer-credit}
+credit <- boe_consumer_credit(from = "2010-01-01")
+tail(credit)
+```
+
+## Searching for series
+
+The package wraps the most commonly used BoE series. To browse what's
+available:
+
+```{r search}
+boe_search("mortgage")
+```
+
+For any series not covered by a dedicated function, fetch it directly
+by its BoE series code:
+
+```{r get-raw}
+boe_get("IUDBEDR", from = "2024-01-01")
+```
+
+## Caching
+
+Data is cached locally after the first download. Use
+`boe_cache_info()` to see what's stored, and `clear_cache()` to reset.
+
+## Next steps
+
+- `vignette("monetary-policy")` — MPC voting analysis, decision history,
+  and MPR forecast fan charts
+- `vignette("yield-curves")` — Anderson-Sleath yield curves, 5y5y
+  implied inflation, and OIS curve evolution
+
+```{r teardown, include = FALSE}
+options(op)
+```
