@@ -13,8 +13,13 @@ navbar:
       href: https://github.com/charlescoverdale/boe
 
 articles:
-  - title: "Articles"
+  - title: "Get started"
+    navbar: ~
     contents:
+      - boe
+  - title: "Guides"
+    contents:
+      - monetary-policy
       - yield-curves
 
 reference:
