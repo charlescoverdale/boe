@@ -23,7 +23,7 @@ library(boe)
 
 rate <- boe_bank_rate(from = "1997-01-01")
 #> ℹ Downloading from Bank of England
-#> ✔ Downloading from Bank of England [1.7s]
+#> ✔ Downloading from Bank of England [1.1s]
 #> 
 tail(rate)
 #> # BoE [boe_bank_rate]: 1 series [IUDBEDR] · 6 obs · 1997-01-01 to 2026-12-12 · freq=daily
@@ -68,7 +68,7 @@ Sterling spot rates against major currencies:
 
 fx <- boe_exchange_rate(c("USD", "EUR"), from = "2016-01-01")
 #> ℹ Downloading from Bank of England
-#> ✔ Downloading from Bank of England [837ms]
+#> ✔ Downloading from Bank of England [1.2s]
 #> 
 head(fx)
 #> # BoE [boe_exchange_rate]: 2 series [XUDLGBD,XUDLERS] · 6 obs · 2016-01-01 to 2026-12-12 · freq=daily
@@ -114,7 +114,7 @@ Monthly quoted mortgage rates across product types:
 
 mortgages <- boe_mortgage_rates(from = "2010-01-01")
 #> ℹ Downloading from Bank of England
-#> ✔ Downloading from Bank of England [500ms]
+#> ✔ Downloading from Bank of England [618ms]
 #> 
 head(mortgages)
 #> # BoE [boe_mortgage_rates]: 4 series [IUMBV34,IUMBV37,IUMBV42,IUMTLMV] · 6 obs · 2010-01-01 to 2026-12-12 · freq=monthly
@@ -164,7 +164,7 @@ market activity:
 
 approvals <- boe_mortgage_approvals(from = "2005-01-01")
 #> ℹ Downloading from Bank of England
-#> ✔ Downloading from Bank of England [527ms]
+#> ✔ Downloading from Bank of England [743ms]
 #> 
 head(approvals)
 #> # BoE [boe_mortgage_approvals]: 1 series [LPMVTVX] · 6 obs · 2005-01-01 to 2026-12-12 · freq=monthly
@@ -204,7 +204,7 @@ underpins most sterling derivatives:
 
 sonia <- boe_sonia(from = "2018-04-23")
 #> ℹ Downloading from Bank of England
-#> ✔ Downloading from Bank of England [524ms]
+#> ✔ Downloading from Bank of England [596ms]
 #> 
 tail(sonia)
 #> # BoE [boe_sonia]: 1 series [IUDSOIA] · 6 obs · 2018-04-23 to 2026-12-12 · freq=daily
@@ -223,7 +223,7 @@ tail(sonia)
 
 credit <- boe_consumer_credit(from = "2010-01-01")
 #> ℹ Downloading from Bank of England
-#> ✔ Downloading from Bank of England [672ms]
+#> ✔ Downloading from Bank of England [490ms]
 #> 
 tail(credit)
 #> # BoE [boe_consumer_credit]: 3 series [LPMBI2O,LPMVZRJ,LPMB4TS] · 6 obs · 2010-01-01 to 2026-12-12 · freq=monthly
@@ -267,7 +267,7 @@ its BoE series code:
 
 boe_get("IUDBEDR", from = "2024-01-01")
 #> ℹ Downloading from Bank of England
-#> ✔ Downloading from Bank of England [30ms]
+#> ✔ Downloading from Bank of England [33ms]
 #> 
 #> # BoE [boe_get]: 1 series [IUDBEDR] · 747 obs · 2024-01-01 to 2026-12-12
 #>           date    code value

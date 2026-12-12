@@ -81,7 +81,7 @@ independence in 1997:</p>
 <span></span>
 <span><span class="va">decisions</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/boe_mpc_decisions.html">boe_mpc_decisions</a></span><span class="op">(</span><span class="op">)</span></span>
 <span><span class="co">#&gt; <span style="color: #00BBBB;">ℹ</span> Downloading from Bank of England</span></span>
-<span><span class="co">#&gt; <span style="color: #00BB00;">✔</span> Downloading from Bank of England <span style="color: #B2B2B2;">[990ms]</span></span></span>
+<span><span class="co">#&gt; <span style="color: #00BB00;">✔</span> Downloading from Bank of England <span style="color: #B2B2B2;">[1.1s]</span></span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">tail</a></span><span class="op">(</span><span class="va">decisions</span>, <span class="fl">10</span><span class="op">)</span></span>
 <span><span class="co">#&gt; # BoE [boe_mpc_decisions]: 1 series [IUDBEDR] · 10 obs · 1997-06-06 to 2026-12-12 · freq=decision</span></span>
@@ -120,7 +120,7 @@ deliberations:</p>
 <div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">votes</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/boe_mpc_votes.html">boe_mpc_votes</a></span><span class="op">(</span><span class="op">)</span></span>
 <span><span class="co">#&gt; <span style="color: #00BBBB;">ℹ</span> Downloading MPC voting record from Bank of England</span></span>
-<span><span class="co">#&gt; <span style="color: #00BB00;">✔</span> Downloading MPC voting record from Bank of England <span style="color: #B2B2B2;">[535ms]</span></span></span>
+<span><span class="co">#&gt; <span style="color: #00BB00;">✔</span> Downloading MPC voting record from Bank of England <span style="color: #B2B2B2;">[546ms]</span></span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="va">votes</span><span class="op">)</span></span>
 <span><span class="co">#&gt; # BoE [boe_mpc_votes]: 1 series [MPCVOTING_BANKRATE] · 6 obs · 1997-06-06 to 2026-11-05 · freq=meeting</span></span>
@@ -230,7 +230,7 @@ headline series:</p>
 <div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">mpr</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/boe_mpr_forecasts.html">boe_mpr_forecasts</a></span><span class="op">(</span><span class="op">)</span></span>
 <span><span class="co">#&gt; <span style="color: #00BBBB;">ℹ</span> Downloading November 2026 MPR archive</span></span>
-<span><span class="co">#&gt; <span style="color: #00BB00;">✔</span> Downloading November 2026 MPR archive <span style="color: #B2B2B2;">[99ms]</span></span></span>
+<span><span class="co">#&gt; <span style="color: #00BB00;">✔</span> Downloading November 2026 MPR archive <span style="color: #B2B2B2;">[198ms]</span></span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="va">mpr</span><span class="op">)</span></span>
 <span><span class="co">#&gt; # BoE [boe_mpr_forecasts]: 5 series [MPR_CPI_INFLATION,MPR_GDP_GROWTH,MPR_GDP_LEVEL,MPR_UNEMPLOYMENT,MPR_BANK_RATE] · 6 obs · 2004-02-01 to 2026-11-01 · freq=quarterly · as_of=november 2026</span></span>
@@ -298,11 +298,11 @@ the rates households actually pay:</p>
 <div class="sourceCode" id="cb11"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">rate</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/boe_bank_rate.html">boe_bank_rate</a></span><span class="op">(</span>from <span class="op">=</span> <span class="st">"2010-01-01"</span>, frequency <span class="op">=</span> <span class="st">"monthly"</span><span class="op">)</span></span>
 <span><span class="co">#&gt; <span style="color: #00BBBB;">ℹ</span> Downloading from Bank of England</span></span>
-<span><span class="co">#&gt; <span style="color: #00BB00;">✔</span> Downloading from Bank of England <span style="color: #B2B2B2;">[657ms]</span></span></span>
+<span><span class="co">#&gt; <span style="color: #00BB00;">✔</span> Downloading from Bank of England <span style="color: #B2B2B2;">[446ms]</span></span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="va">mort</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/boe_mortgage_rates.html">boe_mortgage_rates</a></span><span class="op">(</span>type <span class="op">=</span> <span class="st">"2yr_fixed"</span>, from <span class="op">=</span> <span class="st">"2010-01-01"</span><span class="op">)</span></span>
 <span><span class="co">#&gt; <span style="color: #00BBBB;">ℹ</span> Downloading from Bank of England</span></span>
-<span><span class="co">#&gt; <span style="color: #00BB00;">✔</span> Downloading from Bank of England <span style="color: #B2B2B2;">[655ms]</span></span></span>
+<span><span class="co">#&gt; <span style="color: #00BB00;">✔</span> Downloading from Bank of England <span style="color: #B2B2B2;">[411ms]</span></span></span>
 <span><span class="co">#&gt; </span></span>
 <span></span>
 <span><span class="va">combined</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span></span>
