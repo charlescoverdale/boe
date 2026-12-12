@@ -6888,7 +6888,7 @@ boe_get("IUDBEDR", from = "2000-01-01")
 # Multiple series
 boe_get(c("IUDBEDR", "IUDSOIA"), from = "2020-01-01")
 #> ℹ Downloading from Bank of England
-#> ✔ Downloading from Bank of England [637ms]
+#> ✔ Downloading from Bank of England [595ms]
 #> 
 #> # BoE [boe_get]: 2 series [IUDBEDR,IUDSOIA] · 3509 obs · 2020-01-01 to 2026-12-12
 #>            date    code  value
