@@ -65,7 +65,7 @@ Other interest rates:
 op <- options(boe.cache_dir = tempdir())
 boe_sonia(from = "2020-01-01")
 #> ℹ Downloading from Bank of England
-#> ✔ Downloading from Bank of England [625ms]
+#> ✔ Downloading from Bank of England [742ms]
 #> 
 #> # BoE [boe_sonia]: 1 series [IUDSOIA] · 1754 obs · 2020-01-01 to 2026-12-12 · freq=daily
 #>            date rate_pct
