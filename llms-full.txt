@@ -39,7 +39,10 @@ boe_bank_rate(
 
 **Returns**
 
-A data frame with columns: dateDate. Observation date. rate_pctNumeric. Bank Rate (percent).
+A data frame with columns:
+
+- `date`: Date. Observation date.
+- `rate_pct`: Numeric. Bank Rate (percent).
 
 **Example**
 
@@ -105,7 +108,13 @@ boe_cache_info()
 
 **Returns**
 
-Invisibly, a list with elements: pathCharacter. Cache directory. n_filesInteger. Number of cached files. total_size_bytesNumeric. Total size on disk (bytes). oldestPOSIXct. Modification time of oldest file (or `NA` if cache is empty). newestPOSIXct. Modification time of newest file (or `NA` if cache is empty).
+Invisibly, a list with elements:
+
+- `path`: Character. Cache directory.
+- `n_files`: Integer. Number of cached files.
+- `total_size_bytes`: Numeric. Total size on disk (bytes).
+- `oldest`: POSIXct. Modification time of oldest file (or `NA` if cache is empty).
+- `newest`: POSIXct. Modification time of newest file (or `NA` if cache is empty).
 
 **Example**
 
@@ -145,7 +154,11 @@ boe_consumer_credit(
 
 **Returns**
 
-A data frame with columns: dateDate. End of month. typeCharacter. Credit type. amount_gbp_mNumeric. Outstanding amount (millions of pounds).
+A data frame with columns:
+
+- `date`: Date. End of month.
+- `type`: Character. Credit type.
+- `amount_gbp_m`: Numeric. Outstanding amount (millions of pounds).
 
 **Example**
 
@@ -190,7 +203,11 @@ boe_curve(
 
 **Returns**
 
-A `boe_tbl` data frame with columns: dateDate. Observation date. maturity_yearsNumeric. Maturity in years. rate_pctNumeric. Yield or implied rate (percent).
+A `boe_tbl` data frame with columns:
+
+- `date`: Date. Observation date.
+- `maturity_years`: Numeric. Maturity in years.
+- `rate_pct`: Numeric. Yield or implied rate (percent).
 
 **Example**
 
@@ -305,7 +322,11 @@ boe_exchange_rate(
 
 **Returns**
 
-A data frame with columns: dateDate. Observation date. currencyCharacter. Currency code (e.g. `"USD"`). rateNumeric. Units of foreign currency per GBP.
+A data frame with columns:
+
+- `date`: Date. Observation date.
+- `currency`: Character. Currency code (e.g. `"USD"`).
+- `rate`: Numeric. Units of foreign currency per GBP.
 
 **Example**
 
@@ -342,7 +363,11 @@ boe_get(series_codes, from = "1960-01-01", to = Sys.Date(), cache = TRUE)
 
 **Returns**
 
-A data frame with columns: dateDate. Observation date. codeCharacter. BoE series code. valueNumeric. Observation value.
+A data frame with columns:
+
+- `date`: Date. Observation date.
+- `code`: Character. BoE series code.
+- `value`: Numeric. Observation value.
 
 **Example**
 
@@ -384,7 +409,10 @@ boe_money_supply(
 
 **Returns**
 
-A data frame with columns: dateDate. End of month. amount_gbp_mNumeric. M4 amounts outstanding (millions of pounds).
+A data frame with columns:
+
+- `date`: Date. End of month.
+- `amount_gbp_m`: Numeric. M4 amounts outstanding (millions of pounds).
 
 **Example**
 
@@ -422,7 +450,10 @@ boe_mortgage_approvals(
 
 **Returns**
 
-A data frame with columns: dateDate. End of month. approvalsNumeric. Number of mortgage approvals.
+A data frame with columns:
+
+- `date`: Date. End of month.
+- `approvals`: Numeric. Number of mortgage approvals.
 
 **Example**
 
@@ -460,7 +491,11 @@ boe_mortgage_rates(
 
 **Returns**
 
-A data frame with columns: dateDate. End of month. typeCharacter. Mortgage product type. rate_pctNumeric. Quoted rate (percent).
+A data frame with columns:
+
+- `date`: Date. End of month.
+- `type`: Character. Mortgage product type.
+- `rate_pct`: Numeric. Quoted rate (percent).
 
 **Example**
 
@@ -496,7 +531,13 @@ boe_mpc_decisions(from = "1997-06-06", to = Sys.Date(), cache = TRUE)
 
 **Returns**
 
-A `boe_tbl` data frame with columns: dateDate. Effective date of the rate change. new_rate_pctNumeric. Bank Rate after the decision (percent). prev_rate_pctNumeric. Bank Rate before the decision (percent). change_bpsInteger. Change in basis points (positive = hike, negative = cut). directionCharacter. `"hike"` or `"cut"`.
+A `boe_tbl` data frame with columns:
+
+- `date`: Date. Effective date of the rate change.
+- `new_rate_pct`: Numeric. Bank Rate after the decision (percent).
+- `prev_rate_pct`: Numeric. Bank Rate before the decision (percent).
+- `change_bps`: Integer. Change in basis points (positive = hike, negative = cut).
+- `direction`: Character. `"hike"` or `"cut"`.
 
 **Example**
 
@@ -530,7 +571,13 @@ boe_mpc_votes(cache = TRUE)
 
 **Returns**
 
-A `boe_tbl` data frame with columns: dateDate. Meeting date. memberCharacter. MPC member name. member_vote_pctNumeric. The Bank Rate the member voted for (percent). decision_pctNumeric. The committee's decision (percent). dissentLogical. `TRUE` if the member's vote differed from the committee decision.
+A `boe_tbl` data frame with columns:
+
+- `date`: Date. Meeting date.
+- `member`: Character. MPC member name.
+- `member_vote_pct`: Numeric. The Bank Rate the member voted for (percent).
+- `decision_pct`: Numeric. The committee's decision (percent).
+- `dissent`: Logical. `TRUE` if the member's vote differed from the committee decision.
 
 **Example**
 
@@ -575,7 +622,14 @@ boe_mpr_forecasts(
 
 **Returns**
 
-A `boe_tbl` data frame with columns: dateDate. Publication date of the MPR release. horizonCharacter. Quarter label (e.g. `"2026 Q1"`). horizon_dateDate. Start of the quarter. seriesCharacter. Series identifier (e.g. `"cpi_inflation"`). scenarioCharacter. Scenario or vintage label in the scenario-based format (e.g. `"April 2026 Scenario A"`); `NA` in the classic format, which carries a single central projection. valueNumeric. Forecast value (percent for rates and growth; index for `gdp_level`).
+A `boe_tbl` data frame with columns:
+
+- `date`: Date. Publication date of the MPR release.
+- `horizon`: Character. Quarter label (e.g. `"2026 Q1"`).
+- `horizon_date`: Date. Start of the quarter.
+- `series`: Character. Series identifier (e.g. `"cpi_inflation"`).
+- `scenario`: Character. Scenario or vintage label in the scenario-based format (e.g. `"April 2026 Scenario A"`); `NA` in the classic format, which carries a single central projection.
+- `value`: Numeric. Forecast value (percent for rates and growth; index for `gdp_level`).
 
 **Example**
 
@@ -657,7 +711,10 @@ boe_sonia(
 
 **Returns**
 
-A data frame with columns: dateDate. Observation date. rate_pctNumeric. SONIA rate (percent).
+A data frame with columns:
+
+- `date`: Date. Observation date.
+- `rate_pct`: Numeric. SONIA rate (percent).
 
 **Example**
 
@@ -699,7 +756,11 @@ boe_yield_curve(
 
 **Returns**
 
-A data frame with columns: dateDate. Observation date. maturityCharacter. Maturity label (e.g. `"5yr"`). yield_pctNumeric. Yield (percent).
+A data frame with columns:
+
+- `date`: Date. Observation date.
+- `maturity`: Character. Maturity label (e.g. `"5yr"`).
+- `yield_pct`: Numeric. Yield (percent).
 
 **Example**
 
@@ -766,7 +827,11 @@ list_exchange_rates()
 
 **Returns**
 
-A data frame with columns: currencyCharacter. ISO currency code. descriptionCharacter. Currency name. boe_codeCharacter. BoE series code.
+A data frame with columns:
+
+- `currency`: Character. ISO currency code.
+- `description`: Character. Currency name.
+- `boe_code`: Character. BoE series code.
 
 **Example**
 
