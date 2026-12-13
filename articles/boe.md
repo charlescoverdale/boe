@@ -23,10 +23,10 @@ library(boe)
 
 rate <- boe_bank_rate(from = "1997-01-01")
 #> ℹ Downloading from Bank of England
-#> ✔ Downloading from Bank of England [1.1s]
+#> ✔ Downloading from Bank of England [1.3s]
 #> 
 tail(rate)
-#> # BoE [boe_bank_rate]: 1 series [IUDBEDR] · 6 obs · 1997-01-01 to 2026-12-12 · freq=daily
+#> # BoE [boe_bank_rate]: 1 series [IUDBEDR] · 6 obs · 1997-01-01 to 2026-12-13 · freq=daily
 #>            date rate_pct
 #> 7562 2026-12-03        4
 #> 7563 2026-12-04        4
@@ -68,10 +68,10 @@ Sterling spot rates against major currencies:
 
 fx <- boe_exchange_rate(c("USD", "EUR"), from = "2016-01-01")
 #> ℹ Downloading from Bank of England
-#> ✔ Downloading from Bank of England [1.2s]
+#> ✔ Downloading from Bank of England [895ms]
 #> 
 head(fx)
-#> # BoE [boe_exchange_rate]: 2 series [XUDLGBD,XUDLERS] · 6 obs · 2016-01-01 to 2026-12-12 · freq=daily
+#> # BoE [boe_exchange_rate]: 2 series [XUDLGBD,XUDLERS] · 6 obs · 2016-01-01 to 2026-12-13 · freq=daily
 #>         date currency   rate
 #> 1 2016-01-04      EUR 1.3598
 #> 2 2016-01-05      EUR 1.3661
@@ -114,10 +114,10 @@ Monthly quoted mortgage rates across product types:
 
 mortgages <- boe_mortgage_rates(from = "2010-01-01")
 #> ℹ Downloading from Bank of England
-#> ✔ Downloading from Bank of England [618ms]
+#> ✔ Downloading from Bank of England [568ms]
 #> 
 head(mortgages)
-#> # BoE [boe_mortgage_rates]: 4 series [IUMBV34,IUMBV37,IUMBV42,IUMTLMV] · 6 obs · 2010-01-01 to 2026-12-12 · freq=monthly
+#> # BoE [boe_mortgage_rates]: 4 series [IUMBV34,IUMBV37,IUMBV42,IUMTLMV] · 6 obs · 2010-01-01 to 2026-12-13 · freq=monthly
 #>         date      type rate_pct
 #> 1 2010-01-31 2yr_fixed     3.97
 #> 2 2010-02-28 2yr_fixed     3.88
@@ -164,10 +164,10 @@ market activity:
 
 approvals <- boe_mortgage_approvals(from = "2005-01-01")
 #> ℹ Downloading from Bank of England
-#> ✔ Downloading from Bank of England [743ms]
+#> ✔ Downloading from Bank of England [501ms]
 #> 
 head(approvals)
-#> # BoE [boe_mortgage_approvals]: 1 series [LPMVTVX] · 6 obs · 2005-01-01 to 2026-12-12 · freq=monthly
+#> # BoE [boe_mortgage_approvals]: 1 series [LPMVTVX] · 6 obs · 2005-01-01 to 2026-12-13 · freq=monthly
 #>         date approvals
 #> 1 2005-01-31     81622
 #> 2 2005-02-28     86277
@@ -204,10 +204,10 @@ underpins most sterling derivatives:
 
 sonia <- boe_sonia(from = "2018-04-23")
 #> ℹ Downloading from Bank of England
-#> ✔ Downloading from Bank of England [596ms]
+#> ✔ Downloading from Bank of England [509ms]
 #> 
 tail(sonia)
-#> # BoE [boe_sonia]: 1 series [IUDSOIA] · 6 obs · 2018-04-23 to 2026-12-12 · freq=daily
+#> # BoE [boe_sonia]: 1 series [IUDSOIA] · 6 obs · 2018-04-23 to 2026-12-13 · freq=daily
 #>            date rate_pct
 #> 2178 2026-12-02   3.9859
 #> 2179 2026-12-03   3.9860
@@ -223,10 +223,10 @@ tail(sonia)
 
 credit <- boe_consumer_credit(from = "2010-01-01")
 #> ℹ Downloading from Bank of England
-#> ✔ Downloading from Bank of England [490ms]
+#> ✔ Downloading from Bank of England [532ms]
 #> 
 tail(credit)
-#> # BoE [boe_consumer_credit]: 3 series [LPMBI2O,LPMVZRJ,LPMB4TS] · 6 obs · 2010-01-01 to 2026-12-12 · freq=monthly
+#> # BoE [boe_consumer_credit]: 3 series [LPMBI2O,LPMVZRJ,LPMB4TS] · 6 obs · 2010-01-01 to 2026-12-13 · freq=monthly
 #>           date  type amount_gbp_m
 #> 601 2026-05-31 total       255077
 #> 602 2026-06-30 total       256504
@@ -267,9 +267,9 @@ its BoE series code:
 
 boe_get("IUDBEDR", from = "2024-01-01")
 #> ℹ Downloading from Bank of England
-#> ✔ Downloading from Bank of England [33ms]
+#> ✔ Downloading from Bank of England [67ms]
 #> 
-#> # BoE [boe_get]: 1 series [IUDBEDR] · 747 obs · 2024-01-01 to 2026-12-12
+#> # BoE [boe_get]: 1 series [IUDBEDR] · 747 obs · 2024-01-01 to 2026-12-13
 #>           date    code value
 #> 1   2024-01-02 IUDBEDR  5.25
 #> 2   2024-01-03 IUDBEDR  5.25

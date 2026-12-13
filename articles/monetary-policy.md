@@ -20,7 +20,7 @@ decisions <- boe_mpc_decisions()
 #> ✔ Downloading from Bank of England [1.1s]
 #> 
 tail(decisions, 10)
-#> # BoE [boe_mpc_decisions]: 1 series [IUDBEDR] · 10 obs · 1997-06-06 to 2026-12-12 · freq=decision
+#> # BoE [boe_mpc_decisions]: 1 series [IUDBEDR] · 10 obs · 1997-06-06 to 2026-12-13 · freq=decision
 #>          date new_rate_pct prev_rate_pct change_bps direction
 #> 61 2023-05-11         4.50          4.25         25      hike
 #> 62 2023-06-22         5.00          4.50         50      hike
@@ -62,7 +62,7 @@ richest view of the committee’s deliberations:
 
 votes <- boe_mpc_votes()
 #> ℹ Downloading MPC voting record from Bank of England
-#> ✔ Downloading MPC voting record from Bank of England [546ms]
+#> ✔ Downloading MPC voting record from Bank of England [547ms]
 #> 
 head(votes)
 #> # BoE [boe_mpc_votes]: 1 series [MPCVOTING_BANKRATE] · 6 obs · 1997-06-06 to 2026-11-05 · freq=meeting
@@ -186,7 +186,7 @@ extracts the headline series:
 
 mpr <- boe_mpr_forecasts()
 #> ℹ Downloading November 2026 MPR archive
-#> ✔ Downloading November 2026 MPR archive [198ms]
+#> ✔ Downloading November 2026 MPR archive [220ms]
 #> 
 head(mpr)
 #> # BoE [boe_mpr_forecasts]: 5 series [MPR_CPI_INFLATION,MPR_GDP_GROWTH,MPR_GDP_LEVEL,MPR_UNEMPLOYMENT,MPR_BANK_RATE] · 6 obs · 2004-02-01 to 2026-11-01 · freq=quarterly · as_of=november 2026
@@ -260,11 +260,11 @@ rates households actually pay:
 
 rate <- boe_bank_rate(from = "2010-01-01", frequency = "monthly")
 #> ℹ Downloading from Bank of England
-#> ✔ Downloading from Bank of England [446ms]
+#> ✔ Downloading from Bank of England [641ms]
 #> 
 mort <- boe_mortgage_rates(type = "2yr_fixed", from = "2010-01-01")
 #> ℹ Downloading from Bank of England
-#> ✔ Downloading from Bank of England [411ms]
+#> ✔ Downloading from Bank of England [381ms]
 #> 
 
 combined <- data.frame(
