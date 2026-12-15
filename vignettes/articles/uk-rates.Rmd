@@ -2,7 +2,7 @@
 title: "UK interest rates in five charts"
 description: >
   Forty-seven years of the gilt curve, the week the mini-budget broke the
-  index-linked market, a decade of negative real yields, mortgage rates
+  index-linked market, more than a decade of negative real yields, mortgage rates
   that ran ahead of Bank Rate, and the inflation forecasts that missed:
   five stories from the Bank of England, each told with a few lines of boe.
 ---
@@ -15,7 +15,8 @@ and money), the fitted yield curves for gilts and index-linked gilts, and
 the Monetary Policy Report databank. boe reads all three into tidy data
 frames.
 
-This article tells five stories with them. Each starts from the boe calls
+This article tells five stories with them, using data as of
+15 December 2026. Each starts from the boe calls
 that fetch its data. The chart styling is left out to keep the page
 readable; the [full source](https://github.com/charlescoverdale/boe/blob/main/vignettes/articles/uk-rates.Rmd.orig)
 has every line.
@@ -105,7 +106,7 @@ three trading days later. The nominal 30-year
 fell 1.1 points on the day of the Bank's
 announcement.
 
-## 3. A decade of negative real yields
+## 3. More than a decade of negative real yields
 
 The index-linked curve is the market's real interest rate: what a gilt
 pays after inflation. `boe_curve("real")` reads it back to 1985.
@@ -162,7 +163,11 @@ fixed[fixed$date >= as.Date("2022-08-01") & fixed$date <= as.Date("2022-11-30"),
 
 <img src="figures/uk-rates-mort-chart-1.png" alt="Monthly quoted two-year fixed mortgage rate, standard variable rate and Bank Rate, 2015 to 2026. In October 2022 the two-year fixed rate jumped 1.8 percentage points in a month while Bank Rate did not move. From December 2023 it fell below Bank Rate for 14 months as markets priced in cuts." width="100%" />
 
-The standard variable rate, by contrast, tracks Bank Rate with a lag.
+In October 2022 the two-year fix rose 1.8 points
+in a month while Bank Rate did not move.
+From December 2023 it sat below Bank Rate for
+14 months, as markets priced in the cuts to come. The standard
+variable rate, by contrast, tracks Bank Rate with a lag.
 Fixed rates are the forward-looking price, and 2026 showed it again: the
 two-year fix rose from 3.93% in
 January to 5.39%
@@ -208,12 +213,5 @@ February 2022 sent energy prices higher still. Then the misses flipped. The
 August 2022 report projected a peak of 13.1%,
 above the 10.7% that came.
 
-## Where next
-
-* `boe_curve_panel()` returns the curve as a wide panel at chosen
-  maturities, ready for modelling; the [yield curves guide](yield-curves.html)
-  covers measures, segments and the archive.
-* `boe_mpc_votes()` has every MPC member's vote since 1997, and the
-  [monetary policy guide](monetary-policy.html) puts them to work.
-* `boe_get()` fetches any series in the Bank's database by code, and
-  `boe_search()` finds the code.
+For more on the curves, including measures, segments and the archive, see
+the [yield curves guide](yield-curves.html).
