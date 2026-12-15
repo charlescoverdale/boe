@@ -86,17 +86,17 @@ policy:</p>
 <span></span>
 <span><span class="va">rate</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/boe_bank_rate.html">boe_bank_rate</a></span><span class="op">(</span>from <span class="op">=</span> <span class="st">"1997-01-01"</span><span class="op">)</span></span>
 <span><span class="co">#&gt; <span style="color: #00BBBB;">ℹ</span> Downloading from Bank of England</span></span>
-<span><span class="co">#&gt; <span style="color: #00BB00;">✔</span> Downloading from Bank of England <span style="color: #B2B2B2;">[1.3s]</span></span></span>
+<span><span class="co">#&gt; <span style="color: #00BB00;">✔</span> Downloading from Bank of England <span style="color: #B2B2B2;">[963ms]</span></span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">tail</a></span><span class="op">(</span><span class="va">rate</span><span class="op">)</span></span>
-<span><span class="co">#&gt; # BoE [boe_bank_rate]: 1 series [IUDBEDR] · 6 obs · 1997-01-01 to 2026-12-13 · freq=daily</span></span>
+<span><span class="co">#&gt; # BoE [boe_bank_rate]: 1 series [IUDBEDR] · 6 obs · 1997-01-01 to 2026-12-15 · freq=daily</span></span>
 <span><span class="co">#&gt;            date rate_pct</span></span>
-<span><span class="co">#&gt; 7562 2026-12-03        4</span></span>
 <span><span class="co">#&gt; 7563 2026-12-04        4</span></span>
 <span><span class="co">#&gt; 7564 2026-12-07        4</span></span>
 <span><span class="co">#&gt; 7565 2026-12-08        4</span></span>
 <span><span class="co">#&gt; 7566 2026-12-09        4</span></span>
-<span><span class="co">#&gt; 7567 2026-12-10        4</span></span></code></pre></div>
+<span><span class="co">#&gt; 7567 2026-12-10        4</span></span>
+<span><span class="co">#&gt; 7568 2026-12-11        4</span></span></code></pre></div>
 <div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://ggplot2.tidyverse.org" class="external-link">ggplot2</a></span><span class="op">)</span></span>
 <span></span>
@@ -125,10 +125,10 @@ policy:</p>
 <div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">fx</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/boe_exchange_rate.html">boe_exchange_rate</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"USD"</span>, <span class="st">"EUR"</span><span class="op">)</span>, from <span class="op">=</span> <span class="st">"2016-01-01"</span><span class="op">)</span></span>
 <span><span class="co">#&gt; <span style="color: #00BBBB;">ℹ</span> Downloading from Bank of England</span></span>
-<span><span class="co">#&gt; <span style="color: #00BB00;">✔</span> Downloading from Bank of England <span style="color: #B2B2B2;">[895ms]</span></span></span>
+<span><span class="co">#&gt; <span style="color: #00BB00;">✔</span> Downloading from Bank of England <span style="color: #B2B2B2;">[849ms]</span></span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="va">fx</span><span class="op">)</span></span>
-<span><span class="co">#&gt; # BoE [boe_exchange_rate]: 2 series [XUDLGBD,XUDLERS] · 6 obs · 2016-01-01 to 2026-12-13 · freq=daily</span></span>
+<span><span class="co">#&gt; # BoE [boe_exchange_rate]: 2 series [XUDLGBD,XUDLERS] · 6 obs · 2016-01-01 to 2026-12-15 · freq=daily</span></span>
 <span><span class="co">#&gt;         date currency   rate</span></span>
 <span><span class="co">#&gt; 1 2016-01-04      EUR 1.3598</span></span>
 <span><span class="co">#&gt; 2 2016-01-05      EUR 1.3661</span></span>
@@ -163,10 +163,10 @@ pairs.</p>
 <div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">mortgages</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/boe_mortgage_rates.html">boe_mortgage_rates</a></span><span class="op">(</span>from <span class="op">=</span> <span class="st">"2010-01-01"</span><span class="op">)</span></span>
 <span><span class="co">#&gt; <span style="color: #00BBBB;">ℹ</span> Downloading from Bank of England</span></span>
-<span><span class="co">#&gt; <span style="color: #00BB00;">✔</span> Downloading from Bank of England <span style="color: #B2B2B2;">[568ms]</span></span></span>
+<span><span class="co">#&gt; <span style="color: #00BB00;">✔</span> Downloading from Bank of England <span style="color: #B2B2B2;">[480ms]</span></span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="va">mortgages</span><span class="op">)</span></span>
-<span><span class="co">#&gt; # BoE [boe_mortgage_rates]: 4 series [IUMBV34,IUMBV37,IUMBV42,IUMTLMV] · 6 obs · 2010-01-01 to 2026-12-13 · freq=monthly</span></span>
+<span><span class="co">#&gt; # BoE [boe_mortgage_rates]: 4 series [IUMBV34,IUMBV37,IUMBV42,IUMTLMV] · 6 obs · 2010-01-01 to 2026-12-15 · freq=monthly</span></span>
 <span><span class="co">#&gt;         date      type rate_pct</span></span>
 <span><span class="co">#&gt; 1 2010-01-31 2yr_fixed     3.97</span></span>
 <span><span class="co">#&gt; 2 2010-02-28 2yr_fixed     3.88</span></span>
@@ -207,10 +207,10 @@ market activity:</p>
 <div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">approvals</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/boe_mortgage_approvals.html">boe_mortgage_approvals</a></span><span class="op">(</span>from <span class="op">=</span> <span class="st">"2005-01-01"</span><span class="op">)</span></span>
 <span><span class="co">#&gt; <span style="color: #00BBBB;">ℹ</span> Downloading from Bank of England</span></span>
-<span><span class="co">#&gt; <span style="color: #00BB00;">✔</span> Downloading from Bank of England <span style="color: #B2B2B2;">[501ms]</span></span></span>
+<span><span class="co">#&gt; <span style="color: #00BB00;">✔</span> Downloading from Bank of England <span style="color: #B2B2B2;">[383ms]</span></span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="va">approvals</span><span class="op">)</span></span>
-<span><span class="co">#&gt; # BoE [boe_mortgage_approvals]: 1 series [LPMVTVX] · 6 obs · 2005-01-01 to 2026-12-13 · freq=monthly</span></span>
+<span><span class="co">#&gt; # BoE [boe_mortgage_approvals]: 1 series [LPMVTVX] · 6 obs · 2005-01-01 to 2026-12-15 · freq=monthly</span></span>
 <span><span class="co">#&gt;         date approvals</span></span>
 <span><span class="co">#&gt; 1 2005-01-31     81622</span></span>
 <span><span class="co">#&gt; 2 2005-02-28     86277</span></span>
@@ -241,17 +241,17 @@ that underpins most sterling derivatives:</p>
 <div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">sonia</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/boe_sonia.html">boe_sonia</a></span><span class="op">(</span>from <span class="op">=</span> <span class="st">"2018-04-23"</span><span class="op">)</span></span>
 <span><span class="co">#&gt; <span style="color: #00BBBB;">ℹ</span> Downloading from Bank of England</span></span>
-<span><span class="co">#&gt; <span style="color: #00BB00;">✔</span> Downloading from Bank of England <span style="color: #B2B2B2;">[509ms]</span></span></span>
+<span><span class="co">#&gt; <span style="color: #00BB00;">✔</span> Downloading from Bank of England <span style="color: #B2B2B2;">[526ms]</span></span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">tail</a></span><span class="op">(</span><span class="va">sonia</span><span class="op">)</span></span>
-<span><span class="co">#&gt; # BoE [boe_sonia]: 1 series [IUDSOIA] · 6 obs · 2018-04-23 to 2026-12-13 · freq=daily</span></span>
+<span><span class="co">#&gt; # BoE [boe_sonia]: 1 series [IUDSOIA] · 6 obs · 2018-04-23 to 2026-12-15 · freq=daily</span></span>
 <span><span class="co">#&gt;            date rate_pct</span></span>
-<span><span class="co">#&gt; 2178 2026-12-02   3.9859</span></span>
 <span><span class="co">#&gt; 2179 2026-12-03   3.9860</span></span>
 <span><span class="co">#&gt; 2180 2026-12-04   3.9865</span></span>
 <span><span class="co">#&gt; 2181 2026-12-07   3.9857</span></span>
 <span><span class="co">#&gt; 2182 2026-12-08   3.9856</span></span>
-<span><span class="co">#&gt; 2183 2026-12-09   3.9856</span></span></code></pre></div>
+<span><span class="co">#&gt; 2183 2026-12-09   3.9856</span></span>
+<span><span class="co">#&gt; 2184 2026-12-10   3.9857</span></span></code></pre></div>
 </div>
 <div class="section level2">
 <h2 id="consumer-credit-and-money-supply">Consumer credit and money supply<a class="anchor" aria-label="anchor" href="#consumer-credit-and-money-supply"></a>
@@ -259,10 +259,10 @@ that underpins most sterling derivatives:</p>
 <div class="sourceCode" id="cb11"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">credit</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/boe_consumer_credit.html">boe_consumer_credit</a></span><span class="op">(</span>from <span class="op">=</span> <span class="st">"2010-01-01"</span><span class="op">)</span></span>
 <span><span class="co">#&gt; <span style="color: #00BBBB;">ℹ</span> Downloading from Bank of England</span></span>
-<span><span class="co">#&gt; <span style="color: #00BB00;">✔</span> Downloading from Bank of England <span style="color: #B2B2B2;">[532ms]</span></span></span>
+<span><span class="co">#&gt; <span style="color: #00BB00;">✔</span> Downloading from Bank of England <span style="color: #B2B2B2;">[400ms]</span></span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">tail</a></span><span class="op">(</span><span class="va">credit</span><span class="op">)</span></span>
-<span><span class="co">#&gt; # BoE [boe_consumer_credit]: 3 series [LPMBI2O,LPMVZRJ,LPMB4TS] · 6 obs · 2010-01-01 to 2026-12-13 · freq=monthly</span></span>
+<span><span class="co">#&gt; # BoE [boe_consumer_credit]: 3 series [LPMBI2O,LPMVZRJ,LPMB4TS] · 6 obs · 2010-01-01 to 2026-12-15 · freq=monthly</span></span>
 <span><span class="co">#&gt;           date  type amount_gbp_m</span></span>
 <span><span class="co">#&gt; 601 2026-05-31 total       255077</span></span>
 <span><span class="co">#&gt; 602 2026-06-30 total       256504</span></span>
@@ -297,9 +297,9 @@ by its BoE series code:</p>
 <div class="sourceCode" id="cb13"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/boe_get.html">boe_get</a></span><span class="op">(</span><span class="st">"IUDBEDR"</span>, from <span class="op">=</span> <span class="st">"2024-01-01"</span><span class="op">)</span></span>
 <span><span class="co">#&gt; <span style="color: #00BBBB;">ℹ</span> Downloading from Bank of England</span></span>
-<span><span class="co">#&gt; <span style="color: #00BB00;">✔</span> Downloading from Bank of England <span style="color: #B2B2B2;">[67ms]</span></span></span>
+<span><span class="co">#&gt; <span style="color: #00BB00;">✔</span> Downloading from Bank of England <span style="color: #B2B2B2;">[39ms]</span></span></span>
 <span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt; # BoE [boe_get]: 1 series [IUDBEDR] · 747 obs · 2024-01-01 to 2026-12-13</span></span>
+<span><span class="co">#&gt; # BoE [boe_get]: 1 series [IUDBEDR] · 748 obs · 2024-01-01 to 2026-12-15</span></span>
 <span><span class="co">#&gt;           date    code value</span></span>
 <span><span class="co">#&gt; 1   2024-01-02 IUDBEDR  5.25</span></span>
 <span><span class="co">#&gt; 2   2024-01-03 IUDBEDR  5.25</span></span>
@@ -1047,7 +1047,8 @@ by its BoE series code:</p>
 <span><span class="co">#&gt; 744 2026-12-07 IUDBEDR  4.00</span></span>
 <span><span class="co">#&gt; 745 2026-12-08 IUDBEDR  4.00</span></span>
 <span><span class="co">#&gt; 746 2026-12-09 IUDBEDR  4.00</span></span>
-<span><span class="co">#&gt; 747 2026-12-10 IUDBEDR  4.00</span></span></code></pre></div>
+<span><span class="co">#&gt; 747 2026-12-10 IUDBEDR  4.00</span></span>
+<span><span class="co">#&gt; 748 2026-12-11 IUDBEDR  4.00</span></span></code></pre></div>
 </div>
 <div class="section level2">
 <h2 id="caching">Caching<a class="anchor" aria-label="anchor" href="#caching"></a>

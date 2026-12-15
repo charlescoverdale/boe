@@ -80,9 +80,9 @@ op <- options(boe.cache_dir = tempdir())
 # 10-year nominal gilt yield since 2020
 boe_yield_curve(from = "2020-01-01", maturity = "10yr")
 #> ℹ Downloading from Bank of England
-#> ✔ Downloading from Bank of England [604ms]
+#> ✔ Downloading from Bank of England [384ms]
 #> 
-#> # BoE [boe_yield_curve]: 1 series [IUDMNPY] · 1754 obs · 2020-01-01 to 2026-12-13 · freq=daily
+#> # BoE [boe_yield_curve]: 1 series [IUDMNPY] · 1755 obs · 2020-01-01 to 2026-12-15 · freq=daily
 #>            date maturity yield_pct
 #> 1    2020-01-02     10yr    0.8523
 #> 2    2020-01-03     10yr    0.8094
@@ -1838,13 +1838,14 @@ boe_yield_curve(from = "2020-01-01", maturity = "10yr")
 #> 1752 2026-12-07     10yr    5.1136
 #> 1753 2026-12-08     10yr    5.0882
 #> 1754 2026-12-09     10yr    5.0920
+#> 1755 2026-12-10     10yr    5.0741
 
 # Full nominal curve
 boe_yield_curve(from = "2020-01-01")
 #> ℹ Downloading from Bank of England
-#> ✔ Downloading from Bank of England [657ms]
+#> ✔ Downloading from Bank of England [528ms]
 #> 
-#> # BoE [boe_yield_curve]: 3 series [IUDSNPY,IUDMNPY,IUDLNPY] · 5262 obs · 2020-01-01 to 2026-12-13 · freq=daily
+#> # BoE [boe_yield_curve]: 3 series [IUDSNPY,IUDMNPY,IUDLNPY] · 5265 obs · 2020-01-01 to 2026-12-15 · freq=daily
 #>            date maturity yield_pct
 #> 1    2020-01-02     10yr    0.8523
 #> 2    2020-01-02     20yr    1.1599
@@ -7108,13 +7109,16 @@ boe_yield_curve(from = "2020-01-01")
 #> 5260 2026-12-09     10yr    5.0920
 #> 5261 2026-12-09     20yr    5.4264
 #> 5262 2026-12-09      5yr    4.7736
+#> 5263 2026-12-10     10yr    5.0741
+#> 5264 2026-12-10     20yr    5.4078
+#> 5265 2026-12-10      5yr    4.7675
 
 # Real yields
 boe_yield_curve(from = "2020-01-01", type = "real", measure = "zero_coupon")
 #> ℹ Downloading from Bank of England
-#> ✔ Downloading from Bank of England [693ms]
+#> ✔ Downloading from Bank of England [684ms]
 #> 
-#> # BoE [boe_yield_curve]: 3 series [IUDSRZC,IUDMRZC,IUDLRZC] · 5262 obs · 2020-01-01 to 2026-12-13 · freq=daily
+#> # BoE [boe_yield_curve]: 3 series [IUDSRZC,IUDMRZC,IUDLRZC] · 5265 obs · 2020-01-01 to 2026-12-15 · freq=daily
 #>            date maturity yield_pct
 #> 1    2020-01-02     10yr   -2.4368
 #> 2    2020-01-02     20yr   -2.0833
@@ -12378,6 +12382,9 @@ boe_yield_curve(from = "2020-01-01", type = "real", measure = "zero_coupon")
 #> 5260 2026-12-09     10yr    2.0062
 #> 5261 2026-12-09     20yr    2.4349
 #> 5262 2026-12-09      5yr    1.5035
+#> 5263 2026-12-10     10yr    2.0064
+#> 5264 2026-12-10     20yr    2.4389
+#> 5265 2026-12-10      5yr    1.5107
 options(op)
 # }
 ```
