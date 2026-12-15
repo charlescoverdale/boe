@@ -1,5 +1,17 @@
 # Changelog
 
+## boe (development version)
+
+- [`boe_curve()`](https://charlescoverdale.github.io/boe/reference/boe_curve.md)
+  and
+  [`boe_curve_panel()`](https://charlescoverdale.github.io/boe/reference/boe_curve_panel.md)
+  no longer drop the first month-end of the Bank of England’s “2025 to
+  present” monthly archive workbooks, so 31 January 2025 is back for
+  every curve. The parser assumed a spacer row between the maturity grid
+  and the first date, which the older workbooks have and the 2025 ones
+  do not, and silently skipped the first data row. Daily archives and
+  the latest-month download were not affected.
+
 ## boe 0.4.1
 
 CRAN release: 2026-12-02

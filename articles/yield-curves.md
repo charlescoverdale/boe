@@ -23,7 +23,7 @@ archive, which extends back as far as 1979 for nominal gilts.
 
 latest <- boe_curve(curve = "nominal", measure = "spot")
 #> ℹ Downloading yield curve archive from Bank of England
-#> ✔ Downloading yield curve archive from Bank of England [429ms]
+#> ✔ Downloading yield curve archive from Bank of England [238ms]
 #> 
 range(latest$date)
 #> [1] "2026-12-01" "2026-12-14"
@@ -61,7 +61,7 @@ panel <- boe_curve_panel(
   maturities = c(2, 5, 10, 20)
 )
 #> ℹ Downloading nominal monthly yield-curve archive from Bank of England
-#> ✔ Downloading nominal monthly yield-curve archive from Bank of England [264ms]
+#> ✔ Downloading nominal monthly yield-curve archive from Bank of England [282ms]
 #> 
 head(panel)
 #> # BoE [boe_curve_panel]: 1 series [AS_NOMINAL_SPOT] · 6 obs · 2000-01-31 to 2026-11-30 · freq=monthly
@@ -108,7 +108,7 @@ inflation_fwd <- boe_curve_panel(
   maturities = c(5, 10)
 )
 #> ℹ Downloading inflation monthly yield-curve archive from Bank of England
-#> ✔ Downloading inflation monthly yield-curve archive from Bank of England [314ms]
+#> ✔ Downloading inflation monthly yield-curve archive from Bank of England [131ms]
 #> 
 
 inflation_fwd$five_y_five_y <- (inflation_fwd$m10 * 10 -
@@ -162,12 +162,12 @@ ois <- boe_curve_panel(
   maturities = c(0.5, 1, 2, 5)
 )
 #> ℹ Downloading ois monthly yield-curve archive from Bank of England
-#> ✔ Downloading ois monthly yield-curve archive from Bank of England [182ms]
+#> ✔ Downloading ois monthly yield-curve archive from Bank of England [180ms]
 #> 
 
 mpc <- boe_mpc_decisions(from = "2020-01-01")
 #> ℹ Downloading from Bank of England
-#> ✔ Downloading from Bank of England [482ms]
+#> ✔ Downloading from Bank of England [5.9s]
 #> 
 mpc <- data.frame(date = mpc$date, bank_rate = mpc$new_rate_pct)
 
@@ -182,12 +182,12 @@ for (i in seq_along(merged$bank_rate)) {
 }
 tail(merged)
 #>          date     m0.5       m1       m2       m5 bank_rate
-#> 77 2026-06-30 3.810490 3.909603 3.983603 4.027876        NA
-#> 78 2026-07-31 3.877098 4.065922 4.231619 4.339930        NA
-#> 79 2026-08-28 3.901343 4.099172 4.271078 4.378089        NA
-#> 80 2026-09-30 4.069870 4.376078 4.648013 4.735639        NA
-#> 81 2026-10-30 4.163216 4.424215 4.638946 4.668383        NA
-#> 82 2026-11-30 4.357510 4.568368 4.684874 4.592997        NA
+#> 78 2026-06-30 3.810490 3.909603 3.983603 4.027876        NA
+#> 79 2026-07-31 3.877098 4.065922 4.231619 4.339930        NA
+#> 80 2026-08-28 3.901343 4.099172 4.271078 4.378089        NA
+#> 81 2026-09-30 4.069870 4.376078 4.648013 4.735639        NA
+#> 82 2026-10-30 4.163216 4.424215 4.638946 4.668383        NA
+#> 83 2026-11-30 4.357510 4.568368 4.684874 4.592997        NA
 ```
 
 ``` r
@@ -213,7 +213,7 @@ if (requireNamespace("ggplot2", quietly = TRUE)) {
     ggplot2::theme_minimal() +
     ggplot2::theme(legend.position = "bottom")
 }
-#> Warning: Removed 82 rows containing missing values or values outside the scale range
+#> Warning: Removed 83 rows containing missing values or values outside the scale range
 #> (`geom_line()`).
 ```
 
@@ -235,7 +235,7 @@ to reach it.
 
 short <- boe_curve(curve = "nominal", measure = "spot", segment = "short")
 #> ℹ Using cached yield curve archive
-#> ✔ Using cached yield curve archive [5ms]
+#> ✔ Using cached yield curve archive [6ms]
 #> 
 range(short$maturity_years)   # monthly grid, ~1/12 to 5 years
 #> [1] 0.25 5.00
@@ -249,7 +249,7 @@ monthly resolution. Here it is on the most recent published date.
 
 ois_short  <- boe_curve(curve = "ois", measure = "forward", segment = "short")
 #> ℹ Using cached yield curve archive
-#> ✔ Using cached yield curve archive [5ms]
+#> ✔ Using cached yield curve archive [6ms]
 #> 
 latest_day <- ois_short[ois_short$date == max(ois_short$date), ]
 head(latest_day)
