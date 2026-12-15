@@ -17,6 +17,9 @@ articles:
     navbar: ~
     contents:
       - boe
+  - title: "Showcase"
+    contents:
+      - articles/uk-rates
   - title: "Guides"
     contents:
       - monetary-policy

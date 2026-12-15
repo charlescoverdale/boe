@@ -13,3 +13,5 @@
 ^llms-full\.txt$
 ^IMPROVEMENT_PLAN\.md$
 ^\.[^/]+$
+^vignettes/articles$
+^vignettes/precompute\.R$

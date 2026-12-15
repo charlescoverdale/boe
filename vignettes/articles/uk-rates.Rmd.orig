@@ -1,0 +1,494 @@
+---
+title: "UK interest rates in five charts"
+description: >
+  Forty-seven years of the gilt curve, the week the mini-budget broke the
+  index-linked market, a decade of negative real yields, mortgage rates
+  that ran ahead of Bank Rate, and the inflation forecasts that missed:
+  five stories from the Bank of England, each told with a few lines of boe.
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(
+  collapse = TRUE,
+  comment = "#>",
+  fig.width = 8,
+  fig.height = 4.6,
+  fig.align = "center",
+  fig.path = "figures/uk-rates-",
+  dev = "ragg_png",
+  dpi = 200,
+  out.width = "100%",
+  warning = FALSE,
+  message = FALSE
+)
+
+# Plain full-width images with real alt text, no "plot of chunk" captions.
+knitr::knit_hooks$set(plot = function(x, options) {
+  sprintf('\n<img src="%s" alt="%s" width="100%%" />\n', x,
+          htmltools::htmlEscape(options$fig.alt %||% "", attribute = TRUE))
+})
+
+library(ggplot2)
+
+# House style for every chart in this article.
+ink    <- "#1d2733"
+muted  <- "#6b7684"
+accent <- "#1f5c99"
+warm   <- "#c4442f"
+minus  <- function(x) gsub("-", "−", x)
+pct    <- function(x) minus(paste0(x, "%"))
+
+# Wrap subtitles to the figure width.
+wrap <- function(x, width = 92) paste(strwrap(x, width), collapse = "\n")
+
+theme_rates <- function(base = 11) {
+  theme_minimal(base_size = base, base_family = "Lato") +
+    theme(
+      plot.title = element_text(face = "bold", size = rel(1.35), colour = ink,
+                                margin = margin(b = 4)),
+      plot.subtitle = element_text(colour = muted, margin = margin(b = 14),
+                                   lineheight = 1.15),
+      plot.caption = element_text(colour = muted, size = rel(0.75), hjust = 0,
+                                  margin = margin(t = 12)),
+      plot.title.position = "plot",
+      plot.caption.position = "plot",
+      axis.text = element_text(colour = muted),
+      axis.title = element_text(colour = muted, size = rel(0.85)),
+      panel.grid.minor = element_blank(),
+      panel.grid.major = element_line(colour = "#e8ebef", linewidth = 0.4),
+      strip.text = element_text(face = "bold", colour = ink, hjust = 0),
+      legend.position = "top",
+      legend.justification = "left",
+      legend.title = element_text(colour = muted, size = rel(0.85)),
+      plot.background = element_rect(fill = "white", colour = NA),
+      plot.margin = margin(18, 22, 14, 18)
+    )
+}
+lab <- function(...) annotate("text", family = "Lato", size = 3.5, ...)
+```
+
+The Bank of England publishes the UK's interest rates in three places: the
+Interactive Statistical Database (Bank Rate, quoted mortgage rates, credit
+and money), the fitted yield curves for gilts and index-linked gilts, and
+the Monetary Policy Report databank. boe reads all three into tidy data
+frames.
+
+This article tells five stories with them. Each starts from the boe calls
+that fetch its data. The chart styling is left out to keep the page
+readable; the [full source](https://github.com/charlescoverdale/boe/blob/main/vignettes/articles/uk-rates.Rmd.orig)
+has every line.
+
+```{r libs}
+library(boe)
+```
+
+## 1. Forty-seven years of the gilt curve
+
+`boe_curve()` returns the Bank's fitted curve for every maturity, and with
+`from` set it reads the full archive. Month-end nominal spot yields go back
+to January 1979.
+
+```{r hero-data}
+curve <- boe_curve("nominal", frequency = "monthly", from = "1979-01-01")
+curve <- curve[curve$maturity_years <= 25, ]
+
+ten <- curve[curve$maturity_years == 10, ]
+ten[c(which.max(ten$rate_pct), which.min(ten$rate_pct)), ]
+```
+
+```{r hero-calc, echo = FALSE}
+two <- curve[curve$maturity_years == 2, c("date", "rate_pct")]
+slope <- merge(ten[, c("date", "rate_pct")], two, by = "date",
+               suffixes = c("_10", "_2"))
+slope$inverted <- slope$rate_pct_10 < slope$rate_pct_2
+inv_recent <- slope[slope$inverted & slope$date >= as.Date("2022-01-01"), ]
+
+hi <- ten[which.max(ten$rate_pct), ]
+lo <- ten[which.min(ten$rate_pct), ]
+now <- ten[which.max(ten$date), ]
+# Last month before 2022 with a 10-year yield as high as the latest.
+before <- max(ten$date[ten$date < as.Date("2022-01-01") &
+                         ten$rate_pct >= now$rate_pct])
+```
+
+```{r hero-chart, echo = FALSE, fig.height = 5.6, fig.alt = sprintf("Heat map of UK nominal gilt spot yields by maturity, from half a year to 25 years, month by month from January 1979 to %s. Yields are deep red at around 15 per cent in the early 1980s, fade through the 1990s and 2000s, are pale near zero from 2009 to 2021, and turn warm again from 2022. Ticks along the top mark months when the 10-year yield was below the 2-year, an inverted curve, most recently from 2022 to 2024. The 10-year yield peaked at %.1f per cent in %s and bottomed at %.2f per cent in %s.", format(now$date, '%B %Y'), hi$rate_pct, format(hi$date, '%B %Y'), lo$rate_pct, format(lo$date, '%B %Y'))}
+ggplot(curve, aes(date, maturity_years, fill = rate_pct)) +
+  annotate("rect", xmin = min(curve$date) - 31, xmax = max(curve$date),
+           ymin = 0.25, ymax = 25.25, fill = "#d9dde2") +
+  geom_tile(width = 31, height = 0.5) +
+  geom_segment(data = slope[slope$inverted, ],
+               aes(x = date, xend = date, y = 25.9, yend = 27),
+               inherit.aes = FALSE, colour = ink, linewidth = 0.35) +
+  annotate("text", x = min(curve$date) - 31, y = 28.2, hjust = 0,
+           label = "Ticks: 10-year yield below 2-year (an inverted curve)",
+           family = "Lato", size = 3, colour = muted) +
+  scale_fill_gradientn(
+    colours = c("#f4f1ea", "#f2d29b", "#e59a5c", "#c4442f", "#7a1f1a"),
+    values = scales::rescale(c(0, 1.5, 4, 8, 16)),
+    limits = c(0, 16), oob = scales::squish, breaks = seq(0, 15, 5),
+    labels = function(x) paste0(x, "%"),
+    name = "Nominal spot yield"
+  ) +
+  scale_x_date(breaks = as.Date(paste0(seq(1980, 2025, 5), "-01-01")),
+               date_labels = "%Y", expand = c(0, 0)) +
+  scale_y_continuous(breaks = c(1, 5, 10, 15, 20, 25),
+                     labels = function(x) paste0(x, "y"),
+                     expand = c(0, 0)) +
+  coord_cartesian(ylim = c(0.25, 28.6), clip = "off") +
+  guides(fill = guide_colourbar(barwidth = unit(14, "lines"),
+                                barheight = unit(0.5, "lines"),
+                                title.position = "left",
+                                title.vjust = 1)) +
+  labs(x = NULL, y = "Maturity",
+       title = "Gilt yields fell for forty years, then came back in two",
+       subtitle = wrap(sprintf(paste0(
+         "Bank of England fitted nominal gilt curve, month-end spot yields ",
+         "from half a year to 25 years. The 10-year yield peaked at %.1f%% in ",
+         "%s and bottomed at %.2f%% in %s. By %s it was %.1f%%, higher than ",
+         "at any month-end since %s."),
+         hi$rate_pct, format(hi$date, "%B %Y"), lo$rate_pct,
+         format(lo$date, "%B %Y"), format(now$date, "%B %Y"), now$rate_pct,
+         format(before, "%B %Y"))),
+       caption = paste0("Source: Bank of England yield curve archive, via boe::boe_curve().\n",
+                        "Grey marks maturities not fitted in early years, and January 2025, which is missing from the monthly archive.")) +
+  theme_rates() +
+  theme(panel.grid.major = element_blank(),
+        axis.ticks.x = element_line(colour = "#c9cfd6"))
+```
+
+The curve tells the story of UK monetary policy in one picture: the double
+digits of the early 1980s, the slow grind lower after inflation targeting
+began in 1992 and Bank independence in 1997, a decade pinned near zero after
+the financial crisis, and the return of yields above 4% since 2022. The
+ticks along the top mark an inverted curve, where markets expect Bank Rate
+to come down. It was common in the 1980s and 1990s and has been rare
+since: the latest spell ran from
+`r format(min(inv_recent$date), "%B %Y")` to
+`r format(max(inv_recent$date), "%B %Y")`, inverted in
+`r nrow(inv_recent)` of those
+`r length(seq(min(inv_recent$date), max(inv_recent$date), by = "month"))`
+month-ends, as Bank Rate climbed to levels markets did not expect to last.
+
+## 2. The week the mini-budget broke the linker market
+
+On Friday 23 September 2022 the government announced unfunded tax cuts.
+Daily curves for that autumn show what followed. Pension funds running
+liability-driven investment strategies had borrowed against long gilts,
+and as yields rose they were forced to sell, pushing yields higher still.
+
+```{r lbi-data}
+nominal <- boe_curve("nominal", from = "2022-08-01", to = "2022-12-31")
+real    <- boe_curve("real",    from = "2022-08-01", to = "2022-12-31")
+
+thirty <- rbind(
+  data.frame(curve = "Nominal", nominal[nominal$maturity_years == 30, ]),
+  data.frame(curve = "Index-linked (real)", real[real$maturity_years == 30, ])
+)
+wide <- reshape(thirty[, c("curve", "date", "rate_pct")], idvar = "date",
+                timevar = "curve", direction = "wide")
+wide[wide$date >= as.Date("2022-09-21") & wide$date <= as.Date("2022-09-30"), ]
+```
+
+```{r lbi-calc, echo = FALSE}
+r30 <- thirty[thirty$curve == "Index-linked (real)", ]
+n30 <- thirty[thirty$curve == "Nominal", ]
+at <- function(d, x) x$rate_pct[x$date == as.Date(d)]
+real_jump <- at("2022-09-27", r30) - at("2022-09-22", r30)
+real_fall <- at("2022-09-27", r30) - at("2022-09-28", r30)
+nom_jump  <- at("2022-09-27", n30) - at("2022-09-22", n30)
+nom_fall  <- at("2022-09-27", n30) - at("2022-09-28", n30)
+```
+
+```{r lbi-chart, echo = FALSE, fig.alt = sprintf("Daily 30-year nominal and index-linked gilt spot yields, August to December 2022. After the mini-budget on 23 September the 30-year real yield rose %.1f percentage points in three trading days to %.2f per cent on 27 September, then fell %.1f points on 28 September when the Bank of England announced it would buy long gilts. It spiked again in mid-October before settling after the new Chancellor reversed most of the measures on 17 October.", real_jump, at('2022-09-27', r30), real_fall)}
+thirty$curve <- factor(thirty$curve, levels = c("Nominal", "Index-linked (real)"))
+events <- data.frame(
+  date = as.Date(c("2022-09-23", "2022-09-28", "2022-10-14", "2022-10-17")),
+  text = c("23 Sep\nmini-budget", "28 Sep\nBank buys\nlong gilts",
+           "14 Oct\nChancellor\nsacked", "17 Oct\nmeasures\nreversed"),
+  hj = c(1, 0, 1, 0),
+  y  = c(5.95, 5.95, 3.05, 3.05)
+)
+
+ggplot(thirty, aes(date, rate_pct, colour = curve)) +
+  geom_vline(data = events, aes(xintercept = date), colour = "#d5dbe2",
+             linewidth = 0.4) +
+  geom_label(data = events, aes(x = date + ifelse(hj == 1, -1, 1), y = y,
+                                label = text, hjust = hj),
+             inherit.aes = FALSE, vjust = 1, family = "Lato", size = 2.9,
+             colour = muted, lineheight = 0.95, fill = "white",
+             linewidth = 0, label.padding = unit(0.1, "lines")) +
+  geom_hline(yintercept = 0, colour = "#c9ced5", linewidth = 0.3) +
+  geom_line(linewidth = 0.9) +
+  lab(x = as.Date("2022-11-10"), y = 2.75, hjust = 0,
+      label = "30-year nominal", colour = accent, fontface = "bold") +
+  lab(x = as.Date("2022-11-10"), y = -0.55, hjust = 0,
+      label = "30-year index-linked (real)", colour = warm, fontface = "bold") +
+  scale_colour_manual(values = c(Nominal = accent,
+                                 `Index-linked (real)` = warm),
+                      guide = "none") +
+  scale_y_continuous(labels = pct, breaks = seq(-1, 5, 1)) +
+  scale_x_date(date_breaks = "2 weeks", date_labels = "%e %b") +
+  coord_cartesian(ylim = c(-1, 5.95)) +
+  labs(x = NULL, y = NULL,
+       title = "The mini-budget broke the index-linked gilt market",
+       subtitle = wrap(sprintf(paste0(
+         "Daily 30-year gilt spot yields, autumn 2022. In three trading days ",
+         "after the mini-budget the real yield rose %.1f points and the ",
+         "nominal %.1f. On 28 September the Bank stepped in to buy long ",
+         "gilts and the real yield fell %.1f points in a day."),
+         real_jump, nom_jump, real_fall)),
+       caption = "Source: Bank of England daily fitted yield curves, via boe::boe_curve()") +
+  theme_rates()
+```
+
+Index-linked gilts took the worst of it: they are held largely by pension
+funds, so when those funds had to raise cash there were few other buyers.
+The 30-year real yield went from `r sprintf("%.2f", at("2022-09-22", r30))`%
+on the day before the mini-budget to `r sprintf("%.2f", at("2022-09-27", r30))`%
+three trading days later. The nominal 30-year
+fell `r sprintf("%.1f", nom_fall)` points on the day of the Bank's
+announcement.
+
+## 3. A decade of negative real yields
+
+The index-linked curve is the market's real interest rate: what a gilt
+pays after inflation. `boe_curve("real")` reads it back to 1985.
+
+```{r real-data}
+real_m <- boe_curve("real", frequency = "monthly", from = "1985-01-01")
+both <- rbind(
+  data.frame(curve = "Nominal", curve[curve$maturity_years == 10, ]),
+  data.frame(curve = "Real", real_m[real_m$maturity_years == 10, ])
+)
+neg <- both[both$curve == "Real" & both$rate_pct < 0, ]
+range(neg$date)
+```
+
+```{r real-calc, echo = FALSE}
+r10 <- both[both$curve == "Real", ]
+n10 <- both[both$curve == "Nominal" & both$date >= min(r10$date), ]
+both <- rbind(n10, r10)
+neg_months <- nrow(neg)
+span_months <- length(seq(min(neg$date), max(neg$date), by = "month"))
+low <- r10[which.min(r10$rate_pct), ]
+latest_r <- r10[which.max(r10$date), ]
+br_low <- boe_bank_rate(from = low$date - 40, to = low$date)
+br_low <- br_low$rate_pct[which.max(br_low$date)]
+```
+
+```{r real-chart, echo = FALSE, fig.alt = sprintf("UK 10-year nominal and real gilt spot yields, month-end, %s to %s. The real yield was negative in %d of the %d months from %s to %s, bottoming at %.1f per cent in %s, and was %.1f per cent in %s.", format(min(r10$date), '%B %Y'), format(latest_r$date, '%B %Y'), neg_months, span_months, format(min(neg$date), '%B %Y'), format(max(neg$date), '%B %Y'), low$rate_pct, format(low$date, '%B %Y'), latest_r$rate_pct, format(latest_r$date, '%B %Y'))}
+ggplot(both, aes(date, rate_pct, colour = curve)) +
+  annotate("rect", xmin = min(neg$date), xmax = max(neg$date),
+           ymin = -Inf, ymax = Inf, fill = "#eef1f5") +
+  geom_hline(yintercept = 0, colour = ink, linewidth = 0.35) +
+  geom_line(linewidth = 0.8) +
+  lab(x = as.Date("1993-01-01"), y = 10.3, label = "10-year nominal",
+      colour = accent, fontface = "bold", hjust = 0) +
+  lab(x = as.Date("1993-01-01"), y = 2.1, label = "10-year real",
+      colour = warm, fontface = "bold", hjust = 0, vjust = 1) +
+  lab(x = min(neg$date) + 120, y = 8.6, hjust = 0, colour = muted,
+      size = 3.2, lineheight = 1,
+      label = sprintf("Real yield below zero\n%s to %s",
+                      format(min(neg$date), "%b %Y"),
+                      format(max(neg$date), "%b %Y"))) +
+  lab(x = low$date, y = low$rate_pct - 0.35, vjust = 1, colour = warm,
+      size = 3.2, label = minus(sprintf("%.1f%% in %s", low$rate_pct,
+                                        format(low$date, "%b %Y")))) +
+  scale_colour_manual(values = c(Nominal = accent, Real = warm),
+                      guide = "none") +
+  scale_y_continuous(labels = pct, breaks = seq(-4, 12, 2)) +
+  scale_x_date(breaks = as.Date(paste0(seq(1985, 2025, 5), "-01-01")),
+               date_labels = "%Y") +
+  coord_cartesian(ylim = c(-4.6, 12.5)) +
+  labs(x = NULL, y = NULL,
+       title = "For a decade, lending to the UK government lost money in real terms",
+       subtitle = wrap(sprintf(paste0(
+         "Month-end 10-year gilt spot yields from the Bank's nominal and ",
+         "index-linked curves. The real yield was below zero in %d of the %d ",
+         "months between %s and %s. The gap between the two lines is roughly ",
+         "the RPI inflation the market expected."),
+         neg_months, span_months, format(min(neg$date), "%B %Y"),
+         format(max(neg$date), "%B %Y"))),
+       caption = "Source: Bank of England yield curve archive, via boe::boe_curve(). Real yields are on the RPI-linked curve.") +
+  theme_rates()
+```
+
+Negative real yields were the signature of the post-crisis world: weak
+growth, quantitative easing and pension funds' demand for inflation
+protection pushed the price of index-linked gilts so high that holders were
+paying for the privilege. The low came in
+`r format(low$date, "%B %Y")`, as inflation took off but Bank Rate was
+still `r sprintf("%.1f", br_low)`%. Rate rises ended it; by
+`r format(latest_r$date, "%B %Y")` the 10-year real yield was
+`r sprintf("%.1f", latest_r$rate_pct)`%.
+
+## 4. Mortgage rates run ahead of Bank Rate
+
+Bank Rate sets the cost of overnight money, but a two-year fixed mortgage
+is priced off what markets expect Bank Rate to be over the next two years.
+`boe_mortgage_rates()` returns the Bank's monthly quoted rates.
+
+```{r mort-data}
+mort <- boe_mortgage_rates(c("2yr_fixed", "svr"), from = "2015-01-01")
+bank <- boe_bank_rate(from = "2015-01-01")
+
+fixed <- mort[mort$type == "2yr_fixed", ]
+fixed[fixed$date >= as.Date("2022-08-01") & fixed$date <= as.Date("2022-11-30"), ]
+```
+
+```{r mort-calc, echo = FALSE}
+bank$month <- format(bank$date, "%Y-%m")
+bank_m <- aggregate(rate_pct ~ month, data = bank, FUN = function(x) tail(x, 1))
+fixed$month <- format(fixed$date, "%Y-%m")
+fb <- merge(fixed[, c("date", "month", "rate_pct")], bank_m, by = "month",
+            suffixes = c("_fixed", "_bank"))
+oct_jump <- diff(fb$rate_pct_fixed[fb$month %in% c("2022-09", "2022-10")])
+oct_bank <- diff(fb$rate_pct_bank[fb$month %in% c("2022-09", "2022-10")])
+# The first run of months with the fixed rate below Bank Rate.
+fb <- fb[order(fb$date), ]
+runs <- rle(fb$rate_pct_fixed < fb$rate_pct_bank)
+first_run <- which(runs$values)[1]
+end_i <- cumsum(runs$lengths)[first_run]
+below <- fb[(end_i - runs$lengths[first_run] + 1):end_i, ]
+svr <- mort[mort$type == "svr", ]
+latest_m <- fb[which.max(fb$date), ]
+# 2026: fixed rates rose before Bank Rate did.
+last_move <- bank$date[max(which(diff(bank$rate_pct) != 0)) + 1]
+f26 <- fb[fb$date >= as.Date("2026-01-01") & fb$date < last_move, ]
+low26 <- f26[which.min(f26$rate_pct_fixed), ]
+pre26 <- f26[which.max(f26$date), ]
+```
+
+```{r mort-chart, echo = FALSE, fig.alt = sprintf("Monthly quoted two-year fixed mortgage rate, standard variable rate and Bank Rate, 2015 to %s. In October 2022 the two-year fixed rate jumped %.1f percentage points in a month while Bank Rate did not move. From %s it fell below Bank Rate for %d months as markets priced in cuts.", format(latest_m$date, '%Y'), oct_jump, format(min(below$date), '%B %Y'), nrow(below))}
+bank_step <- bank[, c("date", "rate_pct")]
+ggplot() +
+  geom_step(data = bank_step, aes(date, rate_pct), colour = ink,
+            linewidth = 0.7) +
+  geom_line(data = svr, aes(date, rate_pct), colour = "#9aa6b3",
+            linewidth = 0.7) +
+  geom_line(data = fixed, aes(date, rate_pct), colour = warm, linewidth = 1) +
+  lab(x = as.Date("2016-01-01"), y = 5.15, label = "Standard variable rate",
+      colour = "#8a96a3", fontface = "bold", hjust = 0) +
+  lab(x = as.Date("2016-01-01"), y = 2.55, label = "Two-year fixed, 75% LTV",
+      colour = warm, fontface = "bold", hjust = 0) +
+  lab(x = as.Date("2016-01-01"), y = 0.9, label = "Bank Rate",
+      colour = ink, fontface = "bold", hjust = 0) +
+  lab(x = as.Date("2022-10-31") - 60, y = 6.3, hjust = 1, size = 3.2,
+      colour = ink, lineheight = 1,
+      label = sprintf("Oct 2022: fixed rate +%.1f pts\nin a month; Bank Rate unchanged",
+                      oct_jump)) +
+  lab(x = min(below$date), y = 2.9, hjust = 0, size = 3.2, colour = ink,
+      lineheight = 1,
+      label = "Fixed rate below\nBank Rate: cuts\npriced in") +
+  scale_y_continuous(labels = pct, breaks = 0:8) +
+  scale_x_date(date_breaks = "2 years", date_labels = "%Y") +
+  labs(x = NULL, y = NULL,
+       title = "Fixed mortgage rates move before Bank Rate does",
+       subtitle = wrap(sprintf(paste0(
+         "Monthly quoted household mortgage rates and Bank Rate. Fixed rates ",
+         "follow gilt yields, which price in where Bank Rate is heading: they ",
+         "jumped after the mini-budget before the Bank had moved, sat below ",
+         "Bank Rate for %d months from %s as markets priced in cuts, and ",
+         "climbed again in 2026 ahead of the rise in Bank Rate in %s."),
+         nrow(below), format(min(below$date), "%B %Y"),
+         format(last_move, "%B %Y"))),
+       caption = "Source: Bank of England Database, via boe::boe_mortgage_rates() and boe_bank_rate()") +
+  theme_rates()
+```
+
+The standard variable rate, by contrast, tracks Bank Rate with a lag.
+Fixed rates are the forward-looking price, and 2026 showed it again: the
+two-year fix rose from `r sprintf("%.2f", low26$rate_pct_fixed)`% in
+`r format(low26$date, "%B")` to `r sprintf("%.2f", pre26$rate_pct_fixed)`%
+in `r format(pre26$date, "%B")`, before the Bank raised Bank Rate in
+`r format(last_move, "%B")`. In `r format(latest_m$date, "%B %Y")` the
+two-year fix was `r sprintf("%.2f", latest_m$rate_pct_fixed)`% against a
+Bank Rate of `r sprintf("%.2f", latest_m$rate_pct_bank)`%.
+
+## 5. The inflation forecasts that missed
+
+Each Monetary Policy Report databank carries every past inflation
+projection back to 2004, as well as the outturns. `boe_mpr_forecasts()`
+returns them all, so the Bank's record can be laid over what happened.
+
+```{r mpr-data}
+mpr <- boe_mpr_forecasts("cpi_inflation")
+
+# Past projections: one path per report, from the quarter of publication on
+vintages <- mpr[is.na(mpr$scenario), ]
+vintages <- vintages[vintages$horizon_date >=
+                       as.Date(cut(vintages$date, "quarter")), ]
+
+# Outturns: the latest report's history, before its own quarter
+latest  <- mpr[mpr$scenario %in% "Memo: central projection", ]
+outturn <- latest[latest$horizon_date < as.Date(cut(latest$date, "quarter")), ]
+outturn[which.max(outturn$value), c("horizon", "value")]
+```
+
+```{r mpr-calc, echo = FALSE}
+peak <- outturn[which.max(outturn$value), ]
+aug21 <- vintages[vintages$date == as.Date("2021-08-01"), ]
+aug21_peak <- max(aug21$value)
+first_q <- vintages[vintages$horizon_date == as.Date(cut(vintages$date, "quarter")), ]
+v <- vintages[vintages$date >= as.Date("2016-01-01"), ]
+o <- outturn[outturn$horizon_date >= as.Date("2016-01-01"), ]
+# Highest projected peak in any report before 2022, and the 2022 overshoot.
+pre22 <- vintages[vintages$date >= as.Date("2020-01-01") &
+                    vintages$date < as.Date("2022-01-01"), ]
+pre22_peak <- max(pre22$value)
+aug22_peak <- max(vintages$value[vintages$date == as.Date("2022-08-01")])
+```
+
+```{r mpr-chart, echo = FALSE, fig.alt = sprintf("CPI inflation outturns and the Bank of England's quarterly projections from 2016 to %s. Each thin line is one Monetary Policy Report's projection. Inflation peaked at %.1f per cent in %s; the August 2021 report had projected a peak of %.1f per cent. No projection made in 2020 or 2021 went above %.1f per cent.", format(max(o$horizon_date), '%Y'), peak$value, peak$horizon, aug21_peak, pre22_peak)}
+v$vintage <- format(v$date)
+lead <- as.Date("2021-08-01")
+ggplot() +
+  geom_hline(yintercept = 2, colour = "#c9ced5", linewidth = 0.4,
+             linetype = "22") +
+  geom_line(data = v, aes(horizon_date, value, group = vintage),
+            colour = "#8fb0d3", linewidth = 0.35) +
+  geom_line(data = v[v$date == lead, ], aes(horizon_date, value),
+            colour = accent, linewidth = 0.9) +
+  geom_line(data = o, aes(horizon_date, value), colour = ink,
+            linewidth = 1.2) +
+  geom_point(data = peak, aes(horizon_date, value), colour = ink, size = 2) +
+  lab(x = peak$horizon_date + 60, y = peak$value, hjust = 0, colour = ink,
+      fontface = "bold",
+      label = sprintf("Outturn peak %.1f%%, %s", peak$value, peak$horizon)) +
+  lab(x = as.Date("2021-07-01"), y = 5.4, hjust = 1, colour = accent,
+      size = 3.2, lineheight = 1,
+      label = sprintf("August 2021 report:\npeak of %.1f%%", aug21_peak)) +
+  lab(x = as.Date("2016-03-01"), y = 9, hjust = 0, colour = "#6f93bb",
+      size = 3.2, label = "Each pale line: one report's projection") +
+  lab(x = as.Date("2030-01-01"), y = 2.45, hjust = 1, colour = muted,
+      size = 3.1, label = "2% target") +
+  scale_y_continuous(labels = pct, breaks = seq(0, 12, 2)) +
+  scale_x_date(date_breaks = "2 years", date_labels = "%Y") +
+  labs(x = NULL, y = NULL,
+       title = "The Bank's forecasts missed the 2022 inflation surge",
+       subtitle = wrap(sprintf(paste0(
+         "CPI inflation, four-quarter rate (black), against every Monetary ",
+         "Policy Report projection since 2016 (blue). No report in 2020 or ",
+         "2021 projected inflation above %.1f%%; it reached %.1f%% in %s."),
+         pre22_peak, peak$value, peak$horizon)),
+       caption = "Source: Bank of England Monetary Policy Report databank, via boe::boe_mpr_forecasts(). Projections are modal paths.") +
+  theme_rates()
+```
+
+A chart like this, often called a hedgehog after its spines, is a standard
+way to judge a forecaster. Through 2021 each spine bends back towards the target while the outturn keeps
+climbing: the August 2021 report saw inflation peaking at
+`r sprintf("%.1f", aug21_peak)`%, before Russia's invasion of Ukraine in
+February 2022 sent energy prices higher still. Then the misses flipped. The
+August 2022 report projected a peak of `r sprintf("%.1f", aug22_peak)`%,
+above the `r sprintf("%.1f", peak$value)`% that came.
+
+## Where next
+
+* `boe_curve_panel()` returns the curve as a wide panel at chosen
+  maturities, ready for modelling; the [yield curves guide](yield-curves.html)
+  covers measures, segments and the archive.
+* `boe_mpc_votes()` has every MPC member's vote since 1997, and the
+  [monetary policy guide](monetary-policy.html) puts them to work.
+* `boe_get()` fetches any series in the Bank's database by code, and
+  `boe_search()` finds the code.
