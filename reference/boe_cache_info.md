@@ -50,10 +50,10 @@ can be overridden with `options(boe.cache_dir = ...)`.
 op <- options(boe.cache_dir = tempdir())
 boe_cache_info()
 #> BoE cache
-#> • Path: /tmp/RtmpHchaoU
+#> • Path: /tmp/RtmpF6geIJ
 #> • Files: 4
 #> • Size: 122.5 KB
-#> • Range: 2026-12-15 19:59:05 to 2026-12-15 19:59:11
+#> • Range: 2026-12-15 20:07:34 to 2026-12-15 20:07:40
 options(op)
 # }
 ```
