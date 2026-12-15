@@ -322,7 +322,10 @@ parse_yield_excel_one <- function(path, measure, curve, segment = "standard") {
   if (!any(good_cols)) return(NULL)
   maturities <- maturities[good_cols]
 
-  data_start <- mat_row + 2L
+  # Older workbooks put a spacer row (blank, "FAMEDATE" or "Refresh") under
+  # the maturities; the monthly "2025 to present" workbooks do not, so data
+  # can start on the very next row. Non-date rows are dropped below.
+  data_start <- mat_row + 1L
   body <- raw[data_start:nrow(raw), c(TRUE, good_cols), drop = FALSE]
 
   date_col <- body[[1L]]

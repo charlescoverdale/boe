@@ -1,3 +1,12 @@
+# boe (development version)
+
+* `boe_curve()` and `boe_curve_panel()` no longer drop the first month-end of
+  the Bank of England's "2025 to present" monthly archive workbooks, so
+  31 January 2025 is back for every curve. The parser assumed a spacer row
+  between the maturity grid and the first date, which the older workbooks
+  have and the 2025 ones do not, and silently skipped the first data row.
+  Daily archives and the latest-month download were not affected.
+
 # boe 0.4.1
 
 * Download failures caused by an HTTP error status (for example a 404 after

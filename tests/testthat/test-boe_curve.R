@@ -210,6 +210,41 @@ test_that("detect_maturity_row falls back when row 4 is empty", {
 
 # ---- network-dependent: latest month (default behaviour) --------------------
 
+test_that("parse_yield_excel_one keeps the first row when there is no spacer row", {
+  testthat::skip_if_not_installed("readxl")
+  # Rows: blank, blank, "Maturity", "years:" (maturities), then data. The
+  # 2016-2024 workbooks have a spacer row before the first date; the
+  # 2025-to-present monthly workbooks start the dates straight away, which
+  # once dropped 31 January 2025.
+  sheet <- function(spacer) {
+    rows <- list(
+      c(NA, NA, NA, NA, NA, NA),
+      c(NA, NA, NA, NA, NA, NA),
+      c("Maturity", NA, NA, NA, NA, NA),
+      c("years:", "0.5", "1", "1.5", "2", "2.5"),
+      if (!is.null(spacer)) c(spacer, NA, NA, NA, NA, NA),
+      c("45688", "4.1", "4.2", "4.3", "4.4", "4.5"),
+      c("45716", "4.0", "4.1", "4.2", "4.3", "4.4")
+    )
+    out <- as.data.frame(do.call(rbind, rows), stringsAsFactors = FALSE)
+    names(out) <- paste0("...", seq_along(out))
+    out
+  }
+  for (spacer in list(NULL, "FAMEDATE", "Refresh")) {
+    raw <- sheet(spacer)
+    testthat::local_mocked_bindings(
+      excel_sheets = function(path) c("info", "4. spot curve"),
+      read_excel = function(path, sheet, col_names) raw,
+      .package = "readxl"
+    )
+    out <- parse_yield_excel_one("fake.xlsx", measure = "spot",
+                                 curve = "nominal")
+    expect_equal(sort(unique(out$date)),
+                 as.Date(c("2025-01-31", "2025-02-28")))
+    expect_equal(nrow(out), 10L)
+  }
+})
+
 test_that("boe_curve fetches and parses the nominal spot curve", {
   testthat::skip_on_cran()
   testthat::skip_if_offline()
