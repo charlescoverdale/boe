@@ -75,7 +75,7 @@ op <- options(boe.cache_dir = tempdir())
 # All MPC decisions since the global financial crisis
 boe_mpc_decisions(from = "2007-01-01")
 #> ℹ Downloading from Bank of England
-#> ✔ Downloading from Bank of England [577ms]
+#> ✔ Downloading from Bank of England [820ms]
 #> 
 #> # BoE [boe_mpc_decisions]: 1 series [IUDBEDR] · 38 obs · 2007-01-01 to 2026-12-15 · freq=decision
 #>          date new_rate_pct prev_rate_pct change_bps direction
@@ -121,7 +121,7 @@ boe_mpc_decisions(from = "2007-01-01")
 # Just decisions in 2024 to date
 boe_mpc_decisions(from = "2024-01-01")
 #> ℹ Downloading from Bank of England
-#> ✔ Downloading from Bank of England [318ms]
+#> ✔ Downloading from Bank of England [597ms]
 #> 
 #> # BoE [boe_mpc_decisions]: 1 series [IUDBEDR] · 7 obs · 2024-01-01 to 2026-12-15 · freq=decision
 #>         date new_rate_pct prev_rate_pct change_bps direction
