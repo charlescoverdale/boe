@@ -4,17 +4,25 @@
 
 Full API reference (for agents): https://raw.githubusercontent.com/charlescoverdale/boe/main/llms-full.txt
 
-Version: 0.1.2. License: MIT.
+Version: 0.4.1.9000. License: MIT.
 
 ## Functions
 
 - [`boe_bank_rate()`](https://charlescoverdale.github.io/boe/reference/boe_bank_rate.html): Download Bank of England Bank Rate history
+- [`boe_browse()`](https://charlescoverdale.github.io/boe/reference/boe_browse.html): Browse the BoE series catalogue
+- [`boe_cache_info()`](https://charlescoverdale.github.io/boe/reference/boe_cache_info.html): Inspect the local BoE cache
 - [`boe_consumer_credit()`](https://charlescoverdale.github.io/boe/reference/boe_consumer_credit.html): Download consumer credit outstanding
+- [`boe_curve()`](https://charlescoverdale.github.io/boe/reference/boe_curve.html): Download BoE Anderson-Sleath fitted yield curves
+- [`boe_curve_panel()`](https://charlescoverdale.github.io/boe/reference/boe_curve_panel.html): Wide panel of BoE yield curve at chosen pillar maturities
 - [`boe_exchange_rate()`](https://charlescoverdale.github.io/boe/reference/boe_exchange_rate.html): Download sterling exchange rates
 - [`boe_get()`](https://charlescoverdale.github.io/boe/reference/boe_get.html): Fetch any series from the Bank of England Statistical Database
 - [`boe_money_supply()`](https://charlescoverdale.github.io/boe/reference/boe_money_supply.html): Download M4 money supply
 - [`boe_mortgage_approvals()`](https://charlescoverdale.github.io/boe/reference/boe_mortgage_approvals.html): Download mortgage approvals for house purchase
 - [`boe_mortgage_rates()`](https://charlescoverdale.github.io/boe/reference/boe_mortgage_rates.html): Download quoted mortgage interest rates
+- [`boe_mpc_decisions()`](https://charlescoverdale.github.io/boe/reference/boe_mpc_decisions.html): Bank Rate decision history
+- [`boe_mpc_votes()`](https://charlescoverdale.github.io/boe/reference/boe_mpc_votes.html): Monetary Policy Committee voting history
+- [`boe_mpr_forecasts()`](https://charlescoverdale.github.io/boe/reference/boe_mpr_forecasts.html): Monetary Policy Report forecast data
+- [`boe_search()`](https://charlescoverdale.github.io/boe/reference/boe_search.html): Search the BoE series catalogue
 - [`boe_sonia()`](https://charlescoverdale.github.io/boe/reference/boe_sonia.html): Download SONIA interest rate
 - [`boe_yield_curve()`](https://charlescoverdale.github.io/boe/reference/boe_yield_curve.html): Download UK gilt yields
 - [`clear_cache()`](https://charlescoverdale.github.io/boe/reference/clear_cache.html): Clear locally cached Bank of England data
