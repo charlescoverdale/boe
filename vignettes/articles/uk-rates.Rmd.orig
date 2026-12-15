@@ -116,29 +116,10 @@ before <- max(ten$date[ten$date < as.Date("2022-01-01") &
                          ten$rate_pct >= now$rate_pct])
 fall_years <- floor(as.numeric(lo$date - hi$date) / 365.25)
 
-# Month-ends missing from the archive are filled, for the chart only, with
-# the mean of the month-ends either side at each maturity.
-ends <- sort(unique(curve$date))
-all_months <- seq(as.Date(cut(min(ends), "month")),
-                  as.Date(cut(max(ends), "month")), by = "month")
-have <- as.Date(cut(ends, "month"))
-gaps <- all_months[!all_months %in% have]
-fill <- do.call(rbind, lapply(gaps, function(m) {
-  prev <- curve[curve$date == max(ends[ends < m]), ]
-  nxt  <- curve[curve$date == min(ends[ends > m]), ]
-  both <- merge(prev[, c("maturity_years", "rate_pct")],
-                nxt[, c("maturity_years", "rate_pct")], by = "maturity_years")
-  data.frame(date = seq(m, by = "month", length.out = 2)[2] - 1,
-             maturity_years = both$maturity_years,
-             rate_pct = (both$rate_pct.x + both$rate_pct.y) / 2)
-}))
-curve_plot <- rbind(as.data.frame(curve)[, c("date", "maturity_years", "rate_pct")],
-                    fill)
-gap_text <- paste(format(gaps, "%B %Y"), collapse = " and ")
 ```
 
 ```{r hero-chart, echo = FALSE, fig.height = 5.6, fig.alt = sprintf("Heat map of UK nominal gilt spot yields by maturity, from half a year to 25 years, month by month from January 1979 to %s. Yields are deep red at around 15 per cent in the early 1980s, fade through the 1990s and 2000s, are pale near zero from 2009 to 2021, and turn warm again from 2022. Ticks along the top mark months when the 10-year yield was below the 2-year, an inverted curve, most recently from 2022 to 2024. The 10-year yield peaked at %.1f per cent in %s and bottomed at %.2f per cent in %s.", format(now$date, '%B %Y'), hi$rate_pct, format(hi$date, '%B %Y'), lo$rate_pct, format(lo$date, '%B %Y'))}
-ggplot(curve_plot, aes(date, maturity_years, fill = rate_pct)) +
+ggplot(curve, aes(date, maturity_years, fill = rate_pct)) +
   annotate("rect", xmin = min(curve$date) - 31, xmax = max(curve$date),
            ymin = 0.25, ymax = 25.25, fill = "#d9dde2") +
   geom_tile(width = 33, height = 0.5) +
@@ -179,8 +160,7 @@ ggplot(curve_plot, aes(date, maturity_years, fill = rate_pct)) +
          hi$rate_pct, format(hi$date, "%B %Y"), lo$rate_pct,
          format(lo$date, "%B %Y"), format(now$date, "%B %Y"), now$rate_pct,
          format(before, "%B %Y"))),
-       caption = paste0(source_line("Bank of England yield curve archive, via boe::boe_curve()"),
-                        "\n", gap_text, ", missing from the monthly archive, is filled with the mean of the month-ends either side.")) +
+       caption = source_line("Bank of England yield curve archive, via boe::boe_curve()")) +
   theme_rates() +
   theme(panel.grid.major = element_blank(),
         axis.ticks.x = element_line(colour = "#c9cfd6"))
