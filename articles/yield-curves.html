@@ -90,10 +90,10 @@ gilts.</p>
 <div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">latest</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/boe_curve.html">boe_curve</a></span><span class="op">(</span>curve <span class="op">=</span> <span class="st">"nominal"</span>, measure <span class="op">=</span> <span class="st">"spot"</span><span class="op">)</span></span>
 <span><span class="co">#&gt; <span style="color: #00BBBB;">ℹ</span> Downloading yield curve archive from Bank of England</span></span>
-<span><span class="co">#&gt; <span style="color: #00BB00;">✔</span> Downloading yield curve archive from Bank of England <span style="color: #B2B2B2;">[404ms]</span></span></span>
+<span><span class="co">#&gt; <span style="color: #00BB00;">✔</span> Downloading yield curve archive from Bank of England <span style="color: #B2B2B2;">[429ms]</span></span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/range.html" class="external-link">range</a></span><span class="op">(</span><span class="va">latest</span><span class="op">$</span><span class="va">date</span><span class="op">)</span></span>
-<span><span class="co">#&gt; [1] "2026-12-01" "2026-12-11"</span></span>
+<span><span class="co">#&gt; [1] "2026-12-01" "2026-12-14"</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/range.html" class="external-link">range</a></span><span class="op">(</span><span class="va">latest</span><span class="op">$</span><span class="va">maturity_years</span><span class="op">)</span></span>
 <span><span class="co">#&gt; [1]  0.5 40.0</span></span></code></pre></div>
 <p><code><a href="../reference/boe_curve.html">boe_curve()</a></code> returns a long-format <code>boe_tbl</code>
@@ -121,7 +121,7 @@ download small.</p>
 <span>  maturities <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">2</span>, <span class="fl">5</span>, <span class="fl">10</span>, <span class="fl">20</span><span class="op">)</span></span>
 <span><span class="op">)</span></span>
 <span><span class="co">#&gt; <span style="color: #00BBBB;">ℹ</span> Downloading nominal monthly yield-curve archive from Bank of England</span></span>
-<span><span class="co">#&gt; <span style="color: #00BB00;">✔</span> Downloading nominal monthly yield-curve archive from Bank of England <span style="color: #B2B2B2;">[321ms]</span></span></span>
+<span><span class="co">#&gt; <span style="color: #00BB00;">✔</span> Downloading nominal monthly yield-curve archive from Bank of England <span style="color: #B2B2B2;">[264ms]</span></span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="va">panel</span><span class="op">)</span></span>
 <span><span class="co">#&gt; # BoE [boe_curve_panel]: 1 series [AS_NOMINAL_SPOT] · 6 obs · 2000-01-31 to 2026-11-30 · freq=monthly</span></span>
@@ -161,7 +161,7 @@ implied-inflation forward curve.</p>
 <span>  maturities <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">5</span>, <span class="fl">10</span><span class="op">)</span></span>
 <span><span class="op">)</span></span>
 <span><span class="co">#&gt; <span style="color: #00BBBB;">ℹ</span> Downloading inflation monthly yield-curve archive from Bank of England</span></span>
-<span><span class="co">#&gt; <span style="color: #00BB00;">✔</span> Downloading inflation monthly yield-curve archive from Bank of England <span style="color: #B2B2B2;">[217ms]</span></span></span>
+<span><span class="co">#&gt; <span style="color: #00BB00;">✔</span> Downloading inflation monthly yield-curve archive from Bank of England <span style="color: #B2B2B2;">[314ms]</span></span></span>
 <span><span class="co">#&gt; </span></span>
 <span></span>
 <span><span class="va">inflation_fwd</span><span class="op">$</span><span class="va">five_y_five_y</span> <span class="op">&lt;-</span> <span class="op">(</span><span class="va">inflation_fwd</span><span class="op">$</span><span class="va">m10</span> <span class="op">*</span> <span class="fl">10</span> <span class="op">-</span></span>
@@ -208,12 +208,12 @@ through the 2022 to 2024 hiking cycle.</p>
 <span>  maturities <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0.5</span>, <span class="fl">1</span>, <span class="fl">2</span>, <span class="fl">5</span><span class="op">)</span></span>
 <span><span class="op">)</span></span>
 <span><span class="co">#&gt; <span style="color: #00BBBB;">ℹ</span> Downloading ois monthly yield-curve archive from Bank of England</span></span>
-<span><span class="co">#&gt; <span style="color: #00BB00;">✔</span> Downloading ois monthly yield-curve archive from Bank of England <span style="color: #B2B2B2;">[1.2s]</span></span></span>
+<span><span class="co">#&gt; <span style="color: #00BB00;">✔</span> Downloading ois monthly yield-curve archive from Bank of England <span style="color: #B2B2B2;">[182ms]</span></span></span>
 <span><span class="co">#&gt; </span></span>
 <span></span>
 <span><span class="va">mpc</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/boe_mpc_decisions.html">boe_mpc_decisions</a></span><span class="op">(</span>from <span class="op">=</span> <span class="st">"2020-01-01"</span><span class="op">)</span></span>
 <span><span class="co">#&gt; <span style="color: #00BBBB;">ℹ</span> Downloading from Bank of England</span></span>
-<span><span class="co">#&gt; <span style="color: #00BB00;">✔</span> Downloading from Bank of England <span style="color: #B2B2B2;">[767ms]</span></span></span>
+<span><span class="co">#&gt; <span style="color: #00BB00;">✔</span> Downloading from Bank of England <span style="color: #B2B2B2;">[482ms]</span></span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="va">mpc</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span>date <span class="op">=</span> <span class="va">mpc</span><span class="op">$</span><span class="va">date</span>, bank_rate <span class="op">=</span> <span class="va">mpc</span><span class="op">$</span><span class="va">new_rate_pct</span><span class="op">)</span></span>
 <span></span>
@@ -286,14 +286,14 @@ published date.</p>
 <span><span class="co">#&gt; </span></span>
 <span><span class="va">latest_day</span> <span class="op">&lt;-</span> <span class="va">ois_short</span><span class="op">[</span><span class="va">ois_short</span><span class="op">$</span><span class="va">date</span> <span class="op">==</span> <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">max</a></span><span class="op">(</span><span class="va">ois_short</span><span class="op">$</span><span class="va">date</span><span class="op">)</span>, <span class="op">]</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="va">latest_day</span><span class="op">)</span></span>
-<span><span class="co">#&gt; # BoE [boe_curve]: 1 series [AS_OIS_FORWARD_SHORT] · 6 obs · 2026-12-01 to 2026-12-11 · freq=daily</span></span>
+<span><span class="co">#&gt; # BoE [boe_curve]: 1 series [AS_OIS_FORWARD_SHORT] · 6 obs · 2026-12-01 to 2026-12-14 · freq=daily</span></span>
 <span><span class="co">#&gt;           date maturity_years rate_pct</span></span>
-<span><span class="co">#&gt; 481 2026-12-11     0.08333333 4.164977</span></span>
-<span><span class="co">#&gt; 482 2026-12-11     0.16666667 4.261399</span></span>
-<span><span class="co">#&gt; 483 2026-12-11     0.25000000 4.353141</span></span>
-<span><span class="co">#&gt; 484 2026-12-11     0.33333333 4.434775</span></span>
-<span><span class="co">#&gt; 485 2026-12-11     0.41666667 4.503269</span></span>
-<span><span class="co">#&gt; 486 2026-12-11     0.50000000 4.558608</span></span></code></pre></div>
+<span><span class="co">#&gt; 541 2026-12-14     0.08333333 4.173561</span></span>
+<span><span class="co">#&gt; 542 2026-12-14     0.16666667 4.262054</span></span>
+<span><span class="co">#&gt; 543 2026-12-14     0.25000000 4.347779</span></span>
+<span><span class="co">#&gt; 544 2026-12-14     0.33333333 4.425571</span></span>
+<span><span class="co">#&gt; 545 2026-12-14     0.41666667 4.490916</span></span>
+<span><span class="co">#&gt; 546 2026-12-14     0.50000000 4.543562</span></span></code></pre></div>
 <div class="sourceCode" id="cb11"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="kw">if</span> <span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/ns-load.html" class="external-link">requireNamespace</a></span><span class="op">(</span><span class="st">"ggplot2"</span>, quietly <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span><span class="op">)</span> <span class="op">{</span></span>
 <span>  <span class="fu">ggplot2</span><span class="fu">::</span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggplot.html" class="external-link">ggplot</a></span><span class="op">(</span><span class="va">latest_day</span>, <span class="fu">ggplot2</span><span class="fu">::</span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/aes.html" class="external-link">aes</a></span><span class="op">(</span><span class="va">maturity_years</span>, <span class="va">rate_pct</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>

@@ -57,7 +57,7 @@ A data frame with columns:
 op <- options(boe.cache_dir = tempdir())
 boe_money_supply(from = "2000-01-01")
 #> ℹ Downloading from Bank of England
-#> ✔ Downloading from Bank of England [648ms]
+#> ✔ Downloading from Bank of England [381ms]
 #> 
 #> # BoE [boe_money_supply]: 1 series [LPMAUYN] · 322 obs · 2000-01-01 to 2026-12-15 · freq=monthly
 #>           date amount_gbp_m

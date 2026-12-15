@@ -23,17 +23,17 @@ library(boe)
 
 rate <- boe_bank_rate(from = "1997-01-01")
 #> ℹ Downloading from Bank of England
-#> ✔ Downloading from Bank of England [1.1s]
+#> ✔ Downloading from Bank of England [1.2s]
 #> 
 tail(rate)
 #> # BoE [boe_bank_rate]: 1 series [IUDBEDR] · 6 obs · 1997-01-01 to 2026-12-15 · freq=daily
 #>            date rate_pct
-#> 7563 2026-12-04        4
 #> 7564 2026-12-07        4
 #> 7565 2026-12-08        4
 #> 7566 2026-12-09        4
 #> 7567 2026-12-10        4
 #> 7568 2026-12-11        4
+#> 7569 2026-12-14        4
 ```
 
 ``` r
@@ -68,7 +68,7 @@ Sterling spot rates against major currencies:
 
 fx <- boe_exchange_rate(c("USD", "EUR"), from = "2016-01-01")
 #> ℹ Downloading from Bank of England
-#> ✔ Downloading from Bank of England [795ms]
+#> ✔ Downloading from Bank of England [695ms]
 #> 
 head(fx)
 #> # BoE [boe_exchange_rate]: 2 series [XUDLGBD,XUDLERS] · 6 obs · 2016-01-01 to 2026-12-15 · freq=daily
@@ -114,7 +114,7 @@ Monthly quoted mortgage rates across product types:
 
 mortgages <- boe_mortgage_rates(from = "2010-01-01")
 #> ℹ Downloading from Bank of England
-#> ✔ Downloading from Bank of England [597ms]
+#> ✔ Downloading from Bank of England [627ms]
 #> 
 head(mortgages)
 #> # BoE [boe_mortgage_rates]: 4 series [IUMBV34,IUMBV37,IUMBV42,IUMTLMV] · 6 obs · 2010-01-01 to 2026-12-15 · freq=monthly
@@ -164,7 +164,7 @@ market activity:
 
 approvals <- boe_mortgage_approvals(from = "2005-01-01")
 #> ℹ Downloading from Bank of England
-#> ✔ Downloading from Bank of England [477ms]
+#> ✔ Downloading from Bank of England [382ms]
 #> 
 head(approvals)
 #> # BoE [boe_mortgage_approvals]: 1 series [LPMVTVX] · 6 obs · 2005-01-01 to 2026-12-15 · freq=monthly
@@ -204,17 +204,17 @@ underpins most sterling derivatives:
 
 sonia <- boe_sonia(from = "2018-04-23")
 #> ℹ Downloading from Bank of England
-#> ✔ Downloading from Bank of England [545ms]
+#> ✔ Downloading from Bank of England [509ms]
 #> 
 tail(sonia)
 #> # BoE [boe_sonia]: 1 series [IUDSOIA] · 6 obs · 2018-04-23 to 2026-12-15 · freq=daily
 #>            date rate_pct
-#> 2179 2026-12-03   3.9860
 #> 2180 2026-12-04   3.9865
 #> 2181 2026-12-07   3.9857
 #> 2182 2026-12-08   3.9856
 #> 2183 2026-12-09   3.9856
 #> 2184 2026-12-10   3.9857
+#> 2185 2026-12-11   3.9863
 ```
 
 ## Consumer credit and money supply
@@ -223,7 +223,7 @@ tail(sonia)
 
 credit <- boe_consumer_credit(from = "2010-01-01")
 #> ℹ Downloading from Bank of England
-#> ✔ Downloading from Bank of England [602ms]
+#> ✔ Downloading from Bank of England [544ms]
 #> 
 tail(credit)
 #> # BoE [boe_consumer_credit]: 3 series [LPMBI2O,LPMVZRJ,LPMB4TS] · 6 obs · 2010-01-01 to 2026-12-15 · freq=monthly
@@ -267,9 +267,9 @@ its BoE series code:
 
 boe_get("IUDBEDR", from = "2024-01-01")
 #> ℹ Downloading from Bank of England
-#> ✔ Downloading from Bank of England [26ms]
+#> ✔ Downloading from Bank of England [29ms]
 #> 
-#> # BoE [boe_get]: 1 series [IUDBEDR] · 748 obs · 2024-01-01 to 2026-12-15
+#> # BoE [boe_get]: 1 series [IUDBEDR] · 749 obs · 2024-01-01 to 2026-12-15
 #>           date    code value
 #> 1   2024-01-02 IUDBEDR  5.25
 #> 2   2024-01-03 IUDBEDR  5.25
@@ -1019,6 +1019,7 @@ boe_get("IUDBEDR", from = "2024-01-01")
 #> 746 2026-12-09 IUDBEDR  4.00
 #> 747 2026-12-10 IUDBEDR  4.00
 #> 748 2026-12-11 IUDBEDR  4.00
+#> 749 2026-12-14 IUDBEDR  4.00
 ```
 
 ## Caching

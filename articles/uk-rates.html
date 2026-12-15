@@ -10,8 +10,8 @@
 <script src="../deps/bootstrap-5.3.8/bootstrap.bundle.min.js"></script><link href="../deps/font-awesome-6.5.2/css/all.min.css" rel="stylesheet">
 <link href="../deps/font-awesome-6.5.2/css/v4-shims.min.css" rel="stylesheet">
 <script src="../deps/headroom-0.11.0/headroom.min.js"></script><script src="../deps/headroom-0.11.0/jQuery.headroom.min.js"></script><script src="../deps/bootstrap-toc-1.0.1/bootstrap-toc.min.js"></script><script src="../deps/clipboard.js-2.0.11/clipboard.min.js"></script><script src="../deps/search-1.0.0/autocomplete.jquery.min.js"></script><script src="../deps/search-1.0.0/fuse.min.js"></script><script src="../deps/search-1.0.0/mark.min.js"></script><!-- pkgdown --><script src="../pkgdown.js"></script><meta property="og:title" content="UK interest rates in five charts">
-<meta name="description" content="Forty-seven years of the gilt curve, the week the mini-budget broke the index-linked market, a decade of negative real yields, mortgage rates that ran ahead of Bank Rate, and the inflation forecasts that missed: five stories from the Bank of England, each told with a few lines of boe.">
-<meta property="og:description" content="Forty-seven years of the gilt curve, the week the mini-budget broke the index-linked market, a decade of negative real yields, mortgage rates that ran ahead of Bank Rate, and the inflation forecasts that missed: five stories from the Bank of England, each told with a few lines of boe.">
+<meta name="description" content="Forty-seven years of the gilt curve, the week the mini-budget broke the index-linked market, more than a decade of negative real yields, mortgage rates that ran ahead of Bank Rate, and the inflation forecasts that missed: five stories from the Bank of England, each told with a few lines of boe.">
+<meta property="og:description" content="Forty-seven years of the gilt curve, the week the mini-budget broke the index-linked market, more than a decade of negative real yields, mortgage rates that ran ahead of Bank Rate, and the inflation forecasts that missed: five stories from the Bank of England, each told with a few lines of boe.">
 </head>
 <body>
     <a href="#main" class="visually-hidden-focusable">Skip to contents</a>
@@ -73,9 +73,9 @@ places: the Interactive Statistical Database (Bank Rate, quoted mortgage
 rates, credit and money), the fitted yield curves for gilts and
 index-linked gilts, and the Monetary Policy Report databank. boe reads
 all three into tidy data frames.</p>
-<p>This article tells five stories with them. Each starts from the boe
-calls that fetch its data. The chart styling is left out to keep the
-page readable; the <a href="https://github.com/charlescoverdale/boe/blob/main/vignettes/articles/uk-rates.Rmd.orig" class="external-link">full
+<p>This article tells five stories with them, using data as of 15
+December 2026. Each starts from the boe calls that fetch its data. The
+chart styling is left out to keep the page readable; the <a href="https://github.com/charlescoverdale/boe/blob/main/vignettes/articles/uk-rates.Rmd.orig" class="external-link">full
 source</a> has every line.</p>
 <div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://charlescoverdale.github.io/boe/">boe</a></span><span class="op">)</span></span></code></pre></div>
@@ -142,7 +142,7 @@ the mini-budget to 1.76% three trading days later. The nominal 30-year
 fell 1.1 points on the day of the Bank’s announcement.</p>
 </div>
 <div class="section level2">
-<h2 id="a-decade-of-negative-real-yields">3. A decade of negative real yields<a class="anchor" aria-label="anchor" href="#a-decade-of-negative-real-yields"></a>
+<h2 id="more-than-a-decade-of-negative-real-yields">3. More than a decade of negative real yields<a class="anchor" aria-label="anchor" href="#more-than-a-decade-of-negative-real-yields"></a>
 </h2>
 <p>The index-linked curve is the market’s real interest rate: what a
 gilt pays after inflation. <code>boe_curve("real")</code> reads it back
@@ -184,11 +184,14 @@ quoted rates.</p>
 <span><span class="co">#&gt; 94 2022-10-31 2yr_fixed     5.99</span></span>
 <span><span class="co">#&gt; 95 2022-11-30 2yr_fixed     5.98</span></span></code></pre></div>
 <p><img src="figures/uk-rates-mort-chart-1.png" alt="Monthly quoted two-year fixed mortgage rate, standard variable rate and Bank Rate, 2015 to 2026. In October 2022 the two-year fixed rate jumped 1.8 percentage points in a month while Bank Rate did not move. From December 2023 it fell below Bank Rate for 14 months as markets priced in cuts." width="100%"></p>
-<p>The standard variable rate, by contrast, tracks Bank Rate with a lag.
-Fixed rates are the forward-looking price, and 2026 showed it again: the
-two-year fix rose from 3.93% in January to 5.39% in October, before the
-Bank raised Bank Rate in November. In November 2026 the two-year fix was
-5.30% against a Bank Rate of 4.00%.</p>
+<p>In October 2022 the two-year fix rose 1.8 points in a month while
+Bank Rate did not move. From December 2023 it sat below Bank Rate for 14
+months, as markets priced in the cuts to come. The standard variable
+rate, by contrast, tracks Bank Rate with a lag. Fixed rates are the
+forward-looking price, and 2026 showed it again: the two-year fix rose
+from 3.93% in January to 5.39% in October, before the Bank raised Bank
+Rate in November. In November 2026 the two-year fix was 5.30% against a
+Bank Rate of 4.00%.</p>
 </div>
 <div class="section level2">
 <h2 id="the-inflation-forecasts-that-missed">5. The inflation forecasts that missed<a class="anchor" aria-label="anchor" href="#the-inflation-forecasts-that-missed"></a>
@@ -220,23 +223,8 @@ report saw inflation peaking at 4.0%, before Russia’s invasion of
 Ukraine in February 2022 sent energy prices higher still. Then the
 misses flipped. The August 2022 report projected a peak of 13.1%, above
 the 10.7% that came.</p>
-</div>
-<div class="section level2">
-<h2 id="where-next">Where next<a class="anchor" aria-label="anchor" href="#where-next"></a>
-</h2>
-<ul>
-<li>
-<code><a href="../reference/boe_curve_panel.html">boe_curve_panel()</a></code> returns the curve as a wide panel at
-chosen maturities, ready for modelling; the <a href="yield-curves.html">yield curves guide</a> covers measures,
-segments and the archive.</li>
-<li>
-<code><a href="../reference/boe_mpc_votes.html">boe_mpc_votes()</a></code> has every MPC member’s vote since 1997,
-and the <a href="monetary-policy.html">monetary policy guide</a> puts
-them to work.</li>
-<li>
-<code><a href="../reference/boe_get.html">boe_get()</a></code> fetches any series in the Bank’s database by
-code, and <code><a href="../reference/boe_search.html">boe_search()</a></code> finds the code.</li>
-</ul>
+<p>For more on the curves, including measures, segments and the archive,
+see the <a href="yield-curves.html">yield curves guide</a>.</p>
 </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>
     </nav></aside>

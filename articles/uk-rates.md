@@ -6,9 +6,9 @@ credit and money), the fitted yield curves for gilts and index-linked
 gilts, and the Monetary Policy Report databank. boe reads all three into
 tidy data frames.
 
-This article tells five stories with them. Each starts from the boe
-calls that fetch its data. The chart styling is left out to keep the
-page readable; the [full
+This article tells five stories with them, using data as of 15 December
+2026. Each starts from the boe calls that fetch its data. The chart
+styling is left out to keep the page readable; the [full
 source](https://github.com/charlescoverdale/boe/blob/main/vignettes/articles/uk-rates.Rmd.orig)
 has every line.
 
@@ -102,7 +102,7 @@ other buyers. The 30-year real yield went from 0.23% on the day before
 the mini-budget to 1.76% three trading days later. The nominal 30-year
 fell 1.1 points on the day of the Bank’s announcement.
 
-## 3. A decade of negative real yields
+## 3. More than a decade of negative real yields
 
 The index-linked curve is the market’s real interest rate: what a gilt
 pays after inflation. `boe_curve("real")` reads it back to 1985.
@@ -161,11 +161,14 @@ jumped 1.8 percentage points in a month while Bank Rate did not move.
 From December 2023 it fell below Bank Rate for 14 months as markets
 priced in cuts.](figures/uk-rates-mort-chart-1.png)
 
-The standard variable rate, by contrast, tracks Bank Rate with a lag.
-Fixed rates are the forward-looking price, and 2026 showed it again: the
-two-year fix rose from 3.93% in January to 5.39% in October, before the
-Bank raised Bank Rate in November. In November 2026 the two-year fix was
-5.30% against a Bank Rate of 4.00%.
+In October 2022 the two-year fix rose 1.8 points in a month while Bank
+Rate did not move. From December 2023 it sat below Bank Rate for 14
+months, as markets priced in the cuts to come. The standard variable
+rate, by contrast, tracks Bank Rate with a lag. Fixed rates are the
+forward-looking price, and 2026 showed it again: the two-year fix rose
+from 3.93% in January to 5.39% in October, before the Bank raised Bank
+Rate in November. In November 2026 the two-year fix was 5.30% against a
+Bank Rate of 4.00%.
 
 ## 5. The inflation forecasts that missed
 
@@ -206,18 +209,6 @@ Ukraine in February 2022 sent energy prices higher still. Then the
 misses flipped. The August 2022 report projected a peak of 13.1%, above
 the 10.7% that came.
 
-## Where next
-
-- [`boe_curve_panel()`](https://charlescoverdale.github.io/boe/reference/boe_curve_panel.md)
-  returns the curve as a wide panel at chosen maturities, ready for
-  modelling; the [yield curves
-  guide](https://charlescoverdale.github.io/boe/articles/yield-curves.md)
-  covers measures, segments and the archive.
-- [`boe_mpc_votes()`](https://charlescoverdale.github.io/boe/reference/boe_mpc_votes.md)
-  has every MPC member’s vote since 1997, and the [monetary policy
-  guide](https://charlescoverdale.github.io/boe/articles/monetary-policy.md)
-  puts them to work.
-- [`boe_get()`](https://charlescoverdale.github.io/boe/reference/boe_get.md)
-  fetches any series in the Bank’s database by code, and
-  [`boe_search()`](https://charlescoverdale.github.io/boe/reference/boe_search.md)
-  finds the code.
+For more on the curves, including measures, segments and the archive,
+see the [yield curves
+guide](https://charlescoverdale.github.io/boe/articles/yield-curves.md).
