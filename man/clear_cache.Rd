@@ -17,9 +17,13 @@ Invisibly returns the number of files removed.
 \description{
 Removes cached data files downloaded from the Bank of England.
 }
+\details{
+In a folder set with \code{options(boe.cache_dir = )}, only files that boe
+downloaded are deleted. Anything else there is left alone.
+}
 \examples{
 \donttest{
-op <- options(boe.cache_dir = tempdir())
+op <- options(boe.cache_dir = file.path(tempdir(), "boe"))
 # Remove files older than 7 days
 clear_cache(max_age_days = 7)
 

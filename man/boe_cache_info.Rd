@@ -29,7 +29,7 @@ and can be overridden with \code{options(boe.cache_dir = ...)}.
 }
 \examples{
 \donttest{
-op <- options(boe.cache_dir = tempdir())
+op <- options(boe.cache_dir = file.path(tempdir(), "boe"))
 boe_cache_info()
 options(op)
 }

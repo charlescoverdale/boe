@@ -20,7 +20,7 @@
 #'
 #' @examples
 #' \donttest{
-#' op <- options(boe.cache_dir = tempdir())
+#' op <- options(boe.cache_dir = file.path(tempdir(), "boe"))
 #' boe_cache_info()
 #' options(op)
 #' }
@@ -31,7 +31,7 @@
 boe_cache_info <- function() {
   dir   <- boe_cache_dir()
   files <- if (dir.exists(dir)) {
-    list.files(dir, full.names = TRUE)
+    .boe_cache_files(dir)
   } else {
     character(0L)
   }

@@ -1,5 +1,12 @@
 # boe (development version)
 
+## Bug fixes
+
+* `clear_cache()` deletes only files that boe downloaded. If you had pointed
+  `options(boe.cache_dir = )` at a folder that held your own work, it
+  deleted every file in it. The default cache folder was never affected.
+  `boe_cache_info()` counts the same files.
+
 * `boe_curve()` and `boe_curve_panel()` no longer drop the first month-end of
   the Bank of England's "2025 to present" monthly archive workbooks, so
   31 January 2025 is back for every curve. The parser assumed a spacer row

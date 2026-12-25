@@ -17,8 +17,8 @@ test_that("boe_cache_info() reports an empty cache without error", {
 test_that("boe_cache_info() reports a populated cache", {
   d <- tempfile("boe_cache_pop_")
   dir.create(d)
-  writeLines("hello", file.path(d, "a.csv"))
-  writeLines("world world", file.path(d, "b.csv"))
+  writeLines("hello", file.path(d, "0000000001_0100.csv"))
+  writeLines("world world", file.path(d, "0000000002_0100.csv"))
   op <- options(boe.cache_dir = d)
   on.exit(options(op), add = TRUE)
 
