@@ -588,3 +588,44 @@ test_that("an unknown category or frequency is an error that lists the real ones
   expect_error(boe_browse(category = "exchange rates"), "exchange_rates")
   expect_error(boe_search("rate", frequency = "weekly"), "monthly")
 })
+
+test_that("an empty reply is an error, not a crash or an empty table", {
+  skip_if_not_installed("withr")
+  local_bank_reply("")
+  local_boe_cache()
+  expect_error(
+    suppressMessages(boe_get("IUDBEDR", from = "2024-01-01", to = "2024-01-31")),
+    class = "boe_reply_error"
+  )
+})
+
+test_that("gilt yields come in order of maturity", {
+  skip_if_not_installed("withr")
+  local_bank_reply(c(
+    "DATE,IUDSNPY,IUDMNPY,IUDLNPY", "02 Jan 2024,3.55,3.72,4.19", "03 Jan 2024,3.56,3.76,4.23"
+  ))
+  local_boe_cache()
+  out <- suppressMessages(boe_yield_curve(from = "2024-01-01", to = "2024-01-05"))
+  expect_identical(out$maturity, rep(c("5yr", "10yr", "20yr"), 2))
+  expect_identical(out$yield_pct, c(3.55, 3.72, 4.19, 3.56, 3.76, 4.23))
+})
+
+test_that("the catalogue's start dates are the first dates in the database", {
+  skip_on_cran()
+  skip_if_offline()
+  early <- boe_series[boe_series$start_date < as.Date("2000-02-01") &
+                        boe_series$category != "exchange_rates", ]
+  d <- suppressMessages(boe_get(early$code, from = "1963-01-01", to = "2000-02-01"))
+  d <- d[!is.na(d$value), ]
+  first <- vapply(early$code, function(code) format(min(d$date[d$code == code])), "")
+  expect_identical(unname(first), format(early$start_date))
+})
+
+test_that("consumer credit starts where the Bank's series do", {
+  skip_on_cran()
+  skip_if_offline()
+  out <- suppressMessages(boe_consumer_credit(to = "1993-12-31"))
+  first <- tapply(format(out$date), out$type, min)
+  expect_identical(c(first[c("total", "credit_card", "other")]),
+                   c(total = "1993-04-30", credit_card = "1993-03-31", other = "1993-03-31"))
+})

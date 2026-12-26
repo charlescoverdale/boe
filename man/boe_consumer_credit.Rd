@@ -9,7 +9,7 @@
 \usage{
 boe_consumer_credit(
   type = c("total", "credit_card", "other"),
-  from = "1993-04-01",
+  from = "1993-03-01",
   to = Sys.Date(),
   cache = TRUE,
   include_student_loans = FALSE
@@ -20,7 +20,7 @@ boe_consumer_credit(
 \code{"other"}. Defaults to all three.}
 
 \item{from}{Date or character (YYYY-MM-DD). Start date. Defaults to
-\code{"1993-04-01"}.}
+\code{"1993-03-01"}.}
 
 \item{to}{Date or character (YYYY-MM-DD). End date. Defaults to today.}
 
@@ -45,7 +45,8 @@ pounds).}
 \description{
 Downloads monthly outstanding amounts of consumer credit (total,
 credit cards, and other consumer credit). Seasonally adjusted.
-Available from April 1993.
+Credit cards and other credit are available from March 1993, the total from
+April 1993.
 }
 \details{
 By default the headline measure excluding the Student Loans Company

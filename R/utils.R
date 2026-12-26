@@ -1,4 +1,4 @@
-# utils.R — internal helpers for BoE API access + caching
+# utils.R: internal helpers for BoE API access + caching
 
 BOE_API <- "https://www.bankofengland.co.uk/boeapps/database/_iadb-fromshowcolumns.asp"
 
@@ -77,7 +77,7 @@ check_boe_csv <- function(path, series_codes) {
   lines <- lines[nzchar(trimws(lines))]
   if (length(lines) == 0L) {
     cli::cli_abort("The Bank of England sent an empty reply for {.val {series_codes}}.",
-                   call = NULL)
+                   class = "boe_reply_error", call = NULL)
   }
   if (grepl("^\\W*DATE\\b", lines[[1L]], useBytes = TRUE)) return(invisible(path))
 
@@ -226,7 +226,8 @@ boe_perform_download <- function(url, path, timeout = 60, throttle = FALSE,
 
   req <- httr2::request(url) |>
     httr2::req_user_agent("boe R package (https://github.com/charlescoverdale/boe)")
-  if (throttle) req <- httr2::req_throttle(req, rate = 5 / 10)
+  # Five requests in ten seconds. `rate =` alone would let the first 30 go at once.
+  if (throttle) req <- httr2::req_throttle(req, capacity = 5, fill_time_s = 10)
   req <- req |>
     httr2::req_retry(
       max_tries    = 3,
@@ -257,7 +258,9 @@ boe_perform_download <- function(url, path, timeout = 60, throttle = FALSE,
     ), class = "boe_http_error", call = NULL)
   }
 
-  if (!file.exists(part)) writeBin(httr2::resp_body_raw(resp), part)
+  if (!file.exists(part)) {
+    writeBin(if (httr2::resp_has_body(resp)) httr2::resp_body_raw(resp) else raw(0), part)
+  }
   if (!is.null(check)) check(part)
   if (!file.rename(part, path)) {
     cli::cli_abort("Could not write to {.file {path}}.", call = NULL)

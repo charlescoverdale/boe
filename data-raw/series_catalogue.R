@@ -3,6 +3,9 @@
 ##
 ##   Rscript data-raw/series_catalogue.R
 ##
+## The start dates are read from the Bank's database, not typed in: every
+## series is downloaded once, which takes about ten minutes.
+##
 ## Each row documents a BoE series code that the package can fetch
 ## either through a named convenience function or through `boe_get()`.
 ## Categories: interest_rates, exchange_rates, mortgage_market,
@@ -41,13 +44,6 @@ interest_rates <- data.frame(
     "daily", "daily", "daily"
   ),
   unit = "percent",
-  start_date = as.Date(c(
-    "1975-01-02", "1975-01-01",
-    "1997-01-02", "1997-01-01", "1997-01-01",
-    "2000-01-04", "2000-01-04", "2000-01-04",
-    "1985-01-02", "1985-01-02", "1985-01-02",
-    "1985-01-02", "1985-01-02", "1985-01-02"
-  )),
   seasonal_adjustment = NA_character_,
   helper = c(
     "boe_bank_rate", "boe_bank_rate",
@@ -82,17 +78,6 @@ fx_descs <- c(
 # The Bank prices these four against the US dollar, not sterling.
 # boe_exchange_rate() converts them.
 fx_per_usd <- c("CZK", "HUF", "ILS", "BRL")
-# First observation of each series in the database, read 2026-12-25.
-fx_start <- c(
-  "EUR" = "1999-01-04", "CNY" = "2005-04-27", "INR" = "2005-04-27",
-  "HKD" = "1977-01-04", "SGD" = "2000-01-04", "KRW" = "2005-04-27",
-  "TRY" = "2005-04-27", "PLN" = "2003-10-01", "CZK" = "2003-10-01",
-  "HUF" = "2003-10-01", "ILS" = "2005-04-01", "THB" = "2005-05-03",
-  "TWD" = "2000-01-04", "BRL" = "2011-08-01", "MYR" = "2005-04-27",
-  "ERI" = "1990-01-02"
-)
-fx_start <- fx_start[names(fx_codes)]
-fx_start[is.na(fx_start)] <- "1975-01-02"
 
 exchange_rates <- data.frame(
   code = unname(fx_codes),
@@ -106,7 +91,6 @@ exchange_rates <- data.frame(
   unit = ifelse(names(fx_codes) == "ERI", "index",
                 ifelse(names(fx_codes) %in% fx_per_usd,
                        "currency_per_usd", "currency_per_gbp")),
-  start_date = as.Date(unname(fx_start)),
   seasonal_adjustment = NA_character_,
   helper = "boe_exchange_rate",
   stringsAsFactors = FALSE
@@ -118,12 +102,11 @@ mortgage_rates <- data.frame(
     "Quoted 2-year fixed-rate mortgage (75% LTV)",
     "Quoted 3-year fixed-rate mortgage (75% LTV)",
     "Quoted 5-year fixed-rate mortgage (75% LTV)",
-    "Quoted standard variable rate mortgage"
+    "Quoted revert-to rate mortgage (standard variable rate)"
   ),
   category = "mortgage_market",
   frequency = "monthly",
   unit = "percent",
-  start_date = as.Date("1995-01-01"),
   seasonal_adjustment = NA_character_,
   helper = "boe_mortgage_rates",
   stringsAsFactors = FALSE
@@ -138,7 +121,6 @@ mortgage_approvals <- data.frame(
   category = "mortgage_market",
   frequency = "monthly",
   unit = "count",
-  start_date = as.Date("1993-04-01"),
   seasonal_adjustment = c("SA", "NSA"),
   helper = "boe_mortgage_approvals",
   stringsAsFactors = FALSE
@@ -156,7 +138,6 @@ consumer_credit <- data.frame(
   category = "consumer_credit",
   frequency = "monthly",
   unit = "millions_gbp",
-  start_date = as.Date("1993-04-01"),
   seasonal_adjustment = "SA",
   helper = "boe_consumer_credit",
   stringsAsFactors = FALSE
@@ -171,7 +152,6 @@ money_supply <- data.frame(
   category = "monetary_aggregates",
   frequency = "monthly",
   unit = "millions_gbp",
-  start_date = as.Date("1982-06-01"),
   seasonal_adjustment = c("SA", "NSA"),
   helper = "boe_money_supply",
   stringsAsFactors = FALSE
@@ -187,6 +167,24 @@ boe_series <- rbind(
 )
 boe_series <- boe_series[order(boe_series$category, boe_series$code), ]
 rownames(boe_series) <- NULL
+
+# First observation of each series, and a check that it is still published.
+pkgload::load_all(".", quiet = TRUE)
+span <- lapply(boe_series$code, function(code) {
+  d <- boe_get(code, from = "1963-01-01")
+  range(d$date[!is.na(d$value)])
+})
+first <- do.call(c, lapply(span, `[`, 1L))
+last <- do.call(c, lapply(span, `[`, 2L))
+stopifnot(length(first) == nrow(boe_series), !anyNA(first))
+if (any(old <- last < Sys.Date() - 400)) {
+  stop("No longer updated: ", paste(boe_series$code[old], collapse = ", "))
+}
+boe_series <- data.frame(
+  boe_series[c("code", "title", "category", "frequency", "unit")],
+  start_date = first,
+  boe_series[c("seasonal_adjustment", "helper")]
+)
 
 usethis::use_data(boe_series, overwrite = TRUE)
 

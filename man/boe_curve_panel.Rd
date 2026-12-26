@@ -27,7 +27,7 @@ route through the archive path regardless of \code{from} / \code{to}.}
 
 \item{segment}{Character. \code{"standard"} (default) for the full maturity
 spectrum in half-year steps, or \code{"short"} for the separately fitted
-short end in monthly steps (one month to five years).}
+short end in monthly steps out to five years.}
 
 \item{frequency}{Character. \code{"daily"} (default) or \code{"monthly"}. Monthly
 archives are end-of-month observations and are much smaller files.}

@@ -29,7 +29,7 @@ route through the archive path regardless of \code{from} / \code{to}.}
 
 \item{segment}{Character. \code{"standard"} (default) for the full maturity
 spectrum in half-year steps, or \code{"short"} for the separately fitted
-short end in monthly steps (one month to five years).}
+short end in monthly steps out to five years.}
 
 \item{frequency}{Character. \code{"daily"} (default) or \code{"monthly"}. Monthly
 archives are end-of-month observations and are much smaller files.}
@@ -67,10 +67,10 @@ Each curve is published in two segments. The default
 steps (0.5 years out to 25 or 40). \code{segment = "short"} returns the
 short end of the curve in monthly steps, which the Bank fits separately
 and which is the segment most relevant to near-term policy-rate and
-money-market analysis. It runs from one month to five years for the
-nominal, OIS and BLC curves, and from two years and one month to five
-years for the real and inflation curves. Periods without a short end are
-skipped.
+money-market analysis. It runs to five years, from one month for the OIS and
+BLC curves, from one to four months for the nominal curve depending on the
+year, and usually from two years and one month for the real and inflation
+curves. Periods without a short end are skipped.
 
 For 2009 to 2015 the Bank published the OIS curve in monthly steps out to
 five years and nothing longer. \code{segment = "short"} returns all of it and

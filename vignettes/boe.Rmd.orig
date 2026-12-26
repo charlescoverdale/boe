@@ -1,0 +1,210 @@
+---
+title: "Getting started with boe"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Getting started with boe}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r, include = FALSE}
+source("setup.R")
+```
+
+The **boe** package brings data published by the Bank of England into R as
+tidy data frames. It needs no API key: the data comes straight from the Bank's
+public CSV and Excel files. The results on this page were downloaded on
+`r day(Sys.Date())`.
+
+## Installation
+
+```r
+install.packages("boe")
+```
+
+## Bank Rate
+
+Bank Rate is the UK's base interest rate, set by the Monetary Policy
+Committee (MPC). The daily series holds the rate in force on every working day:
+
+```{r bank-rate}
+library(boe)
+
+rate <- boe_bank_rate(from = "1997-01-01")
+tail(rate)
+```
+
+```{r bank-rate-plot, fig.alt = sprintf("Bank Rate from 1997 to %s. It was cut from 5.75 to 0.5 per cent between December 2007 and March 2009, stayed below 1 per cent until 2022, rose to 5.25 per cent in August 2023 and was %s per cent in %s.", format(max(rate$date), "%Y"), two(rate$rate_pct[nrow(rate)]), format(max(rate$date), "%B %Y"))}
+library(ggplot2)
+
+# Quarters in which UK GDP fell twice or more in a row
+recessions <- data.frame(
+  start = as.Date(c("2008-04-01", "2020-01-01", "2023-07-01")),
+  end   = as.Date(c("2009-06-30", "2020-06-30", "2023-12-31"))
+)
+
+ggplot(rate, aes(x = date, y = rate_pct)) +
+  geom_step(colour = "#1A3A5C", linewidth = 0.6) +
+  geom_rect(data = recessions, aes(xmin = start, xmax = end, ymin = -Inf, ymax = Inf),
+            inherit.aes = FALSE, fill = "grey80", alpha = 0.5) +
+  labs(title = "Bank of England Bank Rate",
+       subtitle = "Daily, since 1997. Shaded: UK recessions",
+       x = NULL, y = "Per cent") +
+  theme_minimal(base_size = 13) +
+  theme(plot.title = element_text(face = "bold"),
+        panel.grid.minor = element_blank())
+```
+
+## Exchange rates
+
+Sterling spot rates against major currencies:
+
+```{r exchange-rates}
+fx <- boe_exchange_rate(c("USD", "EUR"), from = "2016-01-01")
+head(fx)
+```
+
+```{r exchange-rates-plot, fig.alt = sprintf("US dollars and euros per pound since 2016. Both fell sharply after the June 2016 referendum. In %s a pound bought %s dollars and %s euros.", format(max(fx$date), "%B %Y"), two(last(fx$rate[fx$currency == "USD"])), two(last(fx$rate[fx$currency == "EUR"])))}
+ggplot(fx, aes(x = date, y = rate, colour = currency)) +
+  geom_line(linewidth = 0.5, alpha = 0.8) +
+  geom_vline(xintercept = as.Date("2016-06-23"), linetype = "dashed",
+             colour = "grey50", linewidth = 0.3) +
+  annotate("text", x = as.Date("2016-06-23"), y = max(fx$rate, na.rm = TRUE),
+           label = "Brexit\nreferendum", size = 2.8, colour = "grey40",
+           hjust = -0.1, vjust = 1) +
+  scale_colour_manual(values = c("USD" = "#1A3A5C", "EUR" = "#C0392B")) +
+  labs(title = "Sterling exchange rates",
+       subtitle = "Units of foreign currency per GBP",
+       x = NULL, y = "Rate", colour = NULL) +
+  theme_minimal(base_size = 13) +
+  theme(plot.title = element_text(face = "bold"),
+        legend.position = "bottom",
+        panel.grid.minor = element_blank())
+```
+
+`list_exchange_rates()` lists the other currencies. The Bank publishes a few of
+them only against the US dollar; `boe_exchange_rate()` converts those, so every
+rate it returns is per pound.
+
+## Mortgage rates
+
+Quoted mortgage rates by product, monthly. `"svr"` is the rate that borrowers
+move to when a fix ends, for most lenders the standard variable rate:
+
+```{r mortgage-rates}
+mortgages <- boe_mortgage_rates(from = "2010-01-01")
+head(mortgages)
+```
+
+```{r, include = FALSE}
+two_year <- mortgages[mortgages$type == "2yr_fixed", ]
+```
+
+```{r mortgage-rates-plot, fig.height = 4.6, fig.alt = sprintf("Quoted mortgage rates since 2010: two, three and five-year fixes at 75 per cent loan to value, and the standard variable rate. The two-year fix peaked at %s per cent in %s.", two(max(two_year$rate_pct)), format(two_year$date[which.max(two_year$rate_pct)], "%B %Y"))}
+type_labels <- c("2yr_fixed" = "2-year fixed",
+                 "3yr_fixed" = "3-year fixed",
+                 "5yr_fixed" = "5-year fixed",
+                 "svr"       = "SVR")
+mortgages$label <- type_labels[mortgages$type]
+mortgages$label <- factor(mortgages$label,
+                          levels = c("SVR", "5-year fixed",
+                                     "3-year fixed", "2-year fixed"))
+
+ggplot(mortgages, aes(x = date, y = rate_pct, colour = label)) +
+  geom_line(linewidth = 0.6) +
+  scale_colour_manual(values = c("SVR" = "#8B5E83",
+                                 "5-year fixed" = "#D4833B",
+                                 "3-year fixed" = "#5A8A6E",
+                                 "2-year fixed" = "#1A3A5C")) +
+  labs(title = "UK quoted mortgage rates",
+       subtitle = "Monthly. Fixes at 75% loan to value",
+       x = NULL, y = "Per cent", colour = NULL) +
+  theme_minimal(base_size = 13) +
+  theme(plot.title = element_text(face = "bold"),
+        legend.position = "bottom",
+        panel.grid.minor = element_blank())
+```
+
+## Mortgage approvals
+
+Approvals for house purchase come before the sales they pay for, so they are a
+leading indicator of housing market activity:
+
+```{r mortgage-approvals}
+approvals <- boe_mortgage_approvals(from = "2005-01-01")
+head(approvals)
+```
+
+```{r, include = FALSE}
+lowest <- function(x) x[which.min(x$approvals), ]
+low_gfc <- lowest(approvals[approvals$date < as.Date("2012-01-01"), ])
+low_covid <- lowest(approvals)
+```
+
+```{r mortgage-approvals-plot, fig.alt = sprintf("Mortgage approvals for house purchase since 2005, thousands a month. They fell from above 100 to %s in %s, and to %s in %s.", one(low_gfc$approvals / 1000), format(low_gfc$date, "%B %Y"), one(low_covid$approvals / 1000), format(low_covid$date, "%B %Y"))}
+ggplot(approvals, aes(x = date, y = approvals / 1000)) +
+  geom_rect(data = recessions, aes(xmin = start, xmax = end, ymin = -Inf, ymax = Inf),
+            inherit.aes = FALSE, fill = "grey80", alpha = 0.5) +
+  geom_line(colour = "#1A3A5C", linewidth = 0.5) +
+  labs(title = "UK mortgage approvals for house purchase",
+       subtitle = "Thousands per month, seasonally adjusted. Shaded: UK recessions",
+       x = NULL, y = "Thousands") +
+  theme_minimal(base_size = 13) +
+  theme(plot.title = element_text(face = "bold"),
+        panel.grid.minor = element_blank())
+```
+
+## SONIA
+
+The Sterling Overnight Index Average (SONIA) is the risk-free reference rate
+behind most sterling derivatives. The Bank reformed how it is measured on
+23 April 2018:
+
+```{r sonia}
+sonia <- boe_sonia(from = "2018-04-23")
+tail(sonia)
+```
+
+## Consumer credit and money supply
+
+```{r consumer-credit}
+credit <- boe_consumer_credit(from = "2010-01-01")
+tail(credit)
+
+m4 <- boe_money_supply(from = "2010-01-01")
+tail(m4, 3)
+```
+
+Consumer credit leaves out student loans unless you ask for them with
+`include_student_loans = TRUE`.
+
+## Searching for series
+
+`boe_search()` looks through the series that the package has functions for:
+
+```{r search}
+boe_search("mortgage")
+```
+
+Fetch any other series by its code in the
+[Bank's database](https://www.bankofengland.co.uk/boeapps/database/). Several
+codes can go in one call:
+
+```{r get-raw}
+raw <- boe_get(c("IUDBEDR", "IUDSOIA"), from = "2024-01-01", to = "2024-01-03")
+raw
+```
+
+## Caching
+
+Each download is kept on your computer, so running the same call again does not
+fetch it again. `boe_cache_info()` shows what is stored, and `clear_cache()`
+deletes it. A copy is replaced once it is 30 days old, or 24 hours for the
+latest curves and forecasts.
+
+## Next steps
+
+- `vignette("monetary-policy")`: the MPC's decisions and votes, and the Monetary
+  Policy Report's projections
+- `vignette("yield-curves")`: fitted yield curves, forward implied inflation and
+  the path for Bank Rate that markets expect

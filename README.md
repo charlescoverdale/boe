@@ -1,32 +1,32 @@
+<!-- README.md is made from README.Rmd by vignettes/precompute.R. Edit README.Rmd. -->
+
+
+
 # boe
 
 [![CRAN status](https://www.r-pkg.org/badges/version/boe)](https://CRAN.R-project.org/package=boe) [![CRAN downloads](https://cranlogs.r-pkg.org/badges/boe)](https://cran.r-project.org/package=boe) [![Total Downloads](https://cranlogs.r-pkg.org/badges/grand-total/boe)](https://CRAN.R-project.org/package=boe) [![Lifecycle: stable](https://img.shields.io/badge/lifecycle-stable-brightgreen.svg)](https://lifecycle.r-lib.org/articles/stages.html#stable) [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](https://opensource.org/licenses/MIT)
 
-An R package for downloading data from the [Bank of England](https://www.bankofengland.co.uk) Statistical Database.
+**boe** brings Bank of England data into R as tidy data frames: Bank Rate, SONIA, exchange rates, mortgage rates, credit and money, the full fitted yield curves, every MPC vote, and the Monetary Policy Report projections.
 
 ## What is the Bank of England?
 
 The Bank of England is the United Kingdom's central bank. Founded in 1694, it is responsible for setting monetary policy (including Bank Rate), issuing banknotes, supervising the banking system, and maintaining financial stability. Its Monetary Policy Committee meets eight times a year to set the interest rate that ripples through every mortgage, savings account, and bond in the UK economy.
 
-The Bank publishes thousands of statistical time series through its [Interactive Statistical Database](https://www.bankofengland.co.uk/boeapps/database/) - covering interest rates, exchange rates, money and credit, gilt yields, and housing market indicators. This data underpins monetary policy analysis, financial research, and economic journalism in the UK.
+The Bank publishes thousands of time series in its [Interactive Statistical Database](https://www.bankofengland.co.uk/boeapps/database/), covering interest rates, exchange rates, money and credit, gilt yields and mortgages. The fitted yield curves, the MPC's voting record and the Monetary Policy Report projections are separate Excel files. boe reads them all.
 
 ## How is this different from existing packages?
 
-The [`bbk`](https://cran.r-project.org/package=bbk) package on CRAN provides a single generic function for Bank of England data (`bbk::boe_data()`), but it is primarily a Bundesbank client - the Bank of England is one of seven central banks it covers, and its BoE support amounts to a raw API wrapper. You still need to know the series codes, and the output requires further processing.
+The [`bbk`](https://cran.r-project.org/package=bbk) package reads the databases of more than twenty central banks. For the Bank of England it fetches series by code. Use it if you need many central banks and know the codes.
 
-This package is different. It is built specifically for the Bank of England and provides named, documented functions for the series people actually use - `boe_bank_rate()`, `boe_mortgage_rates()`, `boe_yield_curve()`, and so on. You don't need to know that Bank Rate is `IUDBEDR` or that a 2-year fixed mortgage rate is `IUMBV34`. The package handles series codes, date formatting, caching, and error handling internally.
+boe covers one central bank in depth. It has named, documented functions for the series people use most, so you don't need to know that Bank Rate is `IUDBEDR` or that a two-year fixed mortgage rate is `IUMBV34`. It also reads the files that are not in the database:
 
-Beyond the IADB wrappers, it also ships:
-
-- `boe_curve()`: the full Anderson-Sleath fitted yield curves at all maturities, with five curve types (nominal, real, implied inflation, OIS, commercial bank liability), both standard and short-end segments (`segment = "short"` for monthly steps from one month to five years), and full historical archive coverage back to 1979 (nominal), 1985 (real), 2000 (BLC), or 2009 (OIS). `boe_curve_panel()` reshapes to a wide panel at chosen pillar maturities for time-series modelling.
-- `boe_search()` / `boe_browse()`: a built-in catalogue of wrapped series so you can find codes from R rather than the website.
-- A `boe_tbl` S3 class so every returned data frame carries provenance metadata (series codes, date range, frequency, fetch timestamp).
+- `boe_curve()`: the fitted yield curves at every maturity, for nominal gilts (from 1979), index-linked gilts and implied inflation (from 1985), overnight index swaps (from 2009) and commercial bank liabilities (1990 to 2021). `segment = "short"` gives monthly steps out to five years. `boe_curve_panel()` returns one column per maturity.
+- `boe_mpc_votes()` and `boe_mpc_decisions()`: how each member voted, and every change in Bank Rate, since 1997.
+- `boe_mpr_forecasts()`: the projections in every report since 2004.
 
 ## Why does this package exist?
 
-The data is freely available, but using it programmatically requires knowing obscure series codes, constructing query URLs with a non-standard date format (`DD/Mon/YYYY`), parsing CSV responses with irregular date formats, and handling HTML error pages returned with HTTP 200 status codes. Every analyst who works with this data writes the same boilerplate.
-
-This package replaces all of that with named functions that return clean data frames.
+The data is free, but reading it from a script means knowing the series codes, building URLs with dates like `01/Jan/2020`, and spotting error pages that arrive with a normal status code. boe does that for you.
 
 ```r
 # Without this package
@@ -64,12 +64,12 @@ devtools::install_github("charlescoverdale/boe")
 
 | Function | Description | From | To |
 |---|---|---|---|
-| `boe_get()` | Fetch any series by BoE series code | 1963 | Present |
+| `boe_get()` | Any series in the database, by code | 1963 | Present |
 | `boe_bank_rate()` | Official Bank Rate (daily or monthly) | 1975 | Present |
 | `boe_sonia()` | SONIA risk-free reference rate (daily, monthly, or annual) | 1997 | Present |
-| `boe_yield_curve()` | Nominal and real gilt yields at 5yr, 10yr, 20yr maturities | 1985 | Present |
-| `boe_curve()` | Full Anderson-Sleath fitted curves (nominal / real / inflation / OIS / BLC; spot or forward; standard or short-end) at all maturities | 1979 | Present |
-| `boe_curve_panel()` | Wide panel of `boe_curve()` at chosen pillar maturities (segment-aware defaults: 0.5y to 20y standard, 0.5y to 5y short) | 1979 | Present |
+| `boe_yield_curve()` | Nominal and real gilt yields at 5, 10 and 20 years | 1982 | Present |
+| `boe_curve()` | Fitted curves at every maturity (nominal, real, inflation, OIS, commercial bank liability; spot or forward; standard or short end) | 1979 | Present |
+| `boe_curve_panel()` | The same curves, one column per chosen maturity | 1979 | Present |
 | `boe_exchange_rate()` | Daily spot rates per pound for 26 currencies, and the sterling index | 1975 | Present |
 | `boe_mortgage_rates()` | Quoted mortgage rates (2yr/3yr/5yr fixed, SVR) | 1995 | Present |
 | `boe_mortgage_approvals()` | Monthly mortgage approvals for house purchase | 1993 | Present |
@@ -106,325 +106,356 @@ devtools::install_github("charlescoverdale/boe")
 
 ### What is Bank Rate today?
 
-```r
+
+``` r
 library(boe)
 
 # Bank Rate since 2000
 br <- boe_bank_rate(from = "2000-01-01")
 tail(br, 6)
-#> # BoE [boe_bank_rate]: 1 series [IUDBEDR] · 6 obs · 2000-01-01 to 2026-11-01 · freq=daily
-#>        date rate_pct
-#>  2026-10-22     3.75
-#>  2026-10-23     3.75
-#>  2026-10-26     3.75
-#>  2026-10-27     3.75
-#>  2026-10-28     3.75
-#>  2026-10-29     3.75
+#> # BoE [boe_bank_rate]: 1 series [IUDBEDR] · 6 obs · 2000-01-01 to 2026-12-26 · freq=daily
+#>            date rate_pct
+#> 6813 2026-12-16        4
+#> 6814 2026-12-17        4
+#> 6815 2026-12-18        4
+#> 6816 2026-12-21        4
+#> 6817 2026-12-22        4
+#> 6818 2026-12-23        4
 ```
-
----
 
 ### How has sterling moved against other currencies?
 
-```r
+
+``` r
 # GBP/USD and GBP/EUR
 fx <- boe_exchange_rate(c("USD", "EUR"), from = "2024-01-01", to = "2024-01-31")
 head(fx, 6)
-#> # BoE [boe_exchange_rate]: 2 series [XUDLGBD,XUDLERS] · 6 obs · 2024-01-01 to 2024-01-31 · freq=daily
-#>        date currency   rate
-#>  2024-01-02      EUR 1.1536
-#>  2024-01-03      EUR 1.1580
-#>  2024-01-04      EUR 1.1591
-#>  2024-01-05      EUR 1.1615
-#>  2024-01-08      EUR 1.1623
-#>  2024-01-09      EUR 1.1636
+#> # BoE [boe_exchange_rate]: 2 series [XUDLUSS,XUDLERS] · 6 obs · 2024-01-01 to 2024-01-31 · freq=daily
+#>         date currency   rate
+#> 1 2024-01-02      EUR 1.1536
+#> 2 2024-01-03      EUR 1.1580
+#> 3 2024-01-04      EUR 1.1591
+#> 4 2024-01-05      EUR 1.1615
+#> 5 2024-01-08      EUR 1.1623
+#> 6 2024-01-09      EUR 1.1636
 
-# See all the available currencies
+# Every currency available
 list_exchange_rates()
+#>    currency                            description boe_code quoted_per
+#> 1       USD                              US Dollar  XUDLUSS        GBP
+#> 2       EUR                                   Euro  XUDLERS        GBP
+#> 3       JPY                           Japanese Yen  XUDLJYS        GBP
+#> 4       CHF                            Swiss Franc  XUDLSFS        GBP
+#> 5       AUD                      Australian Dollar  XUDLADS        GBP
+#> 6       CAD                        Canadian Dollar  XUDLCDS        GBP
+#> 7       NZD                     New Zealand Dollar  XUDLNDS        GBP
+#> 8       SEK                          Swedish Krona  XUDLSKS        GBP
+#> 9       NOK                        Norwegian Krone  XUDLNKS        GBP
+#> 10      DKK                           Danish Krone  XUDLDKS        GBP
+#> 11      CNY                           Chinese Yuan XUDLBK89        GBP
+#> 12      INR                           Indian Rupee XUDLBK97        GBP
+#> 13      HKD                       Hong Kong Dollar  XUDLHDS        GBP
+#> 14      SGD                       Singapore Dollar  XUDLSGS        GBP
+#> 15      KRW                       South Korean Won XUDLBK93        GBP
+#> 16      ZAR                     South African Rand  XUDLZRS        GBP
+#> 17      TRY                           Turkish Lira XUDLBK95        GBP
+#> 18      PLN                           Polish Zloty XUDLBK47        GBP
+#> 19      CZK                           Czech Koruna XUDLBK27        USD
+#> 20      HUF                       Hungarian Forint XUDLBK35        USD
+#> 21      ILS                         Israeli Shekel XUDLBK65        USD
+#> 22      SAR                            Saudi Riyal  XUDLSRS        GBP
+#> 23      THB                              Thai Baht XUDLBK87        GBP
+#> 24      TWD                          Taiwan Dollar  XUDLTWS        GBP
+#> 25      BRL                         Brazilian Real XUDLB8KL        USD
+#> 26      MYR                      Malaysian Ringgit XUDLBK83        GBP
+#> 27      ERI Sterling Effective Exchange Rate Index XUDLBK67       <NA>
 ```
-
----
 
 ### What are gilt yields doing?
 
-```r
+
+``` r
 # 10-year nominal gilt yield
 yc <- boe_yield_curve(from = "2024-01-01", to = "2024-01-31", maturity = "10yr")
 head(yc, 5)
 #> # BoE [boe_yield_curve]: 1 series [IUDMNPY] · 5 obs · 2024-01-01 to 2024-01-31 · freq=daily
-#>        date maturity yield_pct
-#>  2024-01-02     10yr    3.7190
-#>  2024-01-03     10yr    3.7638
-#>  2024-01-04     10yr    3.8006
-#>  2024-01-05     10yr    3.8398
-#>  2024-01-08     10yr    3.8619
+#>         date maturity yield_pct
+#> 1 2024-01-02     10yr    3.7190
+#> 2 2024-01-03     10yr    3.7638
+#> 3 2024-01-04     10yr    3.8006
+#> 4 2024-01-05     10yr    3.8398
+#> 5 2024-01-08     10yr    3.8619
 
-# Full curve: 5yr, 10yr, and 20yr
-boe_yield_curve(from = "2024-01-01")
-
-# Real yields
-boe_yield_curve(from = "2024-01-01", type = "real", measure = "zero_coupon")
+# All three maturities, for real yields
+real <- boe_yield_curve(from = "2024-01-01", type = "real", measure = "zero_coupon")
+tail(real, 3)
+#> # BoE [boe_yield_curve]: 3 series [IUDSRZC,IUDMRZC,IUDLRZC] · 3 obs · 2024-01-01 to 2026-12-26 · freq=daily
+#>            date maturity yield_pct
+#> 2254 2026-12-17      5yr    1.3808
+#> 2255 2026-12-17     10yr    1.9280
+#> 2256 2026-12-17     20yr    2.4164
 ```
-
----
 
 ### The full Anderson-Sleath fitted curve
 
 For the complete yield curve at every published maturity (typically 0.5 years to 25 or 40 years, in 0.5-year steps), use `boe_curve()`. This parses the BoE's published Excel archive and covers five curves: nominal gilt, real (index-linked) gilt, implied inflation (breakeven), overnight index swap (OIS), and the commercial bank liability curve (BLC). Each curve is published in two segments: the standard curve and a separately fitted short end (monthly steps out to five years), reached with `segment = "short"`. Rates are continuously compounded, and the inflation curve is implied RPI inflation. The Bank stopped publishing the BLC curve at the end of 2021.
 
-```r
+
+``` r
 # Latest nominal spot curve at all maturities
 nc <- boe_curve(curve = "nominal", measure = "spot")
 head(nc, 6)
-#> # BoE [boe_curve]: 1 series [AS_NOMINAL_SPOT] · 6 obs · 2026-10-01 to 2026-10-29 · freq=daily
-#>        date maturity_years rate_pct
-#>  2026-10-01            0.5 4.121345
-#>  2026-10-01            1.0 4.350018
-#>  2026-10-01            1.5 4.500072
-#>  2026-10-01            2.0 4.600779
-#>  2026-10-01            2.5 4.673095
-#>  2026-10-01            3.0 4.730416
+#> # BoE [boe_curve]: 1 series [AS_NOMINAL_SPOT] · 6 obs · 2026-12-01 to 2026-12-17 · freq=daily
+#>         date maturity_years rate_pct
+#> 1 2026-12-01            0.5 4.338673
+#> 2 2026-12-01            1.0 4.484743
+#> 3 2026-12-01            1.5 4.630023
+#> 4 2026-12-01            2.0 4.721882
+#> 5 2026-12-01            2.5 4.777382
+#> 6 2026-12-01            3.0 4.813085
 
-# Implied inflation curve (breakeven inflation)
-boe_curve(curve = "inflation", measure = "spot")
-
-# OIS spot curve
-boe_curve(curve = "ois", measure = "spot")
-
-# Short end of the OIS forward curve: the market-implied Bank Rate path
-# at monthly resolution, one month to five years
-boe_curve(curve = "ois", measure = "forward", segment = "short")
+# Short end of the OIS forward curve: the path for Bank Rate that markets
+# expect, in monthly steps out to five years
+path <- boe_curve(curve = "ois", measure = "forward", segment = "short")
+tail(path[path$maturity_years %in% 1:5, ], 5)
+#> # BoE [boe_curve]: 1 series [AS_OIS_FORWARD_SHORT] · 5 obs · 2026-12-01 to 2026-12-17 · freq=daily
+#>           date maturity_years rate_pct
+#> 732 2026-12-17              1 4.635423
+#> 744 2026-12-17              2 4.503712
+#> 756 2026-12-17              3 4.346096
+#> 768 2026-12-17              4 4.339928
+#> 780 2026-12-17              5 4.409822
 ```
 
 Requires the `readxl` package (loaded lazily). Reference: Anderson and Sleath (2001), *New estimates of the UK real and nominal yield curves*, Bank of England Working Paper No. 126.
 
----
-
 ### What are mortgage rates right now?
 
-```r
+
+``` r
 # All mortgage rate types
 mr <- boe_mortgage_rates(from = "2023-01-01")
 
 # Latest month's rates
 mr[mr$date == max(mr$date), ]
-#> # BoE [boe_mortgage_rates]: 4 series [IUMBV34,IUMBV37,IUMBV42,IUMTLMV] · 4 obs · 2023-01-01 to 2026-11-01 · freq=monthly
-#>        date      type rate_pct
-#>  2026-09-30 2yr_fixed     5.13
-#>  2026-09-30 3yr_fixed     4.93
-#>  2026-09-30 5yr_fixed     4.98
-#>  2026-09-30       svr     6.58
+#> # BoE [boe_mortgage_rates]: 4 series [IUMBV34,IUMBV37,IUMBV42,IUMTLMV] · 4 obs · 2023-01-01 to 2026-12-26 · freq=monthly
+#>           date      type rate_pct
+#> 47  2026-11-30 2yr_fixed     5.30
+#> 94  2026-11-30 3yr_fixed     5.16
+#> 141 2026-11-30 5yr_fixed     5.17
+#> 188 2026-11-30       svr     6.73
 ```
-
----
 
 ### How active is the housing market?
 
-```r
+
+``` r
 # Monthly mortgage approvals - a leading indicator of housing activity
 ma <- boe_mortgage_approvals(from = "2019-01-01")
 tail(ma, 6)
-#> # BoE [boe_mortgage_approvals]: 1 series [LPMVTVX] · 6 obs · 2019-01-01 to 2026-11-01 · freq=monthly
-#>        date approvals
-#>  2026-04-30     65053
-#>  2026-05-31     56288
-#>  2026-06-30     57985
-#>  2026-07-31     55872
-#>  2026-08-31     54814
-#>  2026-09-30     53443
+#> # BoE [boe_mortgage_approvals]: 1 series [LPMVTVX] · 6 obs · 2019-01-01 to 2026-12-26 · freq=monthly
+#>          date approvals
+#> 89 2026-05-31     56353
+#> 90 2026-06-30     58114
+#> 91 2026-07-31     55998
+#> 92 2026-08-31     54972
+#> 93 2026-09-30     53668
+#> 94 2026-10-31     54419
 ```
-
----
 
 ### How much are households borrowing?
 
-```r
+
+``` r
 # Total consumer credit outstanding (the monthly headline measure,
 # excluding student loans)
 cc <- boe_consumer_credit(type = "total", from = "2026-01-01")
 tail(cc, 6)
-#> # BoE [boe_consumer_credit]: 1 series [LPMBI2O] · 6 obs · 2026-01-01 to 2026-11-01 · freq=monthly
-#>        date  type amount_gbp_m
-#>  2026-04-30 total       253473
-#>  2026-05-31 total       255073
-#>  2026-06-30 total       256533
-#>  2026-07-31 total       257898
-#>  2026-08-31 total       259852
-#>  2026-09-30 total       261200
+#> # BoE [boe_consumer_credit]: 1 series [LPMBI2O] · 6 obs · 2026-01-01 to 2026-12-26 · freq=monthly
+#>          date  type amount_gbp_m
+#> 5  2026-05-31 total       255077
+#> 6  2026-06-30 total       256504
+#> 7  2026-07-31 total       257834
+#> 8  2026-08-31 total       259776
+#> 9  2026-09-30 total       261086
+#> 10 2026-10-31 total       262587
 
-# Credit card debt only
-boe_consumer_credit(type = "credit_card", from = "2024-01-01")
-
-# The alternative measure including student loans (updated only once a
-# year, when the Student Loans Company publishes its data)
-boe_consumer_credit(type = "total", include_student_loans = TRUE)
+# The measure that includes student loans is updated only once a year, when
+# the Student Loans Company publishes its data
+tail(boe_consumer_credit(type = "total", include_student_loans = TRUE), 1)
+#> # BoE [boe_consumer_credit]: 1 series [LPMVZRI] · 1 obs · 1993-03-01 to 2026-12-26 · freq=monthly
+#>           date  type amount_gbp_m
+#> 396 2026-03-31 total       576654
 ```
-
----
 
 ### How much money is in the economy?
 
-```r
+
+``` r
 # M4 amounts outstanding
 m4 <- boe_money_supply(from = "2024-01-01")
-head(m4, 6)
-#> # BoE [boe_money_supply]: 1 series [LPMAUYN] · 6 obs · 2024-01-01 to 2026-11-01 · freq=monthly
-#>        date amount_gbp_m
-#>  2024-01-31      3001413
-#>  2024-02-29      3012392
-#>  2024-03-31      3033952
-#>  2024-04-30      3042366
-#>  2024-05-31      3039331
-#>  2024-06-30      3054662
+tail(m4, 6)
+#> # BoE [boe_money_supply]: 1 series [LPMAUYN] · 6 obs · 2024-01-01 to 2026-12-26 · freq=monthly
+#>          date amount_gbp_m
+#> 29 2026-05-31      3279816
+#> 30 2026-06-30      3306568
+#> 31 2026-07-31      3299050
+#> 32 2026-08-31      3308286
+#> 33 2026-09-30      3309119
+#> 34 2026-10-31      3314919
 ```
-
----
 
 ### What is the risk-free rate?
 
-```r
+
+``` r
 # SONIA replaced LIBOR as the UK's benchmark interest rate
 sonia <- boe_sonia(from = "2024-01-01", to = "2024-01-31")
 head(sonia, 6)
 #> # BoE [boe_sonia]: 1 series [IUDSOIA] · 6 obs · 2024-01-01 to 2024-01-31 · freq=daily
-#>        date rate_pct
-#>  2024-01-02   5.1863
-#>  2024-01-03   5.1863
-#>  2024-01-04   5.1870
-#>  2024-01-05   5.1869
-#>  2024-01-08   5.1869
-#>  2024-01-09   5.1867
+#>         date rate_pct
+#> 1 2024-01-02   5.1863
+#> 2 2024-01-03   5.1863
+#> 3 2024-01-04   5.1870
+#> 4 2024-01-05   5.1869
+#> 5 2024-01-08   5.1869
+#> 6 2024-01-09   5.1867
 
 # Monthly or annual average
-boe_sonia(from = "2020-01-01", frequency = "monthly")
+boe_sonia(from = "2020-01-01", frequency = "annual")
+#> # BoE [boe_sonia]: 1 series [IUAASOIA] · 6 obs · 2020-01-01 to 2026-12-26 · freq=annual
+#>         date rate_pct
+#> 1 2020-12-31   0.1888
+#> 2 2021-12-31   0.0547
+#> 3 2022-12-31   1.4048
+#> 4 2023-12-31   4.6136
+#> 5 2024-12-31   5.0562
+#> 6 2025-12-31   4.2150
 ```
-
----
 
 ### Fetching any series by code
 
-```r
-# If you know the BoE series code, use boe_get() directly
-# Series codes: https://www.bankofengland.co.uk/boeapps/database/
 
-# Multiple series in one call - Bank Rate vs SONIA
-boe_get(c("IUDBEDR", "IUDSOIA"), from = "2024-01-01", to = "2024-01-10")
-#> # BoE [boe_get]: 2 series [IUDBEDR,IUDSOIA] · 14 obs · 2024-01-01 to 2024-01-10
-#>        date    code  value
-#>  2024-01-02 IUDBEDR 5.2500
-#>  2024-01-03 IUDBEDR 5.2500
-#> ...
+``` r
+# Codes are listed at https://www.bankofengland.co.uk/boeapps/database/
+# Several can go in one call: Bank Rate and SONIA
+boe_get(c("IUDBEDR", "IUDSOIA"), from = "2024-01-01", to = "2024-01-03")
+#> # BoE [boe_get]: 2 series [IUDBEDR,IUDSOIA] · 4 obs · 2024-01-01 to 2024-01-03
+#>         date    code  value
+#> 1 2024-01-02 IUDBEDR 5.2500
+#> 2 2024-01-03 IUDBEDR 5.2500
+#> 3 2024-01-02 IUDSOIA 5.1863
+#> 4 2024-01-03 IUDSOIA 5.1863
 ```
-
----
 
 ### Tracking MPC decisions and votes
 
-```r
+
+``` r
 # Every Bank Rate change since 1997
 decisions <- boe_mpc_decisions()
 tail(decisions, 5)
-#> # BoE [boe_mpc_decisions]: 1 series [IUDBEDR] · 5 obs · 1997-06-06 to 2026-11-01 · freq=decision
-#>        date new_rate_pct prev_rate_pct change_bps direction
-#>  2024-11-07         4.75          5.00        -25       cut
-#>  2025-02-06         4.50          4.75        -25       cut
-#>  2025-05-08         4.25          4.50        -25       cut
-#>  2025-08-07         4.00          4.25        -25       cut
-#>  2025-12-18         3.75          4.00        -25       cut
+#> # BoE [boe_mpc_decisions]: 1 series [IUDBEDR] · 5 obs · 1997-06-06 to 2026-12-26 · freq=decision
+#>          date new_rate_pct prev_rate_pct change_bps direction
+#> 67 2025-02-06         4.50          4.75        -25       cut
+#> 68 2025-05-08         4.25          4.50        -25       cut
+#> 69 2025-08-07         4.00          4.25        -25       cut
+#> 70 2025-12-18         3.75          4.00        -25       cut
+#> 71 2026-11-05         4.00          3.75         25      hike
 
 # Full voting record: who dissented, and how
 votes <- boe_mpc_votes()
-recent_dissents <- subset(votes, dissent & date >= as.Date("2024-01-01"))
-head(recent_dissents)
+tail(subset(votes, dissent), 6)
+#> # BoE: 6 obs
+#>            date            member member_vote_pct     vote decision_pct dissent
+#> 2795 2026-09-17      Megan Greene            4.00 increase         3.75    TRUE
+#> 2800 2026-11-05  Catherine L Mann            4.25 increase         4.00    TRUE
+#> 2809 2026-12-17  Catherine L Mann            4.25 increase         4.00    TRUE
+#> 2810 2026-12-17 Clare Lombardelli            4.25 increase         4.00    TRUE
+#> 2812 2026-12-17          Huw Pill            4.25 increase         4.00    TRUE
+#> 2813 2026-12-17      Megan Greene            4.25 increase         4.00    TRUE
 
-# How does Catherine L Mann vote?
+# How often has Catherine L Mann dissented?
 mann <- subset(votes, member == "Catherine L Mann")
 table(mann$dissent)
+#> 
+#> FALSE  TRUE 
+#>    23    20
 ```
-
----
 
 ### Forecasts from the Monetary Policy Report
 
-Since the Bernanke review, the Bank publishes scenario paths alongside its central projections. `boe_mpr_forecasts()` parses all three databank formats (classic to February 2026, scenario-based April 2026, hybrid from July 2026) into one schema, with the `scenario` column labelling scenario paths (`NA` for central projections). Each path starts with past data: `projection` is `TRUE` for the quarters that were still a projection when the report came out.
+From April 2026 the Bank publishes scenarios as well as, or instead of, a central projection. `boe_mpr_forecasts()` puts all of its databank formats into one table. The `scenario` column names the scenario, and is `NA` for central projections. Each path starts with past data: `projection` is `TRUE` for the quarters that were still a projection when the report came out.
 
-```r
-# Latest CPI inflation projections: central projections for every
-# publication vintage, plus the current report's scenario paths
+
+``` r
+# CPI inflation: every report's central projection, and the latest scenarios
 cpi <- boe_mpr_forecasts(series = "cpi_inflation")
 
 subset(cpi, !is.na(scenario) & horizon == "2027 Q1")
 #> # BoE: 3 obs
-#>        date horizon horizon_date        series                 scenario value
-#>  2026-07-01 2027 Q1   2027-01-01 cpi_inflation         Adverse Scenario   4.3
-#>  2026-07-01 2027 Q1   2027-01-01 cpi_inflation Memo: central projection   3.2
-#>  2026-07-01 2027 Q1   2027-01-01 cpi_inflation          Milder Scenario   2.9
+#>            date horizon horizon_date        series                   scenario value projection
+#> 5617 2026-11-01 2027 Q1   2027-01-01 cpi_inflation Adverse Inflation Scenario   5.0       TRUE
+#> 5618 2026-11-01 2027 Q1   2027-01-01 cpi_inflation   Memo: central projection   4.4       TRUE
+#> 5619 2026-11-01 2027 Q1   2027-01-01 cpi_inflation     Weaker Demand Scenario   4.4       TRUE
 
-# All five traditional series for the most recent MPR
-all <- boe_mpr_forecasts()
-unique(all$series)
-#> [1] "cpi_inflation" "bank_rate"     "gdp_growth"    "gdp_level"    
-#> [5] "unemployment" 
-
-# Scenario-only series (published from April 2026)
-boe_mpr_forecasts(series = "output_gap")
+# Without an argument: the five main series
+unique(boe_mpr_forecasts()$series)
+#> [1] "cpi_inflation" "bank_rate"     "gdp_growth"    "gdp_level"     "unemployment"
 ```
 
 Requires the `readxl` package. CPI inflation projections go back to February 2004, Bank Rate to November 2004, GDP to August 2007 and unemployment to August 2013. Ask for a past report with `month` and `year`.
 
----
-
 ### Searching for a series
 
-```r
-# Keyword search across the catalogue
-boe_search("mortgage")
 
-# Filter by category and frequency
-boe_search(category = "interest_rates", frequency = "daily")
+``` r
+# Search the catalogue by keyword
+boe_search("mortgage")[c("code", "title", "start_date", "helper")]
+#>      code                                                   title start_date                 helper
+#> 1 IUMBV34             Quoted 2-year fixed-rate mortgage (75% LTV) 1995-01-31     boe_mortgage_rates
+#> 2 IUMBV37             Quoted 3-year fixed-rate mortgage (75% LTV) 1995-01-31     boe_mortgage_rates
+#> 3 IUMBV42             Quoted 5-year fixed-rate mortgage (75% LTV) 1995-01-31     boe_mortgage_rates
+#> 4 IUMTLMV Quoted revert-to rate mortgage (standard variable rate) 1995-01-31     boe_mortgage_rates
+#> 5 LPMVTVU             Mortgage approvals for house purchase (NSA) 1993-04-30 boe_mortgage_approvals
+#> 6 LPMVTVX              Mortgage approvals for house purchase (SA) 1993-04-30 boe_mortgage_approvals
 
-# Browse without a keyword
-boe_browse(category = "exchange_rates")
-
-# The full catalogue is exported as a data frame
-head(boe_series)
+# The catalogue is a data frame
 table(boe_series$category)
-#>     consumer_credit      exchange_rates      interest_rates monetary_aggregates 
-#>                   5                  27                  14                   2 
-#>     mortgage_market 
-#>                   6 
+#> 
+#>     consumer_credit      exchange_rates      interest_rates monetary_aggregates     mortgage_market 
+#>                   5                  27                  14                   2                   6
 ```
-
----
 
 ### Provenance
 
-Every result from a `boe_*()` function is a `boe_tbl` (a data frame with attached metadata). Printing shows a one-line provenance header, but it behaves like a normal data frame for everything else.
+Every result from a `boe_*()` function is a `boe_tbl` (a data frame with attached metadata). Printing shows one line on where the data came from. In every other way it is a normal data frame.
 
-```r
-br <- boe_bank_rate(from = "2024-01-01", frequency = "monthly")
-br
-#> # BoE [boe_bank_rate]: 1 series [IUMABEDR] · 33 obs · 2024-01-01 to 2026-11-01 · freq=monthly
-#>        date rate_pct
-#>  2024-01-31   5.2500
-#>  2024-02-29   5.2500
-#> ...
+
+``` r
+boe_bank_rate(from = "2026-01-01", frequency = "monthly")
+#> # BoE [boe_bank_rate]: 1 series [IUMABEDR] · 11 obs · 2026-01-01 to 2026-12-26 · freq=monthly
+#>          date rate_pct
+#> 1  2026-01-31   3.7500
+#> 2  2026-02-28   3.7500
+#> 3  2026-03-31   3.7500
+#> 4  2026-04-30   3.7500
+#> 5  2026-05-31   3.7500
+#> 6  2026-06-30   3.7500
+#> 7  2026-07-31   3.7500
+#> 8  2026-08-31   3.7500
+#> 9  2026-09-30   3.7500
+#> 10 2026-10-31   3.7500
+#> 11 2026-11-30   3.9643
 ```
-
----
 
 ## Caching
 
-All downloads are cached locally in your user cache directory. Subsequent calls return the cached copy instantly - no network request is made. Cached files expire automatically: 24 hours for the latest-month yield curve zip and MPR archive, 30 days for statistical database queries and historical archive zips (BoE revisions eventually reach queries pinned to a fixed date range). Set `options(boe.cache_ttl_h = Inf)` to freeze the statistical database cache for a reproducible run.
+Each download is kept in your user cache directory, so running the same call again does not fetch it again. Copies are replaced after 24 hours for the latest yield curves and the Monetary Policy Report databank, and after 30 days for database queries and the yield curve archives. Set `options(boe.cache_ttl_h = Inf)` to keep the database queries unchanged for a reproducible run.
 
 ```r
-# Inspect the cache (path, file count, size, range)
+# Where the cache is, how many files it holds, and their size and dates
 boe_cache_info()
-#> BoE cache
-#> * Path:  /Users/.../R/boe/cache
-#> * Files: 12
-#> * Size:  6.4 MB
-#> * Range: 2026-04-12 09:14:02 to 2026-04-25 11:30:18
 
 # Force a fresh download
 boe_bank_rate(from = "2020-01-01", cache = FALSE)

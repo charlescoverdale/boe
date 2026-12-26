@@ -15,7 +15,11 @@ test_that("boe_mpc_votes returns the expected schema", {
                      "decision_pct", "dissent")
   expect_true(all(expected_cols %in% names(out)))
   expect_gt(nrow(out), 100L)
-  expect_true(all(is.finite(out$member_vote_pct)))
+  # The Bank recorded only a direction for 23 votes in 1998.
+  unknown <- is.na(out$member_vote_pct)
+  expect_identical(sum(unknown), 23L)
+  expect_true(all(format(out$date[unknown], "%Y") == "1998"))
+  expect_true(all(is.finite(out$member_vote_pct[!unknown])))
   expect_true(all(is.finite(out$decision_pct)))
   expect_true(is.logical(out$dissent))
   expect_true(all(out$date >= as.Date("1997-06-01")))

@@ -41,8 +41,11 @@ A data frame with columns:
 }
 \description{
 Downloads nominal or real gilt yields at specified maturities from the
-Bank of England yield curve data. Nominal par yields are available
-daily from late 1993; real zero-coupon yields from 1985.
+Bank of England yield curve data. The yields are daily. Their start
+depends on the maturity: \code{boe_search("gilts")} lists it for each. Nominal
+par yields start in 1993 (5 and 10 years) or 2000 (20 years), nominal
+zero-coupon yields in 1982 or 1992, and real zero-coupon yields in 1985 or
+1996.
 }
 \examples{
 \donttest{

@@ -1,25 +1,22 @@
-# Pre-render the pkgdown showcase article, which reads the Bank of England
-# yield curve archive, the IADB and the MPR databank.
+# The guides, the showcase article and the README need the Bank of England's
+# files, which R CMD check must not depend on. So they are run here, by hand, and
+# the results are committed. After changing a .orig file or README.Rmd, or for
+# new data, run from the package root:
 #
-# Run from the package root:
 #   Rscript vignettes/precompute.R
 #
-# This knits each .Rmd.orig into the .Rmd that pkgdown renders. Figures
-# are written to vignettes/articles/figures/ and committed with the .Rmd.
-# vignettes/articles is .Rbuildignored, so none of this reaches CRAN.
+# Then read the results: text about the numbers may need changing too.
 
-library(knitr)
+pkgload::load_all(".", quiet = TRUE, helpers = FALSE)
+if (is.null(getOption("boe.cache_dir"))) options(boe.cache_dir = tempfile("boe_"))
+options(httr2_progress = FALSE)
 
-# Knit from each file's own folder so figures land beside it.
-orig_files <- list.files("vignettes", pattern = "\\.Rmd\\.orig$",
-                         full.names = TRUE, recursive = TRUE)
-
-for (orig in orig_files) {
-  message("Rendering ", orig)
-  withr::with_dir(dirname(orig), {
-    dir.create("figures", showWarnings = FALSE)
-    knit(basename(orig), output = sub("\\.orig$", "", basename(orig)))
-  })
+knit_in <- function(dir, guide) {
+  old <- setwd(dir)
+  on.exit(setwd(old))
+  knitr::knit(paste0(guide, ".Rmd.orig"), paste0(guide, ".Rmd"), quiet = TRUE,
+              envir = new.env(parent = globalenv()))
 }
-
-message("Done. Commit the .Rmd files and their figures/ directories.")
+for (guide in c("boe", "monetary-policy", "yield-curves")) knit_in("vignettes", guide)
+knit_in("vignettes/articles", "uk-rates")
+knitr::knit("README.Rmd", "README.md", quiet = TRUE, envir = new.env(parent = globalenv()))

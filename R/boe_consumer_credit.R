@@ -2,7 +2,8 @@
 #'
 #' Downloads monthly outstanding amounts of consumer credit (total,
 #' credit cards, and other consumer credit). Seasonally adjusted.
-#' Available from April 1993.
+#' Credit cards and other credit are available from March 1993, the total from
+#' April 1993.
 #'
 #' By default the headline measure excluding the Student Loans Company
 #' is returned. This is the measure updated every month in the Bank's
@@ -14,7 +15,7 @@
 #' @param type Character vector. One or more of `"total"`, `"credit_card"`,
 #'   `"other"`. Defaults to all three.
 #' @param from Date or character (YYYY-MM-DD). Start date. Defaults to
-#'   `"1993-04-01"`.
+#'   `"1993-03-01"`.
 #' @param to Date or character (YYYY-MM-DD). End date. Defaults to today.
 #' @param cache Logical. Use cached data if available (default `TRUE`).
 #' @param include_student_loans Logical. If `FALSE` (default), the
@@ -45,7 +46,7 @@
 #' @family credit and housing
 #' @export
 boe_consumer_credit <- function(type  = c("total", "credit_card", "other"),
-                                from  = "1993-04-01",
+                                from  = "1993-03-01",
                                 to    = Sys.Date(),
                                 cache = TRUE,
                                 include_student_loans = FALSE) {

@@ -525,7 +525,7 @@ pick_mpr_release <- function(today = Sys.Date(), cache = TRUE,
 
 #' Download the MPR zip with simple time-based caching
 #'
-#' `url` may be supplied pre-resolved (e.g. by [pick_mpr_release()]) to
+#' `url` may be supplied pre-resolved (e.g. by `pick_mpr_release()`) to
 #' avoid a second existence probe; otherwise the existing filename
 #' variants are probed and the first that resolves is used.
 #' @noRd

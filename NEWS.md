@@ -70,9 +70,22 @@ earlier versions should be rerun.
   a warning. `boe_browse()` and `boe_search()` stop on an unknown category or
   frequency.
 
-* `boe_series` has the right start date for every series, and shows which
-  exchange rates the Bank publishes per US dollar. `list_exchange_rates()` has
-  a new `quoted_per` column.
+* `boe_series` had the wrong start date for 16 exchange rates and six gilt
+  yields. The dates are now read from the database: the euro starts in 1999,
+  not 1975, and the 10-year zero-coupon yield in 1982, not 1985. It also shows which exchange rates the Bank publishes per US dollar.
+  `list_exchange_rates()` has a new `quoted_per` column.
+
+* `boe_consumer_credit()` starts in March 1993 by default. It left out the
+  first month of credit card and other lending.
+
+* `boe_yield_curve()` returns maturities in order (5, 10, 20 years), not
+  alphabetically, and its help gives the right start dates.
+
+* Database requests are spaced out from the first one, at five in ten seconds.
+  The first 30 used to go at once. An empty reply is reported as such. boe now
+  needs httr2 1.2.2 or later.
+
+* `citation("boe")` gives the installed version. It said 0.1.0.
 
 * Help: the commercial bank liability curve runs from 1990 to 2021, rates are
   continuously compounded, and the inflation curve is implied RPI inflation.
@@ -81,6 +94,9 @@ earlier versions should be rerun.
   formula for spot rates (3.30% where 2.95% was right on 17 December 2026),
   set RPI inflation against the CPI target, and drew no line for Bank Rate.
   The monetary policy vignette drew past data and scenarios as the forecast.
+  The introduction shaded American recessions on charts of the UK. All three
+  guides and the README are now made by running their code, so their output is
+  the package's own.
 
 * `clear_cache()` deletes only files that boe downloaded. If you had pointed
   `options(boe.cache_dir = )` at a folder that held your own work, it

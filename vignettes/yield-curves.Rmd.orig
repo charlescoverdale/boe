@@ -1,0 +1,200 @@
+---
+title: "Anderson-Sleath yield curves: latest and historical"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Anderson-Sleath yield curves: latest and historical}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r, include = FALSE}
+source("setup.R")
+```
+
+The Bank of England publishes daily fitted yield curves at all maturities
+using the Anderson and Sleath (2001) smoothing methodology. Five curves
+are produced: nominal gilt, real (index-linked) gilt, implied inflation,
+overnight index swap (OIS), and the commercial bank liability curve
+(BLC). Each is available in spot and instantaneous-forward form, and in
+two segments: the *standard* curve (half-year maturity steps out to 25 or
+40 years) and the separately fitted *short end* (monthly steps out to five
+years), selected with `segment = "short"`.
+
+By default `boe_curve()` returns the latest published month. With `from`, `to`
+or `frequency = "monthly"` it reads the Bank's archive, which goes back to 1979
+for nominal gilts. The results on this page were downloaded on
+`r day(Sys.Date())`.
+
+## Latest published month
+
+```{r latest}
+library(boe)
+library(ggplot2)
+
+latest <- boe_curve(curve = "nominal", measure = "spot")
+range(latest$date)
+range(latest$maturity_years)
+```
+
+`boe_curve()` returns a long-format `boe_tbl` with one row per
+(date, maturity) pair. Provenance is attached as an attribute:
+
+```{r latest-provenance}
+attr(latest, "boe_query")$source
+attr(latest, "boe_query")$series_codes
+```
+
+## Historical: 10-year nominal spot rate since 2000
+
+For time-series work, `boe_curve_panel()` reshapes the long format into
+a wide panel with one column per pillar maturity. End-of-month frequency
+is plenty for multi-decade work and keeps the download small.
+
+```{r hist-10y}
+panel <- boe_curve_panel(
+  curve     = "nominal",
+  measure   = "spot",
+  frequency = "monthly",
+  from      = "2000-01-01",
+  maturities = c(2, 5, 10, 20)
+)
+head(panel)
+```
+
+```{r hist-10y-plot, fig.alt = sprintf("UK 10-year nominal spot rate at each month-end since 2000. It fell from %s per cent in January 2000 to a low of %s in %s, and was %s in %s.", one(panel$m10[1]), two(min(panel$m10)), format(panel$date[which.min(panel$m10)], "%B %Y"), one(last(panel$m10)), format(max(panel$date), "%B %Y"))}
+ggplot(panel, aes(date, m10)) +
+  geom_line(colour = "#1f77b4") +
+  labs(
+    title    = "UK 10-year nominal spot rate",
+    subtitle = "End of month, Anderson-Sleath fitted",
+    x = NULL, y = "Per cent"
+  ) +
+  theme_minimal()
+```
+
+## 5y5y forward implied inflation
+
+The 5y5y forward inflation rate is the average implied inflation rate over
+five years, starting five years from now. It is a common measure of
+medium-term inflation expectations. The curves are continuously compounded,
+so it follows from the five- and ten-year *spot* rates: ten years of the
+ten-year rate, less five years of the five-year rate, spread over the five
+years between. (The *forward* curve gives the rate at a single horizon, not
+an average, so it does not go into this formula.)
+
+UK index-linked gilts pay the Retail Prices Index. This is implied RPI
+inflation, which has usually run above CPI inflation, so it should not be
+read against the Bank's 2% CPI target.
+
+```{r five-five}
+implied <- boe_curve_panel(
+  curve     = "inflation",
+  measure   = "spot",
+  frequency = "monthly",
+  from      = "2010-01-01",
+  maturities = c(5, 10)
+)
+
+implied$five_y_five_y <- (10 * implied$m10 - 5 * implied$m5) / 5
+tail(implied[, c("date", "m5", "m10", "five_y_five_y")])
+```
+
+```{r five-five-plot, fig.alt = sprintf("UK 5y5y forward implied RPI inflation at each month-end since 2010, between %s and %s per cent. It was %s in %s.", one(min(implied$five_y_five_y)), one(max(implied$five_y_five_y)), one(last(implied$five_y_five_y)), format(max(implied$date), "%B %Y"))}
+ggplot(implied, aes(date, five_y_five_y)) +
+  geom_line(colour = "#d62728") +
+  labs(
+    title    = "UK 5y5y forward implied RPI inflation",
+    subtitle = "End of month, from the BoE implied-inflation spot curve",
+    x = NULL, y = "Per cent per annum"
+  ) +
+  theme_minimal()
+```
+
+## OIS curve evolution across the rate cycle
+
+The OIS curve gives a market-implied path for Bank Rate. Setting month-end
+OIS spot pillars beside Bank Rate on the same day shows how expectations
+moved through the rise that began in December 2021 and the cuts since
+August 2024.
+
+```{r ois-cycle}
+ois <- boe_curve_panel(
+  curve     = "ois",
+  measure   = "spot",
+  frequency = "monthly",
+  from      = "2020-01-01",
+  maturities = c(0.5, 1, 2, 5)
+)
+
+bank_rate <- boe_bank_rate(from = "2019-12-01")
+
+# Bank Rate in force on each month-end: the last daily value up to that day.
+merged <- ois
+merged$bank_rate <- bank_rate$rate_pct[findInterval(ois$date, bank_rate$date)]
+tail(merged)
+```
+
+```{r ois-cycle-plot, fig.alt = "Bank Rate and OIS spot rates at six months and one, two and five years, month-end since 2020. In 2022 the OIS rates rose well ahead of Bank Rate, and from late 2023 they fell below it before the first cut."}
+long <- data.frame(
+  date  = rep(merged$date, 5),
+  pillar = rep(c("Bank Rate", "6m OIS", "1y OIS", "2y OIS", "5y OIS"),
+               each = nrow(merged)),
+  rate  = c(merged$bank_rate, merged$m0.5, merged$m1, merged$m2, merged$m5)
+)
+long$pillar <- factor(long$pillar,
+                      levels = c("Bank Rate", "6m OIS", "1y OIS",
+                                 "2y OIS", "5y OIS"))
+
+ggplot(long, aes(date, rate, colour = pillar, linewidth = pillar)) +
+  geom_line() +
+  scale_colour_manual(values = c("black", "#9ecae1", "#6baed6", "#3182bd", "#08519c")) +
+  scale_linewidth_manual(values = c(1.1, 0.6, 0.6, 0.6, 0.6)) +
+  labs(
+    title    = "UK OIS spot pillars and Bank Rate, 2020 to present",
+    subtitle = "End of month",
+    x = NULL, y = "Per cent", colour = NULL, linewidth = NULL
+  ) +
+  theme_minimal() +
+  theme(legend.position = "bottom")
+```
+
+## The short end of the curve
+
+The standard curves step in half-years from 0.5 years out. For near-term
+policy and money-market work the Bank fits a separate *short end* at
+monthly maturities out to five years. It starts at one month for OIS, at
+one to four months for nominal gilts depending on the year, and usually at two
+years and one month for real yields and inflation. Pass
+`segment = "short"` to `boe_curve()` or `boe_curve_panel()` to reach it.
+
+```{r short-end}
+short <- boe_curve(curve = "nominal", measure = "spot", segment = "short")
+range(short$maturity_years)
+```
+
+The short end of the OIS *forward* curve is the cleanest market-implied
+path for Bank Rate: the instantaneous forward rate at each horizon, at
+monthly resolution. Here it is on the most recent published date.
+
+```{r short-ois}
+ois_short  <- boe_curve(curve = "ois", measure = "forward", segment = "short")
+latest_day <- ois_short[ois_short$date == max(ois_short$date), ]
+head(latest_day)
+```
+
+```{r short-ois-plot, fig.alt = sprintf("Instantaneous forward OIS rates on %s, from %s per cent at the shortest horizon to %s at five years.", day(max(ois_short$date)), two(latest_day$rate_pct[1]), two(last(latest_day$rate_pct)))}
+ggplot(latest_day, aes(maturity_years, rate_pct)) +
+  geom_line(colour = "#1f77b4") +
+  geom_point(size = 0.8, colour = "#1f77b4") +
+  labs(
+    title    = "UK OIS instantaneous forward curve, short end",
+    subtitle = paste("Market-implied Bank Rate path on",
+                     trimws(format(max(ois_short$date), "%e %B %Y"))),
+    x = "Horizon (years)", y = "Per cent"
+  ) +
+  theme_minimal()
+```
+
+Short-end history goes back as far as the Bank published it: to 1979 for
+nominal gilts and 2009 for OIS. The OIS curve stopped at five years until the
+end of 2015, so longer OIS maturities are missing before then.
