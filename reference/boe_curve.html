@@ -92,7 +92,7 @@ route through the archive path regardless of <code>from</code> / <code>to</code>
 <dt id="arg-segment">segment<a class="anchor" aria-label="anchor" href="#arg-segment"></a></dt>
 <dd><p>Character. <code>"standard"</code> (default) for the full maturity
 spectrum in half-year steps, or <code>"short"</code> for the separately fitted
-short end in monthly steps (one month to five years).</p></dd>
+short end in monthly steps out to five years.</p></dd>
 
 
 <dt id="arg-frequency">frequency<a class="anchor" aria-label="anchor" href="#arg-frequency"></a></dt>
@@ -123,7 +123,8 @@ TTL window (default <code>TRUE</code>).</p></dd>
 <dd><p>Date. Observation date.</p></dd>
 
 <dt>maturity_years</dt>
-<dd><p>Numeric. Maturity in years.</p></dd>
+<dd><p>Numeric. Maturity in years, as an exact
+number of months divided by 12.</p></dd>
 
 <dt>rate_pct</dt>
 <dd><p>Numeric. Yield or implied rate (percent).</p></dd>
@@ -135,22 +136,34 @@ TTL window (default <code>TRUE</code>).</p></dd>
     <p>Each curve is published in two segments. The default
 <code>segment = "standard"</code> returns the full maturity spectrum in half-year
 steps (0.5 years out to 25 or 40). <code>segment = "short"</code> returns the
-short end of the curve in monthly steps (one month out to five years),
-which the Bank fits separately and which is the segment most relevant
-to near-term policy-rate and money-market analysis. The short end is
-available for every curve in the latest month, and historically wherever
-the BoE published it (e.g. OIS short-end data begins later than the OIS
-standard curve); periods without a short-end sheet are skipped.</p>
+short end of the curve in monthly steps, which the Bank fits separately
+and which is the segment most relevant to near-term policy-rate and
+money-market analysis. It runs to five years, from one month for the OIS and
+BLC curves, from one to four months for the nominal curve depending on the
+year, and usually from two years and one month for the real and inflation
+curves. Periods without a short end are skipped.</p>
+<p>For 2009 to 2015 the Bank published the OIS curve in monthly steps out to
+five years and nothing longer. <code>segment = "short"</code> returns all of it and
+<code>segment = "standard"</code> its half-year steps, so the OIS standard curve
+stops at five years before 2016 and at 25 years after.</p>
 <p>By default (<code>from = NULL</code>, <code>to = NULL</code>, <code>frequency = "daily"</code>) returns
-the latest published month of daily data, matching the behaviour of
-earlier releases of this package. Setting <code>from</code>, <code>to</code>, or <code>frequency</code>
-switches to the BoE's full archive, which goes back to 1979 for nominal
-gilts, 1985 for real, 2000 for BLC, and 2009 for OIS.</p>
+the latest published month of daily data. Setting <code>from</code>, <code>to</code>, or
+<code>frequency</code> switches to the BoE's full archive, which goes back to 1979
+for nominal gilts, 1985 for real and inflation, 1990 for BLC and 2009 for
+OIS. The archive ends at the last month-end, so daily requests that run
+past it also use the latest month's file. The Bank stopped publishing the
+BLC curve on 31 December 2021.</p>
 <p>Requires the <span class="pkg">readxl</span> package. Data is published as Excel workbooks
 inside zip archives at
 <a href="https://www.bankofengland.co.uk/statistics/yield-curves" class="external-link">https://www.bankofengland.co.uk/statistics/yield-curves</a>. Each
 archive zip contains multiple per-period workbooks; this function
 concatenates them transparently.</p>
+<p>Rates are continuously compounded. A spot rate is the average of the
+forward rates up to that maturity, so the average forward rate between
+years <code>a</code> and <code>b</code> is <code>(b * spot_b - a * spot_a) / (b - a)</code>. The forward
+curve is the rate at a single horizon, not an average.</p>
+<p>Index-linked gilts pay the Retail Prices Index, so <code>"real"</code> is real in RPI
+terms and <code>"inflation"</code> is implied RPI inflation, not CPI.</p>
     </div>
     <div class="section level2">
     <h2 id="references">References<a class="anchor" aria-label="anchor" href="#references"></a></h2>
@@ -183,10 +196,10 @@ and nominal yield curves. <em>Bank of England Working Paper No.
 <span class="r-in"><span>  <span class="fu"><a href="https://rdrr.io/r/base/options.html" class="external-link">options</a></span><span class="op">(</span><span class="va">op</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="op">}</span></span></span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">ℹ</span> Downloading yield curve archive from Bank of England</span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BB00;">✔</span> Downloading yield curve archive from Bank of England <span style="color: #B2B2B2;">[264ms]</span></span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BB00;">✔</span> Downloading yield curve archive from Bank of England <span style="color: #B2B2B2;">[122ms]</span></span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">ℹ</span> Using cached yield curve archive</span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BB00;">✔</span> Using cached yield curve archive <span style="color: #B2B2B2;">[6ms]</span></span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BB00;">✔</span> Using cached yield curve archive <span style="color: #B2B2B2;">[4ms]</span></span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-in"><span><span class="co"># }</span></span></span>
 <span class="r-in"><span></span></span>

@@ -2,6 +2,131 @@
 
 ## boe (development version)
 
+An audit of every function against the Bank of England’s own files found
+the faults below. The first five changed numbers in ordinary use, so
+results from earlier versions should be rerun.
+
+### Bug fixes that change results
+
+- `boe_exchange_rate("USD")`, the default, returned pounds per dollar
+  instead of dollars per pound: 0.7851 where the Bank gives 1.2737 on 23
+  December 2026. It read `XUDLGBD` and now reads `XUDLUSS`. The Czech
+  koruna, Hungarian forint, Israeli shekel and Brazilian real came back
+  per US dollar, which is how the Bank publishes them. They are now
+  converted to rates per pound, and match the Bank’s daily rates page.
+
+- Two different requests could share a cache file, so the second
+  returned the first one’s data.
+  `boe_sonia("2010-01-01", "2015-12-31", "monthly")` followed by the
+  same call for 2001 to 2024 returned 2010 to 2015 again. Cache files
+  are now named by the MD5 of the whole address. Files under the old
+  names are not read again, and
+  [`clear_cache()`](https://charlescoverdale.github.io/boe/reference/clear_cache.md)
+  removes them.
+
+- [`boe_mpc_votes()`](https://charlescoverdale.github.io/boe/reference/boe_mpc_votes.md)
+  left out 23 votes from 1998, all of them dissents, because the Bank
+  recorded a direction and not a rate. They are now included, with
+  `member_vote_pct = NA`. A new `vote` column gives the direction of
+  every vote. Five names no longer carry a line break (“Andrew
+  Haldane”).
+
+- [`boe_mpc_decisions()`](https://charlescoverdale.github.io/boe/reference/boe_mpc_decisions.md)
+  left out a change on the first day of the range. With its default
+  dates it missed the MPC’s first decision, on 6 June 1997.
+
+- `boe_curve(curve = "ois")` for 2009 to 2015 returned monthly steps for
+  the standard segment and nothing for the short one. Both segments are
+  now right. The standard curve stops at five years in that period, as
+  the Bank’s does.
+
+- [`boe_curve()`](https://charlescoverdale.github.io/boe/reference/boe_curve.md)
+  with a `from` date stopped at the last month-end. It now runs to the
+  latest day published, and refreshes a cached archive that has fallen a
+  month behind.
+
+- `boe_curve(segment = "short")` returned maturities such as 4.9999998.
+  They are now whole months, so `maturity_years == 5` works.
+
+- [`boe_mpr_forecasts()`](https://charlescoverdale.github.io/boe/reference/boe_mpr_forecasts.md)
+  failed for every report before November 2025. It now reads them from
+  the newest databank, which goes back to February 2004. A new
+  `projection` column separates projections from the past data that each
+  path starts with, following the shading in the Bank’s workbook. The
+  July 2026 report’s central projections are dated July, like its
+  scenarios, not August.
+
+### Other bug fixes
+
+- Dates work in any locale. In Italian, eight months out of twelve were
+  dropped without a message, and in German or French the call failed.
+
+- Text dates must put the year first. `"01/02/2024"` was read as a date
+  in the year 1 and returned data from 1975; it is now an error.
+
+- [`boe_get()`](https://charlescoverdale.github.io/boe/reference/boe_get.md)
+  failed with its own default start date, because the Bank refuses dates
+  before 1963. The default is now 1963-01-01, and earlier dates are
+  moved up to it with a message.
+
+- A failed refresh no longer deletes the cached copy, and an error page
+  sent in place of data is no longer cached.
+
+- The Bank’s own error message is passed on. “Access denied” used to be
+  reported as an invalid series code.
+
+- [`boe_mpr_forecasts()`](https://charlescoverdale.github.io/boe/reference/boe_mpr_forecasts.md)
+  no longer says that a report does not exist, or moves on to an older
+  one, when the Bank’s website cannot be reached.
+
+- A code with no data in the range, and values that are not numbers, now
+  give a warning.
+  [`boe_browse()`](https://charlescoverdale.github.io/boe/reference/boe_browse.md)
+  and
+  [`boe_search()`](https://charlescoverdale.github.io/boe/reference/boe_search.md)
+  stop on an unknown category or frequency.
+
+- `boe_series` had the wrong start date for 16 exchange rates and six
+  gilt yields. The dates are now read from the database: the euro starts
+  in 1999, not 1975, and the 10-year zero-coupon yield in 1982,
+  not 1985. It also shows which exchange rates the Bank publishes per US
+  dollar.
+  [`list_exchange_rates()`](https://charlescoverdale.github.io/boe/reference/list_exchange_rates.md)
+  has a new `quoted_per` column.
+
+- [`boe_consumer_credit()`](https://charlescoverdale.github.io/boe/reference/boe_consumer_credit.md)
+  starts in March 1993 by default. It left out the first month of credit
+  card and other lending.
+
+- [`boe_yield_curve()`](https://charlescoverdale.github.io/boe/reference/boe_yield_curve.md)
+  returns maturities in order (5, 10, 20 years), not alphabetically, and
+  its help gives the right start dates.
+
+- Database requests are spaced out from the first one, at five in ten
+  seconds. The first 30 used to go at once. An empty reply is reported
+  as such. boe now needs httr2 1.2.2 or later.
+
+- `citation("boe")` gives the installed version. It said 0.1.0.
+
+- Help: the commercial bank liability curve runs from 1990 to 2021,
+  rates are continuously compounded, and the inflation curve is implied
+  RPI inflation.
+
+- The yield curve vignette worked out 5y5y inflation from forward rates
+  with a formula for spot rates (3.30% where 2.95% was right on 17
+  December 2026), set RPI inflation against the CPI target, and drew no
+  line for Bank Rate. The monetary policy vignette drew past data and
+  scenarios as the forecast. The introduction shaded American recessions
+  on charts of the UK. All three guides and the README are now made by
+  running their code, so their output is the package’s own.
+
+- [`clear_cache()`](https://charlescoverdale.github.io/boe/reference/clear_cache.md)
+  deletes only files that boe downloaded. If you had pointed
+  `options(boe.cache_dir = )` at a folder that held your own work, it
+  deleted every file in it. The default cache folder was never affected.
+  [`boe_cache_info()`](https://charlescoverdale.github.io/boe/reference/boe_cache_info.md)
+  counts the same files.
+
 - [`boe_curve()`](https://charlescoverdale.github.io/boe/reference/boe_curve.md)
   and
   [`boe_curve_panel()`](https://charlescoverdale.github.io/boe/reference/boe_curve_panel.md)

@@ -6,7 +6,7 @@ credit and money), the fitted yield curves for gilts and index-linked
 gilts, and the Monetary Policy Report databank. boe reads all three into
 tidy data frames.
 
-This article tells five stories with them, using data as of 15 December
+This article tells five stories with them, using data as of 26 December
 2026. Each starts from the boe calls that fetch its data. The chart
 styling is left out to keep the page readable; the [full
 source](https://github.com/charlescoverdale/boe/blob/main/vignettes/articles/uk-rates.Rmd.orig)
@@ -52,8 +52,8 @@ double digits of the early 1980s, the slow grind lower after inflation
 targeting began in 1992 and Bank independence in 1997, a decade pinned
 near zero after the financial crisis, and the return of yields above 4%
 since 2022. The ticks along the top mark an inverted curve, where
-markets expect Bank Rate to come down. It was common in the 1980s and
-1990s and has been rare since: the latest spell ran from August 2022 to
+markets expect Bank Rate to come down. It was common until the financial
+crisis and has been rare since: the latest spell ran from August 2022 to
 July 2024, inverted in 21 of those 24 month-ends, as Bank Rate climbed
 to levels markets did not expect to last.
 
@@ -147,7 +147,7 @@ bank <- boe_bank_rate(from = "2015-01-01")
 
 fixed <- mort[mort$type == "2yr_fixed", ]
 fixed[fixed$date >= as.Date("2022-08-01") & fixed$date <= as.Date("2022-11-30"), ]
-#> # BoE [boe_mortgage_rates]: 2 series [IUMBV34,IUMTLMV] · 4 obs · 2015-01-01 to 2026-12-15 · freq=monthly
+#> # BoE [boe_mortgage_rates]: 2 series [IUMBV34,IUMTLMV] · 4 obs · 2015-01-01 to 2026-12-26 · freq=monthly
 #>          date      type rate_pct
 #> 92 2022-08-31 2yr_fixed     3.60
 #> 93 2022-09-30 2yr_fixed     4.17
@@ -182,13 +182,11 @@ returns them all, so the Bank’s record can be laid over what happened.
 mpr <- boe_mpr_forecasts("cpi_inflation")
 
 # Past projections: one path per report, from the quarter of publication on
-vintages <- mpr[is.na(mpr$scenario), ]
-vintages <- vintages[vintages$horizon_date >=
-                       as.Date(cut(vintages$date, "quarter")), ]
+vintages <- mpr[is.na(mpr$scenario) & mpr$projection, ]
 
 # Outturns: the latest report's history, before its own quarter
 latest  <- mpr[mpr$scenario %in% "Memo: central projection", ]
-outturn <- latest[latest$horizon_date < as.Date(cut(latest$date, "quarter")), ]
+outturn <- latest[!latest$projection, ]
 outturn[which.max(outturn$value), c("horizon", "value")]
 #> # BoE: 1 obs
 #>      horizon value

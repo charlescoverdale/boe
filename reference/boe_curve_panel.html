@@ -86,7 +86,7 @@ route through the archive path regardless of <code>from</code> / <code>to</code>
 <dt id="arg-segment">segment<a class="anchor" aria-label="anchor" href="#arg-segment"></a></dt>
 <dd><p>Character. <code>"standard"</code> (default) for the full maturity
 spectrum in half-year steps, or <code>"short"</code> for the separately fitted
-short end in monthly steps (one month to five years).</p></dd>
+short end in monthly steps out to five years.</p></dd>
 
 
 <dt id="arg-frequency">frequency<a class="anchor" aria-label="anchor" href="#arg-frequency"></a></dt>
@@ -130,7 +130,9 @@ column per pillar named like <code>m0.5</code>, <code>m1</code>, <code>m2</code>
 closest to the request (within a 0.05-year tolerance) and uses that.
 The standard grid steps in 0.5-year increments and the short-end grid
 (<code>segment = "short"</code>) in monthly increments, so pillars at integer,
-half-integer, or whole-month maturities align exactly.</p>
+half-integer, or whole-month maturities align exactly. A date without a
+published rate at a pillar is <code>NA</code>, as for OIS beyond five years before
+2016.</p>
     </div>
     <div class="section level2">
     <h2 id="see-also">See also<a class="anchor" aria-label="anchor" href="#see-also"></a></h2>
@@ -153,7 +155,7 @@ half-integer, or whole-month maturities align exactly.</p>
 <span class="r-in"><span>  <span class="fu"><a href="https://rdrr.io/r/base/options.html" class="external-link">options</a></span><span class="op">(</span><span class="va">op</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="op">}</span></span></span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">ℹ</span> Using cached yield curve archive</span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BB00;">✔</span> Using cached yield curve archive <span style="color: #B2B2B2;">[6ms]</span></span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BB00;">✔</span> Using cached yield curve archive <span style="color: #B2B2B2;">[3ms]</span></span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-in"><span><span class="co"># }</span></span></span>
 <span class="r-in"><span></span></span>

@@ -47,13 +47,12 @@ can be overridden with `options(boe.cache_dir = ...)`.
 
 ``` r
 # \donttest{
-op <- options(boe.cache_dir = tempdir())
+op <- options(boe.cache_dir = file.path(tempdir(), "boe"))
 boe_cache_info()
 #> BoE cache
-#> • Path: /tmp/RtmpF6geIJ
-#> • Files: 4
-#> • Size: 122.5 KB
-#> • Range: 2026-12-15 20:07:34 to 2026-12-15 20:07:40
+#> • Path: /tmp/RtmpZBJs79/boe
+#> • Files: 0
+#> • Size: 0 B
 options(op)
 # }
 ```

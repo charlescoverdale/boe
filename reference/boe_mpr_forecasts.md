@@ -3,7 +3,8 @@
 Downloads the Bank of England's Monetary Policy Report (MPR) and parses
 headline projections from the Projections Databank workbook. Returns a
 long-format data frame where each row is one (publication date, forecast
-horizon, series) triple.
+horizon, series) triple, for the report asked for and every report
+before it.
 
 ## Usage
 
@@ -47,14 +48,14 @@ boe_mpr_forecasts(
 
 - year:
 
-  Integer. MPR year, 2019 or later. Supply with `month`. If both are
+  Integer. MPR year, 2004 or later. Supply with `month`. If both are
   `NULL`, the most recent compatible release is selected automatically.
 
 - cache:
 
-  Logical. Use cached download if available (default `TRUE`). Older
-  releases never change so the cache never expires; the latest release
-  is refreshed if older than 24 hours.
+  Logical. Use cached download if available (default `TRUE`). Archives
+  from this year and last are refreshed after 24 hours; older ones do
+  not change, so the cached copy is kept.
 
 ## Value
 
@@ -62,7 +63,7 @@ A `boe_tbl` data frame with columns:
 
 - date:
 
-  Date. Publication date of the MPR release.
+  Date. First day of the month the report came out.
 
 - horizon:
 
@@ -84,17 +85,36 @@ A `boe_tbl` data frame with columns:
 
 - value:
 
-  Numeric. Forecast value (percent for rates and growth; index for
-  `gdp_level`).
+  Numeric. Percent for rates and growth; an index for `gdp_level` (2008
+  = 100 in recent reports). Quarters before the report are data, not
+  forecasts: see `projection`.
+
+- projection:
+
+  Logical. `TRUE` if the quarter was a projection when the report came
+  out, `FALSE` if it was past data.
 
 ## Details
 
-Coverage runs quarterly from November 2019 (when the report was renamed
-from Inflation Report) to the latest published release.
+CPI inflation goes back to the February 2004 report, Bank Rate to
+November 2004, GDP to August 2007 and unemployment to August 2013. The
+report was called the Inflation Report until August 2019.
 
 Requires the readxl package. The MPR is published as a zip archive
 containing a projections databank workbook plus chart data and slides;
 this function reads only the projection sheets.
+
+The Bank has put the databank in the report's archive since November
+2025. For an earlier report the function reads the newest databank,
+which keeps every past report's projections as they stood, and returns
+the reports up to the one asked for.
+
+Each path in the databank starts with years of past data and ends with
+the projection. In the reports whose projections the Bank shades grey,
+the shading starts in the quarter of publication for CPI inflation, and
+one quarter earlier for GDP and unemployment, whose data come out later.
+`projection` follows that rule for every report. The other series follow
+the CPI rule. Drop the past data with `subset(x, projection)`.
 
 In the classic format (up to February 2026) each row of a projection
 sheet is one MPR publication and the columns are forecast quarters, so
@@ -120,8 +140,7 @@ are parsed and share the same output columns; the format is detected
 automatically from the release. The April 2026 release alone lacks a GDP
 level and Bank Rate sheet (Bank Rate was published as a conditioning
 assumption), so those two series are skipped with a warning for that
-release. Pre-2020 MPRs that predate the single databank workbook may
-error.
+release.
 
 ## See also
 
@@ -147,7 +166,7 @@ if (requireNamespace("readxl", quietly = TRUE)) {
   options(op)
 }
 #> ℹ Downloading November 2026 MPR archive
-#> ✔ Downloading November 2026 MPR archive [459ms]
+#> ✔ Downloading November 2026 MPR archive [206ms]
 #> 
 # }
 ```

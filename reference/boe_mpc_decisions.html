@@ -107,6 +107,11 @@ negative = cut).</p></dd>
 
 </dl></div>
     <div class="section level2">
+    <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
+    <p>The date is the first day the Bank's daily series shows the new rate,
+which has been the day of the announcement for every change since 1997.</p>
+    </div>
+    <div class="section level2">
     <h2 id="see-also">See also<a class="anchor" aria-label="anchor" href="#see-also"></a></h2>
     <div class="dont-index"><p><code><a href="boe_bank_rate.html">boe_bank_rate()</a></code>, <code><a href="boe_mpc_votes.html">boe_mpc_votes()</a></code></p>
 <p>Other monetary policy:
@@ -121,9 +126,9 @@ negative = cut).</p></dd>
 <span class="r-in"><span><span class="co"># All MPC decisions since the global financial crisis</span></span></span>
 <span class="r-in"><span><span class="fu">boe_mpc_decisions</span><span class="op">(</span>from <span class="op">=</span> <span class="st">"2007-01-01"</span><span class="op">)</span></span></span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">ℹ</span> Downloading from Bank of England</span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BB00;">✔</span> Downloading from Bank of England <span style="color: #B2B2B2;">[855ms]</span></span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BB00;">✔</span> Downloading from Bank of England <span style="color: #B2B2B2;">[1.7s]</span></span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> # BoE [boe_mpc_decisions]: 1 series [IUDBEDR] · 38 obs · 2007-01-01 to 2026-12-15 · freq=decision</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> # BoE [boe_mpc_decisions]: 1 series [IUDBEDR] · 38 obs · 2007-01-01 to 2026-12-26 · freq=decision</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>          date new_rate_pct prev_rate_pct change_bps direction</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 1  2007-01-11         5.25          5.00         25      hike</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 2  2007-05-10         5.50          5.25         25      hike</span>
@@ -167,9 +172,9 @@ negative = cut).</p></dd>
 <span class="r-in"><span><span class="co"># Just decisions in 2024 to date</span></span></span>
 <span class="r-in"><span><span class="fu">boe_mpc_decisions</span><span class="op">(</span>from <span class="op">=</span> <span class="st">"2024-01-01"</span><span class="op">)</span></span></span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">ℹ</span> Downloading from Bank of England</span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BB00;">✔</span> Downloading from Bank of England <span style="color: #B2B2B2;">[355ms]</span></span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BB00;">✔</span> Downloading from Bank of England <span style="color: #B2B2B2;">[2.5s]</span></span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> # BoE [boe_mpc_decisions]: 1 series [IUDBEDR] · 7 obs · 2024-01-01 to 2026-12-15 · freq=decision</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> # BoE [boe_mpc_decisions]: 1 series [IUDBEDR] · 7 obs · 2024-01-01 to 2026-12-26 · freq=decision</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>         date new_rate_pct prev_rate_pct change_bps direction</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 1 2024-08-01         5.00          5.25        -25       cut</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 2 2024-11-07         4.75          5.00        -25       cut</span>

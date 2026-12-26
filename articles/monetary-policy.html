@@ -66,76 +66,67 @@
 
     
     
-<p>The Bank of England publishes detailed data on every Monetary Policy
-Committee meeting: the decision, every member’s vote, and the quarterly
-Monetary Policy Report forecasts. The <strong>boe</strong> package makes
-all of this accessible in R.</p>
+<p>The Bank of England publishes every Monetary Policy Committee (MPC)
+decision, how each member voted, and the projections in its quarterly
+Monetary Policy Report. <strong>boe</strong> reads all three. The
+results on this page were downloaded on 26 December 2026.</p>
 <div class="section level2">
 <h2 id="mpc-decisions">MPC decisions<a class="anchor" aria-label="anchor" href="#mpc-decisions"></a>
 </h2>
-<p><code><a href="../reference/boe_mpc_decisions.html">boe_mpc_decisions()</a></code> returns every rate change since MPC
-independence in 1997:</p>
+<p><code><a href="../reference/boe_mpc_decisions.html">boe_mpc_decisions()</a></code> returns every change in Bank Rate
+since the MPC took over in June 1997:</p>
 <div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://charlescoverdale.github.io/boe/">boe</a></span><span class="op">)</span></span>
 <span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://ggplot2.tidyverse.org" class="external-link">ggplot2</a></span><span class="op">)</span></span>
 <span></span>
 <span><span class="va">decisions</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/boe_mpc_decisions.html">boe_mpc_decisions</a></span><span class="op">(</span><span class="op">)</span></span>
-<span><span class="co">#&gt; <span style="color: #00BBBB;">ℹ</span> Downloading from Bank of England</span></span>
-<span><span class="co">#&gt; <span style="color: #00BB00;">✔</span> Downloading from Bank of England <span style="color: #B2B2B2;">[836ms]</span></span></span>
-<span><span class="co">#&gt; </span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">tail</a></span><span class="op">(</span><span class="va">decisions</span>, <span class="fl">10</span><span class="op">)</span></span>
-<span><span class="co">#&gt; # BoE [boe_mpc_decisions]: 1 series [IUDBEDR] · 10 obs · 1997-06-06 to 2026-12-15 · freq=decision</span></span>
+<span><span class="co">#&gt; # BoE [boe_mpc_decisions]: 1 series [IUDBEDR] · 10 obs · 1997-06-06 to 2026-12-26 · freq=decision</span></span>
 <span><span class="co">#&gt;          date new_rate_pct prev_rate_pct change_bps direction</span></span>
-<span><span class="co">#&gt; 61 2023-05-11         4.50          4.25         25      hike</span></span>
-<span><span class="co">#&gt; 62 2023-06-22         5.00          4.50         50      hike</span></span>
-<span><span class="co">#&gt; 63 2023-08-03         5.25          5.00         25      hike</span></span>
-<span><span class="co">#&gt; 64 2024-08-01         5.00          5.25        -25       cut</span></span>
-<span><span class="co">#&gt; 65 2024-11-07         4.75          5.00        -25       cut</span></span>
-<span><span class="co">#&gt; 66 2025-02-06         4.50          4.75        -25       cut</span></span>
-<span><span class="co">#&gt; 67 2025-05-08         4.25          4.50        -25       cut</span></span>
-<span><span class="co">#&gt; 68 2025-08-07         4.00          4.25        -25       cut</span></span>
-<span><span class="co">#&gt; 69 2025-12-18         3.75          4.00        -25       cut</span></span>
-<span><span class="co">#&gt; 70 2026-11-05         4.00          3.75         25      hike</span></span></code></pre></div>
+<span><span class="co">#&gt; 62 2023-05-11         4.50          4.25         25      hike</span></span>
+<span><span class="co">#&gt; 63 2023-06-22         5.00          4.50         50      hike</span></span>
+<span><span class="co">#&gt; 64 2023-08-03         5.25          5.00         25      hike</span></span>
+<span><span class="co">#&gt; 65 2024-08-01         5.00          5.25        -25       cut</span></span>
+<span><span class="co">#&gt; 66 2024-11-07         4.75          5.00        -25       cut</span></span>
+<span><span class="co">#&gt; 67 2025-02-06         4.50          4.75        -25       cut</span></span>
+<span><span class="co">#&gt; 68 2025-05-08         4.25          4.50        -25       cut</span></span>
+<span><span class="co">#&gt; 69 2025-08-07         4.00          4.25        -25       cut</span></span>
+<span><span class="co">#&gt; 70 2025-12-18         3.75          4.00        -25       cut</span></span>
+<span><span class="co">#&gt; 71 2026-11-05         4.00          3.75         25      hike</span></span></code></pre></div>
 <div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">decisions</span><span class="op">$</span><span class="va">colour</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/ifelse.html" class="external-link">ifelse</a></span><span class="op">(</span><span class="va">decisions</span><span class="op">$</span><span class="va">direction</span> <span class="op">==</span> <span class="st">"hike"</span>, <span class="st">"#C0392B"</span>, <span class="st">"#2C5F8A"</span><span class="op">)</span></span>
-<span></span>
-<span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggplot.html" class="external-link">ggplot</a></span><span class="op">(</span><span class="va">decisions</span>, <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/aes.html" class="external-link">aes</a></span><span class="op">(</span>x <span class="op">=</span> <span class="va">date</span>, y <span class="op">=</span> <span class="va">change_bps</span>, fill <span class="op">=</span> <span class="va">direction</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
+<code class="sourceCode R"><span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggplot.html" class="external-link">ggplot</a></span><span class="op">(</span><span class="va">decisions</span>, <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/aes.html" class="external-link">aes</a></span><span class="op">(</span>x <span class="op">=</span> <span class="va">date</span>, y <span class="op">=</span> <span class="va">change_bps</span>, fill <span class="op">=</span> <span class="va">direction</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/geom_bar.html" class="external-link">geom_col</a></span><span class="op">(</span>width <span class="op">=</span> <span class="fl">60</span>, alpha <span class="op">=</span> <span class="fl">0.85</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/scale_manual.html" class="external-link">scale_fill_manual</a></span><span class="op">(</span>values <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"hike"</span> <span class="op">=</span> <span class="st">"#C0392B"</span>, <span class="st">"cut"</span> <span class="op">=</span> <span class="st">"#2C5F8A"</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/labs.html" class="external-link">labs</a></span><span class="op">(</span>title <span class="op">=</span> <span class="st">"MPC rate changes since 1997"</span>,</span>
-<span>       subtitle <span class="op">=</span> <span class="st">"Basis points per decision — red: hikes, blue: cuts"</span>,</span>
+<span>       subtitle <span class="op">=</span> <span class="st">"Basis points per decision. Red: rises, blue: cuts"</span>,</span>
 <span>       x <span class="op">=</span> <span class="cn">NULL</span>, y <span class="op">=</span> <span class="st">"Change (bps)"</span>, fill <span class="op">=</span> <span class="cn">NULL</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggtheme.html" class="external-link">theme_minimal</a></span><span class="op">(</span>base_size <span class="op">=</span> <span class="fl">13</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/theme.html" class="external-link">theme</a></span><span class="op">(</span>plot.title <span class="op">=</span> <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/element.html" class="external-link">element_text</a></span><span class="op">(</span>face <span class="op">=</span> <span class="st">"bold"</span><span class="op">)</span>,</span>
 <span>        legend.position <span class="op">=</span> <span class="st">"none"</span>,</span>
 <span>        panel.grid.minor <span class="op">=</span> <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/element.html" class="external-link">element_blank</a></span><span class="op">(</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
-<p><img src="monetary-policy_files/figure-html/decisions-plot-1.png" class="r-plt" alt="" width="960" style="display: block; margin: auto;"></p>
+<p><img src="figure-monetary-policy-decisions-plot-1.png" alt="Changes in Bank Rate since 1997 in basis points: 36 rises and 35 cuts. The largest was a cut of 150 basis points in November 2008." width="100%"></p>
 </div>
 <div class="section level2">
 <h2 id="mpc-voting-record">MPC voting record<a class="anchor" aria-label="anchor" href="#mpc-voting-record"></a>
 </h2>
-<p><code><a href="../reference/boe_mpc_votes.html">boe_mpc_votes()</a></code> gives the individual vote of every MPC
-member at every meeting — the richest view of the committee’s
-deliberations:</p>
+<p><code><a href="../reference/boe_mpc_votes.html">boe_mpc_votes()</a></code> gives every member’s vote on Bank Rate
+at every meeting:</p>
 <div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">votes</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/boe_mpc_votes.html">boe_mpc_votes</a></span><span class="op">(</span><span class="op">)</span></span>
-<span><span class="co">#&gt; <span style="color: #00BBBB;">ℹ</span> Downloading MPC voting record from Bank of England</span></span>
-<span><span class="co">#&gt; <span style="color: #00BB00;">✔</span> Downloading MPC voting record from Bank of England <span style="color: #B2B2B2;">[677ms]</span></span></span>
-<span><span class="co">#&gt; </span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="va">votes</span><span class="op">)</span></span>
-<span><span class="co">#&gt; # BoE [boe_mpc_votes]: 1 series [MPCVOTING_BANKRATE] · 6 obs · 1997-06-06 to 2026-11-05 · freq=meeting</span></span>
-<span><span class="co">#&gt;         date           member member_vote_pct decision_pct dissent</span></span>
-<span><span class="co">#&gt; 1 1997-06-06 Charles Goodhart             6.5          6.5   FALSE</span></span>
-<span><span class="co">#&gt; 2 1997-06-06     Eddie George             6.5          6.5   FALSE</span></span>
-<span><span class="co">#&gt; 3 1997-06-06    Howard Davies             6.5          6.5   FALSE</span></span>
-<span><span class="co">#&gt; 4 1997-06-06 Ian Plenderleith             6.5          6.5   FALSE</span></span>
-<span><span class="co">#&gt; 5 1997-06-06      Mervyn King             6.5          6.5   FALSE</span></span>
-<span><span class="co">#&gt; 6 1997-06-06    Willem Buiter             6.5          6.5   FALSE</span></span></code></pre></div>
+<span><span class="co">#&gt; # BoE [boe_mpc_votes]: 1 series [MPCVOTING_BANKRATE] · 6 obs · 1997-06-06 to 2026-12-17 · freq=meeting</span></span>
+<span><span class="co">#&gt;         date           member member_vote_pct     vote decision_pct dissent</span></span>
+<span><span class="co">#&gt; 1 1997-06-06 Charles Goodhart             6.5 increase          6.5   FALSE</span></span>
+<span><span class="co">#&gt; 2 1997-06-06     Eddie George             6.5 increase          6.5   FALSE</span></span>
+<span><span class="co">#&gt; 3 1997-06-06    Howard Davies             6.5 increase          6.5   FALSE</span></span>
+<span><span class="co">#&gt; 4 1997-06-06 Ian Plenderleith             6.5 increase          6.5   FALSE</span></span>
+<span><span class="co">#&gt; 5 1997-06-06      Mervyn King             6.5 increase          6.5   FALSE</span></span>
+<span><span class="co">#&gt; 6 1997-06-06    Willem Buiter             6.5 increase          6.5   FALSE</span></span></code></pre></div>
 <div class="section level3">
 <h3 id="dissent-over-time">Dissent over time<a class="anchor" aria-label="anchor" href="#dissent-over-time"></a>
 </h3>
-<p>Dissent — when a member votes for a different rate than the committee
-decision — signals tension about the policy direction:</p>
+<p>A member dissents by voting for a different rate from the one the
+committee sets:</p>
 <div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">meetings</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/unique.html" class="external-link">unique</a></span><span class="op">(</span><span class="va">votes</span><span class="op">$</span><span class="va">date</span><span class="op">)</span></span>
 <span><span class="va">dissent_pct</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/lapply.html" class="external-link">sapply</a></span><span class="op">(</span><span class="va">meetings</span>, <span class="kw">function</span><span class="op">(</span><span class="va">d</span><span class="op">)</span> <span class="op">{</span></span>
@@ -152,19 +143,21 @@ decision — signals tension about the policy direction:</p>
 <span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggtheme.html" class="external-link">theme_minimal</a></span><span class="op">(</span>base_size <span class="op">=</span> <span class="fl">13</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/theme.html" class="external-link">theme</a></span><span class="op">(</span>plot.title <span class="op">=</span> <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/element.html" class="external-link">element_text</a></span><span class="op">(</span>face <span class="op">=</span> <span class="st">"bold"</span><span class="op">)</span>,</span>
 <span>        panel.grid.minor <span class="op">=</span> <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/element.html" class="external-link">element_blank</a></span><span class="op">(</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
-<p><img src="monetary-policy_files/figure-html/dissent-rate-1.png" class="r-plt" alt="" width="960" style="display: block; margin: auto;"></p>
+<p><img src="figure-monetary-policy-dissent-rate-1.png" alt="Share of members voting against the decision at each meeting since 1997. Dissent was common in most years, reached half the committee in early 1998, and stopped in 2012 and 2013." width="100%"></p>
 </div>
 <div class="section level3">
 <h3 id="hawkish-vs-dovish-dissent">Hawkish vs dovish dissent<a class="anchor" aria-label="anchor" href="#hawkish-vs-dovish-dissent"></a>
 </h3>
 <p>Not all dissent is the same. Members can vote for a higher rate
-(hawkish dissent) or a lower rate (dovish dissent):</p>
+(hawkish dissent) or a lower rate (dovish dissent). For 23 votes in 1998
+the Bank recorded only the direction, so those use the <code>vote</code>
+column:</p>
 <div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">dissenters</span> <span class="op">&lt;-</span> <span class="va">votes</span><span class="op">[</span><span class="va">votes</span><span class="op">$</span><span class="va">dissent</span>, <span class="op">]</span></span>
-<span><span class="va">dissenters</span><span class="op">$</span><span class="va">direction</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/ifelse.html" class="external-link">ifelse</a></span><span class="op">(</span></span>
-<span>  <span class="va">dissenters</span><span class="op">$</span><span class="va">member_vote_pct</span> <span class="op">&gt;</span> <span class="va">dissenters</span><span class="op">$</span><span class="va">decision_pct</span>,</span>
-<span>  <span class="st">"Hawkish"</span>, <span class="st">"Dovish"</span></span>
-<span><span class="op">)</span></span>
+<span><span class="va">wanted_higher</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/ifelse.html" class="external-link">ifelse</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/NA.html" class="external-link">is.na</a></span><span class="op">(</span><span class="va">dissenters</span><span class="op">$</span><span class="va">member_vote_pct</span><span class="op">)</span>,</span>
+<span>                        <span class="va">dissenters</span><span class="op">$</span><span class="va">vote</span> <span class="op">==</span> <span class="st">"increase"</span>,</span>
+<span>                        <span class="va">dissenters</span><span class="op">$</span><span class="va">member_vote_pct</span> <span class="op">&gt;</span> <span class="va">dissenters</span><span class="op">$</span><span class="va">decision_pct</span><span class="op">)</span></span>
+<span><span class="va">dissenters</span><span class="op">$</span><span class="va">direction</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/ifelse.html" class="external-link">ifelse</a></span><span class="op">(</span><span class="va">wanted_higher</span>, <span class="st">"Hawkish"</span>, <span class="st">"Dovish"</span><span class="op">)</span></span>
 <span></span>
 <span><span class="va">hawk_dove</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/aggregate.html" class="external-link">aggregate</a></span><span class="op">(</span></span>
 <span>  <span class="va">member</span> <span class="op">~</span> <span class="va">date</span> <span class="op">+</span> <span class="va">direction</span>,</span>
@@ -183,15 +176,13 @@ decision — signals tension about the policy direction:</p>
 <span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/geom_abline.html" class="external-link">geom_hline</a></span><span class="op">(</span>yintercept <span class="op">=</span> <span class="fl">0</span>, linewidth <span class="op">=</span> <span class="fl">0.3</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/scale_manual.html" class="external-link">scale_fill_manual</a></span><span class="op">(</span>values <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"Hawkish"</span> <span class="op">=</span> <span class="st">"#C0392B"</span>, <span class="st">"Dovish"</span> <span class="op">=</span> <span class="st">"#2C5F8A"</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/labs.html" class="external-link">labs</a></span><span class="op">(</span>title <span class="op">=</span> <span class="st">"Hawkish vs dovish MPC dissent"</span>,</span>
-<span>       subtitle <span class="op">=</span> <span class="st">"Number of dissenters at each meeting (above: wanted higher rate, below: wanted lower)"</span>,</span>
+<span>       subtitle <span class="op">=</span> <span class="st">"Dissenters at each meeting. Above: wanted a higher rate. Below: a lower one"</span>,</span>
 <span>       x <span class="op">=</span> <span class="cn">NULL</span>, y <span class="op">=</span> <span class="st">"Dissenters"</span>, fill <span class="op">=</span> <span class="cn">NULL</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggtheme.html" class="external-link">theme_minimal</a></span><span class="op">(</span>base_size <span class="op">=</span> <span class="fl">13</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/theme.html" class="external-link">theme</a></span><span class="op">(</span>plot.title <span class="op">=</span> <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/element.html" class="external-link">element_text</a></span><span class="op">(</span>face <span class="op">=</span> <span class="st">"bold"</span><span class="op">)</span>,</span>
 <span>        legend.position <span class="op">=</span> <span class="st">"bottom"</span>,</span>
-<span>        panel.grid.minor <span class="op">=</span> <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/element.html" class="external-link">element_blank</a></span><span class="op">(</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="co">#&gt; Warning: `position_stack()` requires non-overlapping <span style="color: #00BB00;">x</span></span></span>
-<span><span class="co">#&gt; intervals.</span></span></code></pre></div>
-<p><img src="monetary-policy_files/figure-html/hawk-dove-1.png" class="r-plt" alt="" width="960" style="display: block; margin: auto;"></p>
+<span>        panel.grid.minor <span class="op">=</span> <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/element.html" class="external-link">element_blank</a></span><span class="op">(</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
+<p><img src="figure-monetary-policy-hawk-dove-1.png" alt="Number of dissenting votes at each MPC meeting since 1997, above the line for a higher rate and below it for a lower one." width="100%"></p>
 </div>
 <div class="section level3">
 <h3 id="who-dissents-most">Who dissents most?<a class="anchor" aria-label="anchor" href="#who-dissents-most"></a>
@@ -211,6 +202,7 @@ decision — signals tension about the policy direction:</p>
 <span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/geom_bar.html" class="external-link">geom_col</a></span><span class="op">(</span>fill <span class="op">=</span> <span class="st">"#1A3A5C"</span>, alpha <span class="op">=</span> <span class="fl">0.8</span>, width <span class="op">=</span> <span class="fl">0.7</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/geom_text.html" class="external-link">geom_text</a></span><span class="op">(</span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/aes.html" class="external-link">aes</a></span><span class="op">(</span>label <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/paste.html" class="external-link">paste0</a></span><span class="op">(</span><span class="va">dissent_rate</span>, <span class="st">"%"</span><span class="op">)</span><span class="op">)</span>,</span>
 <span>            hjust <span class="op">=</span> <span class="op">-</span><span class="fl">0.1</span>, size <span class="op">=</span> <span class="fl">3.2</span>, colour <span class="op">=</span> <span class="st">"grey30"</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/scale_continuous.html" class="external-link">scale_x_continuous</a></span><span class="op">(</span>expand <span class="op">=</span> <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/expansion.html" class="external-link">expansion</a></span><span class="op">(</span>mult <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">0.1</span><span class="op">)</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/labs.html" class="external-link">labs</a></span><span class="op">(</span>title <span class="op">=</span> <span class="st">"Most frequent MPC dissenters"</span>,</span>
 <span>       subtitle <span class="op">=</span> <span class="st">"Dissent rate among members with 10+ meetings"</span>,</span>
 <span>       x <span class="op">=</span> <span class="st">"Dissent rate (%)"</span>, y <span class="op">=</span> <span class="cn">NULL</span><span class="op">)</span> <span class="op">+</span></span>
@@ -218,38 +210,41 @@ decision — signals tension about the policy direction:</p>
 <span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/theme.html" class="external-link">theme</a></span><span class="op">(</span>plot.title <span class="op">=</span> <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/element.html" class="external-link">element_text</a></span><span class="op">(</span>face <span class="op">=</span> <span class="st">"bold"</span><span class="op">)</span>,</span>
 <span>        panel.grid.minor <span class="op">=</span> <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/element.html" class="external-link">element_blank</a></span><span class="op">(</span><span class="op">)</span>,</span>
 <span>        panel.grid.major.y <span class="op">=</span> <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/element.html" class="external-link">element_blank</a></span><span class="op">(</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
-<p><img src="monetary-policy_files/figure-html/top-dissenters-plot-1.png" class="r-plt" alt="" width="960" style="display: block; margin: auto;"></p>
+<p><img src="figure-monetary-policy-top-dissenters-plot-1.png" alt="The 15 members with the highest dissent rates among those with ten or more meetings. Swati Dhingra is first, at 60.0 per cent of 35 meetings." width="100%"></p>
 </div>
 </div>
 <div class="section level2">
 <h2 id="mpr-forecasts">MPR forecasts<a class="anchor" aria-label="anchor" href="#mpr-forecasts"></a>
 </h2>
-<p>The Monetary Policy Report (published quarterly) contains the BoE’s
-economic projections. <code><a href="../reference/boe_mpr_forecasts.html">boe_mpr_forecasts()</a></code> extracts the
-headline series:</p>
+<p>The Monetary Policy Report, published every quarter, holds the Bank’s
+economic projections. <code><a href="../reference/boe_mpr_forecasts.html">boe_mpr_forecasts()</a></code> reads the main
+ones:</p>
 <div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">mpr</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/boe_mpr_forecasts.html">boe_mpr_forecasts</a></span><span class="op">(</span><span class="op">)</span></span>
-<span><span class="co">#&gt; <span style="color: #00BBBB;">ℹ</span> Downloading November 2026 MPR archive</span></span>
-<span><span class="co">#&gt; <span style="color: #00BB00;">✔</span> Downloading November 2026 MPR archive <span style="color: #B2B2B2;">[453ms]</span></span></span>
-<span><span class="co">#&gt; </span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="va">mpr</span><span class="op">)</span></span>
+<span><span class="va">latest_pub</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">max</a></span><span class="op">(</span><span class="va">mpr</span><span class="op">$</span><span class="va">date</span><span class="op">)</span></span>
+<span></span>
+<span><span class="co"># The latest report's central projections, without the past data that comes</span></span>
+<span><span class="co"># before them or the scenarios published beside them.</span></span>
+<span><span class="va">latest</span> <span class="op">&lt;-</span> <span class="va">mpr</span><span class="op">[</span><span class="va">mpr</span><span class="op">$</span><span class="va">date</span> <span class="op">==</span> <span class="va">latest_pub</span> <span class="op">&amp;</span> <span class="va">mpr</span><span class="op">$</span><span class="va">projection</span> <span class="op">&amp;</span> <span class="fu"><a href="https://rdrr.io/r/base/NA.html" class="external-link">is.na</a></span><span class="op">(</span><span class="va">mpr</span><span class="op">$</span><span class="va">scenario</span><span class="op">)</span>, <span class="op">]</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="va">latest</span><span class="op">)</span></span>
 <span><span class="co">#&gt; # BoE [boe_mpr_forecasts]: 5 series [MPR_CPI_INFLATION,MPR_GDP_GROWTH,MPR_GDP_LEVEL,MPR_UNEMPLOYMENT,MPR_BANK_RATE] · 6 obs · 2004-02-01 to 2026-11-01 · freq=quarterly · as_of=november 2026</span></span>
-<span><span class="co">#&gt;         date horizon horizon_date        series scenario value</span></span>
-<span><span class="co">#&gt; 1 2004-02-01 2004 Q1   2004-01-01 cpi_inflation     &lt;NA&gt;   1.3</span></span>
-<span><span class="co">#&gt; 2 2004-02-01 2004 Q2   2004-04-01 cpi_inflation     &lt;NA&gt;   1.6</span></span>
-<span><span class="co">#&gt; 3 2004-02-01 2004 Q3   2004-07-01 cpi_inflation     &lt;NA&gt;   1.6</span></span>
-<span><span class="co">#&gt; 4 2004-02-01 2004 Q4   2004-10-01 cpi_inflation     &lt;NA&gt;   1.7</span></span>
-<span><span class="co">#&gt; 5 2004-02-01 2005 Q1   2005-01-01 cpi_inflation     &lt;NA&gt;   1.8</span></span>
-<span><span class="co">#&gt; 6 2004-02-01 2005 Q2   2005-04-01 cpi_inflation     &lt;NA&gt;   1.7</span></span></code></pre></div>
+<span><span class="co">#&gt;             date horizon horizon_date        series scenario value projection</span></span>
+<span><span class="co">#&gt; 17400 2026-11-01 2026 Q3   2026-07-01    gdp_growth     &lt;NA&gt;   1.9       TRUE</span></span>
+<span><span class="co">#&gt; 17401 2026-11-01 2026 Q3   2026-07-01     gdp_level     &lt;NA&gt; 126.3       TRUE</span></span>
+<span><span class="co">#&gt; 17405 2026-11-01 2026 Q3   2026-07-01  unemployment     &lt;NA&gt;   4.7       TRUE</span></span>
+<span><span class="co">#&gt; 17406 2026-11-01 2026 Q4   2026-10-01     bank_rate     &lt;NA&gt;   3.9       TRUE</span></span>
+<span><span class="co">#&gt; 17410 2026-11-01 2026 Q4   2026-10-01 cpi_inflation     &lt;NA&gt;   3.8       TRUE</span></span>
+<span><span class="co">#&gt; 17414 2026-11-01 2026 Q4   2026-10-01    gdp_growth     &lt;NA&gt;   2.2       TRUE</span></span></code></pre></div>
+<p>The databank holds every report’s projections since 2004, and each
+path starts with past data. <code>projection</code> marks the quarters
+that were still a projection when the report came out.</p>
 <div class="section level3">
 <h3 id="cpi-inflation-projection">CPI inflation projection<a class="anchor" aria-label="anchor" href="#cpi-inflation-projection"></a>
 </h3>
 <div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">cpi</span> <span class="op">&lt;-</span> <span class="va">mpr</span><span class="op">[</span><span class="va">mpr</span><span class="op">$</span><span class="va">series</span> <span class="op">==</span> <span class="st">"cpi_inflation"</span>, <span class="op">]</span></span>
-<span><span class="va">latest_pub</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">max</a></span><span class="op">(</span><span class="va">cpi</span><span class="op">$</span><span class="va">date</span><span class="op">)</span></span>
-<span><span class="va">cpi_latest</span> <span class="op">&lt;-</span> <span class="va">cpi</span><span class="op">[</span><span class="va">cpi</span><span class="op">$</span><span class="va">date</span> <span class="op">==</span> <span class="va">latest_pub</span>, <span class="op">]</span></span>
-<span></span>
-<span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggplot.html" class="external-link">ggplot</a></span><span class="op">(</span><span class="op">)</span> <span class="op">+</span></span>
+<code class="sourceCode R"><span><span class="va">cpi_latest</span> <span class="op">&lt;-</span> <span class="va">latest</span><span class="op">[</span><span class="va">latest</span><span class="op">$</span><span class="va">series</span> <span class="op">==</span> <span class="st">"cpi_inflation"</span>, <span class="op">]</span></span></code></pre></div>
+<div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggplot.html" class="external-link">ggplot</a></span><span class="op">(</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/geom_abline.html" class="external-link">geom_hline</a></span><span class="op">(</span>yintercept <span class="op">=</span> <span class="fl">2.0</span>, linetype <span class="op">=</span> <span class="st">"dashed"</span>,</span>
 <span>             colour <span class="op">=</span> <span class="st">"grey50"</span>, linewidth <span class="op">=</span> <span class="fl">0.3</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/annotate.html" class="external-link">annotate</a></span><span class="op">(</span><span class="st">"text"</span>, x <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">max</a></span><span class="op">(</span><span class="va">cpi_latest</span><span class="op">$</span><span class="va">horizon_date</span><span class="op">)</span>,</span>
@@ -268,73 +263,71 @@ headline series:</p>
 <span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggtheme.html" class="external-link">theme_minimal</a></span><span class="op">(</span>base_size <span class="op">=</span> <span class="fl">13</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/theme.html" class="external-link">theme</a></span><span class="op">(</span>plot.title <span class="op">=</span> <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/element.html" class="external-link">element_text</a></span><span class="op">(</span>face <span class="op">=</span> <span class="st">"bold"</span><span class="op">)</span>,</span>
 <span>        panel.grid.minor <span class="op">=</span> <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/element.html" class="external-link">element_blank</a></span><span class="op">(</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
-<p><img src="monetary-policy_files/figure-html/cpi-forecast-1.png" class="r-plt" alt="" width="960" style="display: block; margin: auto;"></p>
+<p><img src="figure-monetary-policy-cpi-forecast-1.png" alt="CPI inflation projection from the November 2026 report: 3.8 per cent in 2026 Q4, 1.8 per cent in 2029 Q4." width="100%"></p>
 </div>
 <div class="section level3">
 <h3 id="gdp-growth-projection">GDP growth projection<a class="anchor" aria-label="anchor" href="#gdp-growth-projection"></a>
 </h3>
-<div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">gdp</span> <span class="op">&lt;-</span> <span class="va">mpr</span><span class="op">[</span><span class="va">mpr</span><span class="op">$</span><span class="va">series</span> <span class="op">==</span> <span class="st">"gdp_growth"</span>, <span class="op">]</span></span>
-<span><span class="va">gdp_latest</span> <span class="op">&lt;-</span> <span class="va">gdp</span><span class="op">[</span><span class="va">gdp</span><span class="op">$</span><span class="va">date</span> <span class="op">==</span> <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">max</a></span><span class="op">(</span><span class="va">gdp</span><span class="op">$</span><span class="va">date</span><span class="op">)</span>, <span class="op">]</span></span>
-<span></span>
-<span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggplot.html" class="external-link">ggplot</a></span><span class="op">(</span><span class="va">gdp_latest</span>, <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/aes.html" class="external-link">aes</a></span><span class="op">(</span>x <span class="op">=</span> <span class="va">horizon_date</span>, y <span class="op">=</span> <span class="va">value</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
+<div class="sourceCode" id="cb11"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">gdp_latest</span> <span class="op">&lt;-</span> <span class="va">latest</span><span class="op">[</span><span class="va">latest</span><span class="op">$</span><span class="va">series</span> <span class="op">==</span> <span class="st">"gdp_growth"</span>, <span class="op">]</span></span></code></pre></div>
+<div class="sourceCode" id="cb12"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggplot.html" class="external-link">ggplot</a></span><span class="op">(</span><span class="va">gdp_latest</span>, <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/aes.html" class="external-link">aes</a></span><span class="op">(</span>x <span class="op">=</span> <span class="va">horizon_date</span>, y <span class="op">=</span> <span class="va">value</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/geom_abline.html" class="external-link">geom_hline</a></span><span class="op">(</span>yintercept <span class="op">=</span> <span class="fl">0</span>, linewidth <span class="op">=</span> <span class="fl">0.3</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/geom_bar.html" class="external-link">geom_col</a></span><span class="op">(</span>fill <span class="op">=</span> <span class="st">"#1A3A5C"</span>, alpha <span class="op">=</span> <span class="fl">0.7</span>, width <span class="op">=</span> <span class="fl">60</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/scale_date.html" class="external-link">scale_x_date</a></span><span class="op">(</span>date_labels <span class="op">=</span> <span class="st">"%Y"</span>, expand <span class="op">=</span> <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/expansion.html" class="external-link">expansion</a></span><span class="op">(</span>mult <span class="op">=</span> <span class="fl">0.06</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/labs.html" class="external-link">labs</a></span><span class="op">(</span>title <span class="op">=</span> <span class="st">"BoE GDP growth projection"</span>,</span>
-<span>       subtitle <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/paste.html" class="external-link">paste</a></span><span class="op">(</span><span class="st">"From the"</span>, <span class="fu"><a href="https://rdrr.io/r/base/format.html" class="external-link">format</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">max</a></span><span class="op">(</span><span class="va">gdp</span><span class="op">$</span><span class="va">date</span><span class="op">)</span>, <span class="st">"%B %Y"</span><span class="op">)</span>,</span>
+<span>       subtitle <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/paste.html" class="external-link">paste</a></span><span class="op">(</span><span class="st">"Four-quarter growth, from the"</span>,</span>
+<span>                        <span class="fu"><a href="https://rdrr.io/r/base/format.html" class="external-link">format</a></span><span class="op">(</span><span class="va">latest_pub</span>, <span class="st">"%B %Y"</span><span class="op">)</span>,</span>
 <span>                        <span class="st">"Monetary Policy Report"</span><span class="op">)</span>,</span>
 <span>       x <span class="op">=</span> <span class="cn">NULL</span>, y <span class="op">=</span> <span class="st">"Per cent"</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggtheme.html" class="external-link">theme_minimal</a></span><span class="op">(</span>base_size <span class="op">=</span> <span class="fl">13</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/theme.html" class="external-link">theme</a></span><span class="op">(</span>plot.title <span class="op">=</span> <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/element.html" class="external-link">element_text</a></span><span class="op">(</span>face <span class="op">=</span> <span class="st">"bold"</span><span class="op">)</span>,</span>
 <span>        panel.grid.minor <span class="op">=</span> <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/element.html" class="external-link">element_blank</a></span><span class="op">(</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
-<p><img src="monetary-policy_files/figure-html/gdp-forecast-1.png" class="r-plt" alt="" width="960" style="display: block; margin: auto;"></p>
+<p><img src="figure-monetary-policy-gdp-forecast-1.png" alt="GDP growth projection from the November 2026 report: 1.9 per cent in 2026 Q3, 1.6 per cent in 2029 Q4." width="100%"></p>
 </div>
 </div>
 <div class="section level2">
 <h2 id="bank-rate-and-mortgage-rates-together">Bank Rate and mortgage rates together<a class="anchor" aria-label="anchor" href="#bank-rate-and-mortgage-rates-together"></a>
 </h2>
-<p>Combining data sources shows how policy rate changes pass through to
-the rates households actually pay:</p>
-<div class="sourceCode" id="cb11"><pre class="downlit sourceCode r">
+<p>Putting two of the Bank’s sources side by side shows how changes in
+Bank Rate reach the rates that households are quoted:</p>
+<div class="sourceCode" id="cb13"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">rate</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/boe_bank_rate.html">boe_bank_rate</a></span><span class="op">(</span>from <span class="op">=</span> <span class="st">"2010-01-01"</span>, frequency <span class="op">=</span> <span class="st">"monthly"</span><span class="op">)</span></span>
-<span><span class="co">#&gt; <span style="color: #00BBBB;">ℹ</span> Downloading from Bank of England</span></span>
-<span><span class="co">#&gt; <span style="color: #00BB00;">✔</span> Downloading from Bank of England <span style="color: #B2B2B2;">[301ms]</span></span></span>
-<span><span class="co">#&gt; </span></span>
 <span><span class="va">mort</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/boe_mortgage_rates.html">boe_mortgage_rates</a></span><span class="op">(</span>type <span class="op">=</span> <span class="st">"2yr_fixed"</span>, from <span class="op">=</span> <span class="st">"2010-01-01"</span><span class="op">)</span></span>
-<span><span class="co">#&gt; <span style="color: #00BBBB;">ℹ</span> Downloading from Bank of England</span></span>
-<span><span class="co">#&gt; <span style="color: #00BB00;">✔</span> Downloading from Bank of England <span style="color: #B2B2B2;">[382ms]</span></span></span>
-<span><span class="co">#&gt; </span></span>
 <span></span>
 <span><span class="va">combined</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span></span>
 <span>  date <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="va">rate</span><span class="op">$</span><span class="va">date</span>, <span class="va">mort</span><span class="op">$</span><span class="va">date</span><span class="op">)</span>,</span>
 <span>  rate <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="va">rate</span><span class="op">$</span><span class="va">rate_pct</span>, <span class="va">mort</span><span class="op">$</span><span class="va">rate_pct</span><span class="op">)</span>,</span>
 <span>  series <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/rep.html" class="external-link">rep</a></span><span class="op">(</span><span class="st">"Bank Rate"</span>, <span class="fu"><a href="https://rdrr.io/r/base/nrow.html" class="external-link">nrow</a></span><span class="op">(</span><span class="va">rate</span><span class="op">)</span><span class="op">)</span>,</span>
 <span>             <span class="fu"><a href="https://rdrr.io/r/base/rep.html" class="external-link">rep</a></span><span class="op">(</span><span class="st">"2-year fixed mortgage"</span>, <span class="fu"><a href="https://rdrr.io/r/base/nrow.html" class="external-link">nrow</a></span><span class="op">(</span><span class="va">mort</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="op">)</span></span>
-<span></span>
-<span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggplot.html" class="external-link">ggplot</a></span><span class="op">(</span><span class="va">combined</span>, <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/aes.html" class="external-link">aes</a></span><span class="op">(</span>x <span class="op">=</span> <span class="va">date</span>, y <span class="op">=</span> <span class="va">rate</span>, colour <span class="op">=</span> <span class="va">series</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
+<span><span class="op">)</span></span></code></pre></div>
+<div class="sourceCode" id="cb14"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggplot.html" class="external-link">ggplot</a></span><span class="op">(</span><span class="va">combined</span>, <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/aes.html" class="external-link">aes</a></span><span class="op">(</span>x <span class="op">=</span> <span class="va">date</span>, y <span class="op">=</span> <span class="va">rate</span>, colour <span class="op">=</span> <span class="va">series</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/geom_path.html" class="external-link">geom_line</a></span><span class="op">(</span>linewidth <span class="op">=</span> <span class="fl">0.6</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/scale_manual.html" class="external-link">scale_colour_manual</a></span><span class="op">(</span>values <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"Bank Rate"</span> <span class="op">=</span> <span class="st">"#1A3A5C"</span>,</span>
 <span>                                 <span class="st">"2-year fixed mortgage"</span> <span class="op">=</span> <span class="st">"#C0392B"</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/labs.html" class="external-link">labs</a></span><span class="op">(</span>title <span class="op">=</span> <span class="st">"Bank Rate vs 2-year fixed mortgage rate"</span>,</span>
-<span>       subtitle <span class="op">=</span> <span class="st">"Monthly series — the gap shows the lending spread"</span>,</span>
+<span>       subtitle <span class="op">=</span> <span class="st">"Monthly. Bank Rate is the month's average"</span>,</span>
 <span>       x <span class="op">=</span> <span class="cn">NULL</span>, y <span class="op">=</span> <span class="st">"Per cent"</span>, colour <span class="op">=</span> <span class="cn">NULL</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggtheme.html" class="external-link">theme_minimal</a></span><span class="op">(</span>base_size <span class="op">=</span> <span class="fl">13</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/theme.html" class="external-link">theme</a></span><span class="op">(</span>plot.title <span class="op">=</span> <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/element.html" class="external-link">element_text</a></span><span class="op">(</span>face <span class="op">=</span> <span class="st">"bold"</span><span class="op">)</span>,</span>
 <span>        legend.position <span class="op">=</span> <span class="st">"bottom"</span>,</span>
 <span>        panel.grid.minor <span class="op">=</span> <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/element.html" class="external-link">element_blank</a></span><span class="op">(</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
-<p><img src="monetary-policy_files/figure-html/rate-passthrough-1.png" class="r-plt" alt="" width="960" style="display: block; margin: auto;"></p>
-<p>The spread between Bank Rate and mortgage rates widened sharply
-during the 2022–23 hiking cycle as lenders priced in higher funding
-costs and term premia.</p>
+<p><img src="figure-monetary-policy-rate-passthrough-1.png" alt="Bank Rate and the quoted two-year fixed mortgage rate since 2010. The gap was widest in October 2022, at 3.7 percentage points, and the fixed rate was below Bank Rate in 17 months between December 2023 and July 2025." width="100%"></p>
+<p>The gap is not a lender’s margin. A two-year fix is priced off where
+markets expect Bank Rate to be over the next two years. In October 2022,
+after the mini-budget, the fix was 3.7 points above Bank Rate, against
+1.4 in December 2021. As markets came to expect cuts it fell below Bank
+Rate, in 17 of the months between December 2023 and July 2025. In
+November 2026 it was 5.30% against 3.96%.</p>
 </div>
 <div class="section level2">
 <h2 id="next-steps">Next steps<a class="anchor" aria-label="anchor" href="#next-steps"></a>
 </h2>
 <ul>
 <li>
-<code><a href="../articles/yield-curves.html">vignette("yield-curves")</a></code> — Anderson-Sleath yield
-curves, 5y5y implied inflation, and OIS curve evolution</li>
+<code><a href="../articles/yield-curves.html">vignette("yield-curves")</a></code>: fitted yield curves, forward
+implied inflation and the path for Bank Rate that markets expect</li>
 </ul>
 </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>

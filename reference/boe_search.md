@@ -50,20 +50,27 @@ Other discovery:
 ``` r
 # Find mortgage-related series
 boe_search("mortgage")
-#>      code                                       title        category frequency
-#> 1 IUMBV34 Quoted 2-year fixed-rate mortgage (75% LTV) mortgage_market   monthly
-#> 2 IUMBV37 Quoted 3-year fixed-rate mortgage (75% LTV) mortgage_market   monthly
-#> 3 IUMBV42 Quoted 5-year fixed-rate mortgage (75% LTV) mortgage_market   monthly
-#> 4 IUMTLMV      Quoted standard variable rate mortgage mortgage_market   monthly
-#> 5 LPMVTVU Mortgage approvals for house purchase (NSA) mortgage_market   monthly
-#> 6 LPMVTVX  Mortgage approvals for house purchase (SA) mortgage_market   monthly
-#>      unit start_date seasonal_adjustment                 helper
-#> 1 percent 1995-01-01                <NA>     boe_mortgage_rates
-#> 2 percent 1995-01-01                <NA>     boe_mortgage_rates
-#> 3 percent 1995-01-01                <NA>     boe_mortgage_rates
-#> 4 percent 1995-01-01                <NA>     boe_mortgage_rates
-#> 5   count 1993-04-01                 NSA boe_mortgage_approvals
-#> 6   count 1993-04-01                  SA boe_mortgage_approvals
+#>      code                                                   title
+#> 1 IUMBV34             Quoted 2-year fixed-rate mortgage (75% LTV)
+#> 2 IUMBV37             Quoted 3-year fixed-rate mortgage (75% LTV)
+#> 3 IUMBV42             Quoted 5-year fixed-rate mortgage (75% LTV)
+#> 4 IUMTLMV Quoted revert-to rate mortgage (standard variable rate)
+#> 5 LPMVTVU             Mortgage approvals for house purchase (NSA)
+#> 6 LPMVTVX              Mortgage approvals for house purchase (SA)
+#>          category frequency    unit start_date seasonal_adjustment
+#> 1 mortgage_market   monthly percent 1995-01-31                <NA>
+#> 2 mortgage_market   monthly percent 1995-01-31                <NA>
+#> 3 mortgage_market   monthly percent 1995-01-31                <NA>
+#> 4 mortgage_market   monthly percent 1995-01-31                <NA>
+#> 5 mortgage_market   monthly   count 1993-04-30                 NSA
+#> 6 mortgage_market   monthly   count 1993-04-30                  SA
+#>                   helper
+#> 1     boe_mortgage_rates
+#> 2     boe_mortgage_rates
+#> 3     boe_mortgage_rates
+#> 4     boe_mortgage_rates
+#> 5 boe_mortgage_approvals
+#> 6 boe_mortgage_approvals
 
 # All daily interest-rate series
 boe_search(category = "interest_rates", frequency = "daily")
@@ -82,13 +89,13 @@ boe_search(category = "interest_rates", frequency = "daily")
 #>       unit start_date seasonal_adjustment          helper
 #> 1  percent 1975-01-02                <NA>   boe_bank_rate
 #> 2  percent 2000-01-04                <NA> boe_yield_curve
-#> 3  percent 1985-01-02                <NA> boe_yield_curve
-#> 4  percent 1985-01-02                <NA> boe_yield_curve
-#> 5  percent 2000-01-04                <NA> boe_yield_curve
-#> 6  percent 1985-01-02                <NA> boe_yield_curve
+#> 3  percent 1992-02-11                <NA> boe_yield_curve
+#> 4  percent 1996-06-03                <NA> boe_yield_curve
+#> 5  percent 1993-11-01                <NA> boe_yield_curve
+#> 6  percent 1982-01-04                <NA> boe_yield_curve
 #> 7  percent 1985-01-02                <NA> boe_yield_curve
-#> 8  percent 2000-01-04                <NA> boe_yield_curve
-#> 9  percent 1985-01-02                <NA> boe_yield_curve
+#> 8  percent 1993-12-01                <NA> boe_yield_curve
+#> 9  percent 1982-01-04                <NA> boe_yield_curve
 #> 10 percent 1997-01-02                <NA>       boe_sonia
 #> 11 percent 1985-01-02                <NA> boe_yield_curve
 
@@ -99,5 +106,5 @@ boe_search("bank rate")
 #> 2 IUMABEDR Bank Rate (monthly average) interest_rates   monthly percent
 #>   start_date seasonal_adjustment        helper
 #> 1 1975-01-02                <NA> boe_bank_rate
-#> 2 1975-01-01                <NA> boe_bank_rate
+#> 2 1975-01-31                <NA> boe_bank_rate
 ```

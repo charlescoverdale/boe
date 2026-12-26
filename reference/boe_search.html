@@ -91,20 +91,27 @@ restricted to matching rows.</p>
     <h2 id="ref-examples">Examples<a class="anchor" aria-label="anchor" href="#ref-examples"></a></h2>
     <div class="sourceCode"><pre class="sourceCode r"><code><span class="r-in"><span><span class="co"># Find mortgage-related series</span></span></span>
 <span class="r-in"><span><span class="fu">boe_search</span><span class="op">(</span><span class="st">"mortgage"</span><span class="op">)</span></span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>      code                                       title        category frequency</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 1 IUMBV34 Quoted 2-year fixed-rate mortgage (75% LTV) mortgage_market   monthly</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 2 IUMBV37 Quoted 3-year fixed-rate mortgage (75% LTV) mortgage_market   monthly</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 3 IUMBV42 Quoted 5-year fixed-rate mortgage (75% LTV) mortgage_market   monthly</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 4 IUMTLMV      Quoted standard variable rate mortgage mortgage_market   monthly</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 5 LPMVTVU Mortgage approvals for house purchase (NSA) mortgage_market   monthly</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 6 LPMVTVX  Mortgage approvals for house purchase (SA) mortgage_market   monthly</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>      unit start_date seasonal_adjustment                 helper</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 1 percent 1995-01-01                &lt;NA&gt;     boe_mortgage_rates</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 2 percent 1995-01-01                &lt;NA&gt;     boe_mortgage_rates</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 3 percent 1995-01-01                &lt;NA&gt;     boe_mortgage_rates</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 4 percent 1995-01-01                &lt;NA&gt;     boe_mortgage_rates</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 5   count 1993-04-01                 NSA boe_mortgage_approvals</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 6   count 1993-04-01                  SA boe_mortgage_approvals</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>      code                                                   title</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 1 IUMBV34             Quoted 2-year fixed-rate mortgage (75% LTV)</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 2 IUMBV37             Quoted 3-year fixed-rate mortgage (75% LTV)</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 3 IUMBV42             Quoted 5-year fixed-rate mortgage (75% LTV)</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 4 IUMTLMV Quoted revert-to rate mortgage (standard variable rate)</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 5 LPMVTVU             Mortgage approvals for house purchase (NSA)</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 6 LPMVTVX              Mortgage approvals for house purchase (SA)</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>          category frequency    unit start_date seasonal_adjustment</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 1 mortgage_market   monthly percent 1995-01-31                &lt;NA&gt;</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 2 mortgage_market   monthly percent 1995-01-31                &lt;NA&gt;</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 3 mortgage_market   monthly percent 1995-01-31                &lt;NA&gt;</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 4 mortgage_market   monthly percent 1995-01-31                &lt;NA&gt;</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 5 mortgage_market   monthly   count 1993-04-30                 NSA</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 6 mortgage_market   monthly   count 1993-04-30                  SA</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>                   helper</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 1     boe_mortgage_rates</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 2     boe_mortgage_rates</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 3     boe_mortgage_rates</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 4     boe_mortgage_rates</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 5 boe_mortgage_approvals</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 6 boe_mortgage_approvals</span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># All daily interest-rate series</span></span></span>
 <span class="r-in"><span><span class="fu">boe_search</span><span class="op">(</span>category <span class="op">=</span> <span class="st">"interest_rates"</span>, frequency <span class="op">=</span> <span class="st">"daily"</span><span class="op">)</span></span></span>
@@ -123,13 +130,13 @@ restricted to matching rows.</p>
 <span class="r-out co"><span class="r-pr">#&gt;</span>       unit start_date seasonal_adjustment          helper</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 1  percent 1975-01-02                &lt;NA&gt;   boe_bank_rate</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 2  percent 2000-01-04                &lt;NA&gt; boe_yield_curve</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 3  percent 1985-01-02                &lt;NA&gt; boe_yield_curve</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 4  percent 1985-01-02                &lt;NA&gt; boe_yield_curve</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 5  percent 2000-01-04                &lt;NA&gt; boe_yield_curve</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 6  percent 1985-01-02                &lt;NA&gt; boe_yield_curve</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 3  percent 1992-02-11                &lt;NA&gt; boe_yield_curve</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 4  percent 1996-06-03                &lt;NA&gt; boe_yield_curve</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 5  percent 1993-11-01                &lt;NA&gt; boe_yield_curve</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 6  percent 1982-01-04                &lt;NA&gt; boe_yield_curve</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 7  percent 1985-01-02                &lt;NA&gt; boe_yield_curve</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 8  percent 2000-01-04                &lt;NA&gt; boe_yield_curve</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 9  percent 1985-01-02                &lt;NA&gt; boe_yield_curve</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 8  percent 1993-12-01                &lt;NA&gt; boe_yield_curve</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 9  percent 1982-01-04                &lt;NA&gt; boe_yield_curve</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 10 percent 1997-01-02                &lt;NA&gt;       boe_sonia</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 11 percent 1985-01-02                &lt;NA&gt; boe_yield_curve</span>
 <span class="r-in"><span></span></span>
@@ -140,7 +147,7 @@ restricted to matching rows.</p>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 2 IUMABEDR Bank Rate (monthly average) interest_rates   monthly percent</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   start_date seasonal_adjustment        helper</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 1 1975-01-02                &lt;NA&gt; boe_bank_rate</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 2 1975-01-01                &lt;NA&gt; boe_bank_rate</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 2 1975-01-31                &lt;NA&gt; boe_bank_rate</span>
 <span class="r-in"><span></span></span>
 </code></pre></div>
     </div>

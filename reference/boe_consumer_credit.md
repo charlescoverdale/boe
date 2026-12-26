@@ -1,15 +1,15 @@
 # Download consumer credit outstanding
 
 Downloads monthly outstanding amounts of consumer credit (total, credit
-cards, and other consumer credit). Seasonally adjusted. Available from
-April 1993.
+cards, and other consumer credit). Seasonally adjusted. Credit cards and
+other credit are available from March 1993, the total from April 1993.
 
 ## Usage
 
 ``` r
 boe_consumer_credit(
   type = c("total", "credit_card", "other"),
-  from = "1993-04-01",
+  from = "1993-03-01",
   to = Sys.Date(),
   cache = TRUE,
   include_student_loans = FALSE
@@ -30,7 +30,7 @@ boe_consumer_credit(
 - from:
 
   Date or character (YYYY-MM-DD). Start date. Defaults to
-  `"1993-04-01"`.
+  `"1993-03-01"`.
 
 - to:
 
@@ -87,9 +87,9 @@ Other credit and housing:
 op <- options(boe.cache_dir = tempdir())
 boe_consumer_credit(from = "2015-01-01")
 #> ℹ Downloading from Bank of England
-#> ✔ Downloading from Bank of England [567ms]
+#> ✔ Downloading from Bank of England [1.1s]
 #> 
-#> # BoE [boe_consumer_credit]: 3 series [LPMBI2O,LPMVZRJ,LPMB4TS] · 426 obs · 2015-01-01 to 2026-12-15 · freq=monthly
+#> # BoE [boe_consumer_credit]: 3 series [LPMBI2O,LPMVZRJ,LPMB4TS] · 426 obs · 2015-01-01 to 2026-12-26 · freq=monthly
 #>           date        type amount_gbp_m
 #> 1   2015-01-31 credit_card        61304
 #> 2   2015-02-28 credit_card        61418

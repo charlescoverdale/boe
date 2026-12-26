@@ -39,7 +39,7 @@ A data frame with 8 columns:
 - unit:
 
   Character. Unit of measurement (`"percent"`, `"millions_gbp"`,
-  `"currency_per_gbp"`, `"index"`, `"count"`).
+  `"currency_per_gbp"`, `"currency_per_usd"`, `"index"`, `"count"`).
 
 - start_date:
 
@@ -69,11 +69,11 @@ head(boe_series)
 #> 5 LPMVZRK Consumer credit outstanding incl student loans (other, annual update)
 #> 6 XUDLADS                                 GBP/AUD spot rate (Australian Dollar)
 #>          category frequency             unit start_date seasonal_adjustment
-#> 1 consumer_credit   monthly     millions_gbp 1993-04-01                  SA
-#> 2 consumer_credit   monthly     millions_gbp 1993-04-01                  SA
-#> 3 consumer_credit   monthly     millions_gbp 1993-04-01                  SA
-#> 4 consumer_credit   monthly     millions_gbp 1993-04-01                  SA
-#> 5 consumer_credit   monthly     millions_gbp 1993-04-01                  SA
+#> 1 consumer_credit   monthly     millions_gbp 1993-03-31                  SA
+#> 2 consumer_credit   monthly     millions_gbp 1993-04-30                  SA
+#> 3 consumer_credit   monthly     millions_gbp 1993-04-30                  SA
+#> 4 consumer_credit   monthly     millions_gbp 1993-03-31                  SA
+#> 5 consumer_credit   monthly     millions_gbp 1993-03-31                  SA
 #> 6  exchange_rates     daily currency_per_gbp 1975-01-02                <NA>
 #>                helper
 #> 1 boe_consumer_credit

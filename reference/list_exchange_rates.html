@@ -62,6 +62,12 @@ from the Bank of England exchange rate series.</p>
 <dt>boe_code</dt>
 <dd><p>Character. BoE series code.</p></dd>
 
+<dt>quoted_per</dt>
+<dd><p>Character. What the Bank's series is priced
+against: <code>"GBP"</code> or <code>"USD"</code>. <code><a href="boe_exchange_rate.html">boe_exchange_rate()</a></code> turns the four
+dollar ones into rates per pound; <code><a href="boe_get.html">boe_get()</a></code> returns them as
+published. <code>NA</code> for the effective exchange rate index.</p></dd>
+
 
 </dl></div>
     <div class="section level2">
@@ -73,34 +79,34 @@ from the Bank of England exchange rate series.</p>
     <div class="section level2">
     <h2 id="ref-examples">Examples<a class="anchor" aria-label="anchor" href="#ref-examples"></a></h2>
     <div class="sourceCode"><pre class="sourceCode r"><code><span class="r-in"><span><span class="fu">list_exchange_rates</span><span class="op">(</span><span class="op">)</span></span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>    currency                            description boe_code</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 1       USD                              US Dollar  XUDLGBD</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 2       EUR                                   Euro  XUDLERS</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 3       JPY                           Japanese Yen  XUDLJYS</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 4       CHF                            Swiss Franc  XUDLSFS</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 5       AUD                      Australian Dollar  XUDLADS</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 6       CAD                        Canadian Dollar  XUDLCDS</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 7       NZD                     New Zealand Dollar  XUDLNDS</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 8       SEK                          Swedish Krona  XUDLSKS</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 9       NOK                        Norwegian Krone  XUDLNKS</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 10      DKK                           Danish Krone  XUDLDKS</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 11      CNY                           Chinese Yuan XUDLBK89</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 12      INR                           Indian Rupee XUDLBK97</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 13      HKD                       Hong Kong Dollar  XUDLHDS</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 14      SGD                       Singapore Dollar  XUDLSGS</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 15      KRW                       South Korean Won XUDLBK93</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 16      ZAR                     South African Rand  XUDLZRS</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 17      TRY                           Turkish Lira XUDLBK95</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 18      PLN                           Polish Zloty XUDLBK47</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 19      CZK                           Czech Koruna XUDLBK27</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 20      HUF                       Hungarian Forint XUDLBK35</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 21      ILS                         Israeli Shekel XUDLBK65</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 22      SAR                            Saudi Riyal  XUDLSRS</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 23      THB                              Thai Baht XUDLBK87</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 24      TWD                          Taiwan Dollar  XUDLTWS</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 25      BRL                         Brazilian Real XUDLB8KL</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 26      MYR                      Malaysian Ringgit XUDLBK83</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 27      ERI Sterling Effective Exchange Rate Index XUDLBK67</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>    currency                            description boe_code quoted_per</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 1       USD                              US Dollar  XUDLUSS        GBP</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 2       EUR                                   Euro  XUDLERS        GBP</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 3       JPY                           Japanese Yen  XUDLJYS        GBP</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 4       CHF                            Swiss Franc  XUDLSFS        GBP</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 5       AUD                      Australian Dollar  XUDLADS        GBP</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 6       CAD                        Canadian Dollar  XUDLCDS        GBP</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 7       NZD                     New Zealand Dollar  XUDLNDS        GBP</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 8       SEK                          Swedish Krona  XUDLSKS        GBP</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 9       NOK                        Norwegian Krone  XUDLNKS        GBP</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 10      DKK                           Danish Krone  XUDLDKS        GBP</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 11      CNY                           Chinese Yuan XUDLBK89        GBP</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 12      INR                           Indian Rupee XUDLBK97        GBP</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 13      HKD                       Hong Kong Dollar  XUDLHDS        GBP</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 14      SGD                       Singapore Dollar  XUDLSGS        GBP</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 15      KRW                       South Korean Won XUDLBK93        GBP</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 16      ZAR                     South African Rand  XUDLZRS        GBP</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 17      TRY                           Turkish Lira XUDLBK95        GBP</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 18      PLN                           Polish Zloty XUDLBK47        GBP</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 19      CZK                           Czech Koruna XUDLBK27        USD</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 20      HUF                       Hungarian Forint XUDLBK35        USD</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 21      ILS                         Israeli Shekel XUDLBK65        USD</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 22      SAR                            Saudi Riyal  XUDLSRS        GBP</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 23      THB                              Thai Baht XUDLBK87        GBP</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 24      TWD                          Taiwan Dollar  XUDLTWS        GBP</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 25      BRL                         Brazilian Real XUDLB8KL        USD</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 26      MYR                      Malaysian Ringgit XUDLBK83        GBP</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 27      ERI Sterling Effective Exchange Rate Index XUDLBK67       &lt;NA&gt;</span>
 <span class="r-in"><span></span></span>
 </code></pre></div>
     </div>

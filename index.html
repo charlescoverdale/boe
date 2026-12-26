@@ -57,32 +57,31 @@
 <div class="page-header"><h1 id="boe">boe<a class="anchor" aria-label="anchor" href="#boe"></a>
 </h1></div>
 <p><a href="https://CRAN.R-project.org/package=boe" class="external-link"><img src="https://www.r-pkg.org/badges/version/boe" alt="CRAN status"></a> <a href="https://cran.r-project.org/package=boe" class="external-link"><img src="https://cranlogs.r-pkg.org/badges/boe" alt="CRAN downloads"></a> <a href="https://CRAN.R-project.org/package=boe" class="external-link"><img src="https://cranlogs.r-pkg.org/badges/grand-total/boe" alt="Total Downloads"></a> <a href="https://lifecycle.r-lib.org/articles/stages.html#stable" class="external-link"><img src="https://img.shields.io/badge/lifecycle-stable-brightgreen.svg" alt="Lifecycle: stable"></a> <a href="https://opensource.org/licenses/MIT" class="external-link"><img src="https://img.shields.io/badge/License-MIT-blue.svg" alt="License: MIT"></a></p>
-<p>An R package for downloading data from the <a href="https://www.bankofengland.co.uk" class="external-link">Bank of England</a> Statistical Database.</p>
+<p><strong>boe</strong> brings Bank of England data into R as tidy data frames: Bank Rate, SONIA, exchange rates, mortgage rates, credit and money, the full fitted yield curves, every MPC vote, and the Monetary Policy Report projections.</p>
 <div class="section level2">
 <h2 id="what-is-the-bank-of-england">What is the Bank of England?<a class="anchor" aria-label="anchor" href="#what-is-the-bank-of-england"></a>
 </h2>
 <p>The Bank of England is the United Kingdom’s central bank. Founded in 1694, it is responsible for setting monetary policy (including Bank Rate), issuing banknotes, supervising the banking system, and maintaining financial stability. Its Monetary Policy Committee meets eight times a year to set the interest rate that ripples through every mortgage, savings account, and bond in the UK economy.</p>
-<p>The Bank publishes thousands of statistical time series through its <a href="https://www.bankofengland.co.uk/boeapps/database/" class="external-link">Interactive Statistical Database</a> - covering interest rates, exchange rates, money and credit, gilt yields, and housing market indicators. This data underpins monetary policy analysis, financial research, and economic journalism in the UK.</p>
+<p>The Bank publishes thousands of time series in its <a href="https://www.bankofengland.co.uk/boeapps/database/" class="external-link">Interactive Statistical Database</a>, covering interest rates, exchange rates, money and credit, gilt yields and mortgages. The fitted yield curves, the MPC’s voting record and the Monetary Policy Report projections are separate Excel files. boe reads them all.</p>
 </div>
 <div class="section level2">
 <h2 id="how-is-this-different-from-existing-packages">How is this different from existing packages?<a class="anchor" aria-label="anchor" href="#how-is-this-different-from-existing-packages"></a>
 </h2>
-<p>The <a href="https://cran.r-project.org/package=bbk" class="external-link"><code>bbk</code></a> package on CRAN provides a single generic function for Bank of England data (<code>bbk::boe_data()</code>), but it is primarily a Bundesbank client - the Bank of England is one of seven central banks it covers, and its BoE support amounts to a raw API wrapper. You still need to know the series codes, and the output requires further processing.</p>
-<p>This package is different. It is built specifically for the Bank of England and provides named, documented functions for the series people actually use - <code><a href="reference/boe_bank_rate.html">boe_bank_rate()</a></code>, <code><a href="reference/boe_mortgage_rates.html">boe_mortgage_rates()</a></code>, <code><a href="reference/boe_yield_curve.html">boe_yield_curve()</a></code>, and so on. You don’t need to know that Bank Rate is <code>IUDBEDR</code> or that a 2-year fixed mortgage rate is <code>IUMBV34</code>. The package handles series codes, date formatting, caching, and error handling internally.</p>
-<p>Beyond the IADB wrappers, it also ships:</p>
+<p>The <a href="https://cran.r-project.org/package=bbk" class="external-link"><code>bbk</code></a> package reads the databases of more than twenty central banks. For the Bank of England it fetches series by code. Use it if you need many central banks and know the codes.</p>
+<p>boe covers one central bank in depth. It has named, documented functions for the series people use most, so you don’t need to know that Bank Rate is <code>IUDBEDR</code> or that a two-year fixed mortgage rate is <code>IUMBV34</code>. It also reads the files that are not in the database:</p>
 <ul>
 <li>
-<code><a href="reference/boe_curve.html">boe_curve()</a></code>: the full Anderson-Sleath fitted yield curves at all maturities, with five curve types (nominal, real, implied inflation, OIS, commercial bank liability), both standard and short-end segments (<code>segment = "short"</code> for monthly steps from one month to five years), and full historical archive coverage back to 1979 (nominal), 1985 (real), 2000 (BLC), or 2009 (OIS). <code><a href="reference/boe_curve_panel.html">boe_curve_panel()</a></code> reshapes to a wide panel at chosen pillar maturities for time-series modelling.</li>
+<code><a href="reference/boe_curve.html">boe_curve()</a></code>: the fitted yield curves at every maturity, for nominal gilts (from 1979), index-linked gilts and implied inflation (from 1985), overnight index swaps (from 2009) and commercial bank liabilities (1990 to 2021). <code>segment = "short"</code> gives monthly steps out to five years. <code><a href="reference/boe_curve_panel.html">boe_curve_panel()</a></code> returns one column per maturity.</li>
 <li>
-<code><a href="reference/boe_search.html">boe_search()</a></code> / <code><a href="reference/boe_browse.html">boe_browse()</a></code>: a built-in catalogue of wrapped series so you can find codes from R rather than the website.</li>
-<li>A <code>boe_tbl</code> S3 class so every returned data frame carries provenance metadata (series codes, date range, frequency, fetch timestamp).</li>
+<code><a href="reference/boe_mpc_votes.html">boe_mpc_votes()</a></code> and <code><a href="reference/boe_mpc_decisions.html">boe_mpc_decisions()</a></code>: how each member voted, and every change in Bank Rate, since 1997.</li>
+<li>
+<code><a href="reference/boe_mpr_forecasts.html">boe_mpr_forecasts()</a></code>: the projections in every report since 2004.</li>
 </ul>
 </div>
 <div class="section level2">
 <h2 id="why-does-this-package-exist">Why does this package exist?<a class="anchor" aria-label="anchor" href="#why-does-this-package-exist"></a>
 </h2>
-<p>The data is freely available, but using it programmatically requires knowing obscure series codes, constructing query URLs with a non-standard date format (<code>DD/Mon/YYYY</code>), parsing CSV responses with irregular date formats, and handling HTML error pages returned with HTTP 200 status codes. Every analyst who works with this data writes the same boilerplate.</p>
-<p>This package replaces all of that with named functions that return clean data frames.</p>
+<p>The data is free, but reading it from a script means knowing the series codes, building URLs with dates like <code>01/Jan/2020</code>, and spotting error pages that arrive with a normal status code. boe does that for you.</p>
 <div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># Without this package</span></span>
 <span><span class="va">url</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/paste.html" class="external-link">paste0</a></span><span class="op">(</span></span>
@@ -130,8 +129,8 @@
 <tbody>
 <tr>
 <td><code><a href="reference/boe_get.html">boe_get()</a></code></td>
-<td>Fetch any series by BoE series code</td>
-<td>Any</td>
+<td>Any series in the database, by code</td>
+<td>1963</td>
 <td>Present</td>
 </tr>
 <tr>
@@ -148,25 +147,25 @@
 </tr>
 <tr>
 <td><code><a href="reference/boe_yield_curve.html">boe_yield_curve()</a></code></td>
-<td>Nominal and real gilt yields at 5yr, 10yr, 20yr maturities</td>
-<td>1985</td>
+<td>Nominal and real gilt yields at 5, 10 and 20 years</td>
+<td>1982</td>
 <td>Present</td>
 </tr>
 <tr>
 <td><code><a href="reference/boe_curve.html">boe_curve()</a></code></td>
-<td>Full Anderson-Sleath fitted curves (nominal / real / inflation / OIS / BLC; spot or forward; standard or short-end) at all maturities</td>
+<td>Fitted curves at every maturity (nominal, real, inflation, OIS, commercial bank liability; spot or forward; standard or short end)</td>
 <td>1979</td>
 <td>Present</td>
 </tr>
 <tr>
 <td><code><a href="reference/boe_curve_panel.html">boe_curve_panel()</a></code></td>
-<td>Wide panel of <code><a href="reference/boe_curve.html">boe_curve()</a></code> at chosen pillar maturities (segment-aware defaults: 0.5y to 20y standard, 0.5y to 5y short)</td>
+<td>The same curves, one column per chosen maturity</td>
 <td>1979</td>
 <td>Present</td>
 </tr>
 <tr>
 <td><code><a href="reference/boe_exchange_rate.html">boe_exchange_rate()</a></code></td>
-<td>Daily sterling spot rates for 27 currencies</td>
+<td>Daily spot rates per pound for 26 currencies, and the sterling index</td>
 <td>1975</td>
 <td>Present</td>
 </tr>
@@ -219,14 +218,14 @@
 </tr>
 <tr>
 <td><code><a href="reference/boe_mpc_votes.html">boe_mpc_votes()</a></code></td>
-<td>Full MPC voting record, one row per (meeting, member), with dissent flag</td>
+<td>Full MPC voting record, one row per (meeting, member): rate, direction and dissent flag</td>
 <td>1997</td>
 <td>Present</td>
 </tr>
 <tr>
 <td><code><a href="reference/boe_mpr_forecasts.html">boe_mpr_forecasts()</a></code></td>
 <td>Monetary Policy Report forecast paths (CPI inflation, GDP growth, GDP level, unemployment, Bank Rate), plus scenario paths from April 2026</td>
-<td>2019</td>
+<td>2004</td>
 <td>Present</td>
 </tr>
 </tbody>
@@ -293,15 +292,14 @@
 <span><span class="co"># Bank Rate since 2000</span></span>
 <span><span class="va">br</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/boe_bank_rate.html">boe_bank_rate</a></span><span class="op">(</span>from <span class="op">=</span> <span class="st">"2000-01-01"</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">tail</a></span><span class="op">(</span><span class="va">br</span>, <span class="fl">6</span><span class="op">)</span></span>
-<span><span class="co">#&gt; # BoE [boe_bank_rate]: 1 series [IUDBEDR] · 6 obs · 2000-01-01 to 2026-11-01 · freq=daily</span></span>
-<span><span class="co">#&gt;        date rate_pct</span></span>
-<span><span class="co">#&gt;  2026-10-22     3.75</span></span>
-<span><span class="co">#&gt;  2026-10-23     3.75</span></span>
-<span><span class="co">#&gt;  2026-10-26     3.75</span></span>
-<span><span class="co">#&gt;  2026-10-27     3.75</span></span>
-<span><span class="co">#&gt;  2026-10-28     3.75</span></span>
-<span><span class="co">#&gt;  2026-10-29     3.75</span></span></code></pre></div>
-<hr>
+<span><span class="co">#&gt; # BoE [boe_bank_rate]: 1 series [IUDBEDR] · 6 obs · 2000-01-01 to 2026-12-26 · freq=daily</span></span>
+<span><span class="co">#&gt;            date rate_pct</span></span>
+<span><span class="co">#&gt; 6813 2026-12-16        4</span></span>
+<span><span class="co">#&gt; 6814 2026-12-17        4</span></span>
+<span><span class="co">#&gt; 6815 2026-12-18        4</span></span>
+<span><span class="co">#&gt; 6816 2026-12-21        4</span></span>
+<span><span class="co">#&gt; 6817 2026-12-22        4</span></span>
+<span><span class="co">#&gt; 6818 2026-12-23        4</span></span></code></pre></div>
 </div>
 <div class="section level3">
 <h3 id="how-has-sterling-moved-against-other-currencies">How has sterling moved against other currencies?<a class="anchor" aria-label="anchor" href="#how-has-sterling-moved-against-other-currencies"></a>
@@ -310,18 +308,45 @@
 <code class="sourceCode R"><span><span class="co"># GBP/USD and GBP/EUR</span></span>
 <span><span class="va">fx</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/boe_exchange_rate.html">boe_exchange_rate</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"USD"</span>, <span class="st">"EUR"</span><span class="op">)</span>, from <span class="op">=</span> <span class="st">"2024-01-01"</span>, to <span class="op">=</span> <span class="st">"2024-01-31"</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="va">fx</span>, <span class="fl">6</span><span class="op">)</span></span>
-<span><span class="co">#&gt; # BoE [boe_exchange_rate]: 2 series [XUDLGBD,XUDLERS] · 6 obs · 2024-01-01 to 2024-01-31 · freq=daily</span></span>
-<span><span class="co">#&gt;        date currency   rate</span></span>
-<span><span class="co">#&gt;  2024-01-02      EUR 1.1536</span></span>
-<span><span class="co">#&gt;  2024-01-03      EUR 1.1580</span></span>
-<span><span class="co">#&gt;  2024-01-04      EUR 1.1591</span></span>
-<span><span class="co">#&gt;  2024-01-05      EUR 1.1615</span></span>
-<span><span class="co">#&gt;  2024-01-08      EUR 1.1623</span></span>
-<span><span class="co">#&gt;  2024-01-09      EUR 1.1636</span></span>
+<span><span class="co">#&gt; # BoE [boe_exchange_rate]: 2 series [XUDLUSS,XUDLERS] · 6 obs · 2024-01-01 to 2024-01-31 · freq=daily</span></span>
+<span><span class="co">#&gt;         date currency   rate</span></span>
+<span><span class="co">#&gt; 1 2024-01-02      EUR 1.1536</span></span>
+<span><span class="co">#&gt; 2 2024-01-03      EUR 1.1580</span></span>
+<span><span class="co">#&gt; 3 2024-01-04      EUR 1.1591</span></span>
+<span><span class="co">#&gt; 4 2024-01-05      EUR 1.1615</span></span>
+<span><span class="co">#&gt; 5 2024-01-08      EUR 1.1623</span></span>
+<span><span class="co">#&gt; 6 2024-01-09      EUR 1.1636</span></span>
 <span></span>
-<span><span class="co"># See all 27 available currencies</span></span>
-<span><span class="fu"><a href="reference/list_exchange_rates.html">list_exchange_rates</a></span><span class="op">(</span><span class="op">)</span></span></code></pre></div>
-<hr>
+<span><span class="co"># Every currency available</span></span>
+<span><span class="fu"><a href="reference/list_exchange_rates.html">list_exchange_rates</a></span><span class="op">(</span><span class="op">)</span></span>
+<span><span class="co">#&gt;    currency                            description boe_code quoted_per</span></span>
+<span><span class="co">#&gt; 1       USD                              US Dollar  XUDLUSS        GBP</span></span>
+<span><span class="co">#&gt; 2       EUR                                   Euro  XUDLERS        GBP</span></span>
+<span><span class="co">#&gt; 3       JPY                           Japanese Yen  XUDLJYS        GBP</span></span>
+<span><span class="co">#&gt; 4       CHF                            Swiss Franc  XUDLSFS        GBP</span></span>
+<span><span class="co">#&gt; 5       AUD                      Australian Dollar  XUDLADS        GBP</span></span>
+<span><span class="co">#&gt; 6       CAD                        Canadian Dollar  XUDLCDS        GBP</span></span>
+<span><span class="co">#&gt; 7       NZD                     New Zealand Dollar  XUDLNDS        GBP</span></span>
+<span><span class="co">#&gt; 8       SEK                          Swedish Krona  XUDLSKS        GBP</span></span>
+<span><span class="co">#&gt; 9       NOK                        Norwegian Krone  XUDLNKS        GBP</span></span>
+<span><span class="co">#&gt; 10      DKK                           Danish Krone  XUDLDKS        GBP</span></span>
+<span><span class="co">#&gt; 11      CNY                           Chinese Yuan XUDLBK89        GBP</span></span>
+<span><span class="co">#&gt; 12      INR                           Indian Rupee XUDLBK97        GBP</span></span>
+<span><span class="co">#&gt; 13      HKD                       Hong Kong Dollar  XUDLHDS        GBP</span></span>
+<span><span class="co">#&gt; 14      SGD                       Singapore Dollar  XUDLSGS        GBP</span></span>
+<span><span class="co">#&gt; 15      KRW                       South Korean Won XUDLBK93        GBP</span></span>
+<span><span class="co">#&gt; 16      ZAR                     South African Rand  XUDLZRS        GBP</span></span>
+<span><span class="co">#&gt; 17      TRY                           Turkish Lira XUDLBK95        GBP</span></span>
+<span><span class="co">#&gt; 18      PLN                           Polish Zloty XUDLBK47        GBP</span></span>
+<span><span class="co">#&gt; 19      CZK                           Czech Koruna XUDLBK27        USD</span></span>
+<span><span class="co">#&gt; 20      HUF                       Hungarian Forint XUDLBK35        USD</span></span>
+<span><span class="co">#&gt; 21      ILS                         Israeli Shekel XUDLBK65        USD</span></span>
+<span><span class="co">#&gt; 22      SAR                            Saudi Riyal  XUDLSRS        GBP</span></span>
+<span><span class="co">#&gt; 23      THB                              Thai Baht XUDLBK87        GBP</span></span>
+<span><span class="co">#&gt; 24      TWD                          Taiwan Dollar  XUDLTWS        GBP</span></span>
+<span><span class="co">#&gt; 25      BRL                         Brazilian Real XUDLB8KL        USD</span></span>
+<span><span class="co">#&gt; 26      MYR                      Malaysian Ringgit XUDLBK83        GBP</span></span>
+<span><span class="co">#&gt; 27      ERI Sterling Effective Exchange Rate Index XUDLBK67       &lt;NA&gt;</span></span></code></pre></div>
 </div>
 <div class="section level3">
 <h3 id="what-are-gilt-yields-doing">What are gilt yields doing?<a class="anchor" aria-label="anchor" href="#what-are-gilt-yields-doing"></a>
@@ -331,48 +356,51 @@
 <span><span class="va">yc</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/boe_yield_curve.html">boe_yield_curve</a></span><span class="op">(</span>from <span class="op">=</span> <span class="st">"2024-01-01"</span>, to <span class="op">=</span> <span class="st">"2024-01-31"</span>, maturity <span class="op">=</span> <span class="st">"10yr"</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="va">yc</span>, <span class="fl">5</span><span class="op">)</span></span>
 <span><span class="co">#&gt; # BoE [boe_yield_curve]: 1 series [IUDMNPY] · 5 obs · 2024-01-01 to 2024-01-31 · freq=daily</span></span>
-<span><span class="co">#&gt;        date maturity yield_pct</span></span>
-<span><span class="co">#&gt;  2024-01-02     10yr    3.7190</span></span>
-<span><span class="co">#&gt;  2024-01-03     10yr    3.7638</span></span>
-<span><span class="co">#&gt;  2024-01-04     10yr    3.8006</span></span>
-<span><span class="co">#&gt;  2024-01-05     10yr    3.8398</span></span>
-<span><span class="co">#&gt;  2024-01-08     10yr    3.8619</span></span>
+<span><span class="co">#&gt;         date maturity yield_pct</span></span>
+<span><span class="co">#&gt; 1 2024-01-02     10yr    3.7190</span></span>
+<span><span class="co">#&gt; 2 2024-01-03     10yr    3.7638</span></span>
+<span><span class="co">#&gt; 3 2024-01-04     10yr    3.8006</span></span>
+<span><span class="co">#&gt; 4 2024-01-05     10yr    3.8398</span></span>
+<span><span class="co">#&gt; 5 2024-01-08     10yr    3.8619</span></span>
 <span></span>
-<span><span class="co"># Full curve: 5yr, 10yr, and 20yr</span></span>
-<span><span class="fu"><a href="reference/boe_yield_curve.html">boe_yield_curve</a></span><span class="op">(</span>from <span class="op">=</span> <span class="st">"2024-01-01"</span><span class="op">)</span></span>
-<span></span>
-<span><span class="co"># Real yields</span></span>
-<span><span class="fu"><a href="reference/boe_yield_curve.html">boe_yield_curve</a></span><span class="op">(</span>from <span class="op">=</span> <span class="st">"2024-01-01"</span>, type <span class="op">=</span> <span class="st">"real"</span>, measure <span class="op">=</span> <span class="st">"zero_coupon"</span><span class="op">)</span></span></code></pre></div>
-<hr>
+<span><span class="co"># All three maturities, for real yields</span></span>
+<span><span class="va">real</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/boe_yield_curve.html">boe_yield_curve</a></span><span class="op">(</span>from <span class="op">=</span> <span class="st">"2024-01-01"</span>, type <span class="op">=</span> <span class="st">"real"</span>, measure <span class="op">=</span> <span class="st">"zero_coupon"</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">tail</a></span><span class="op">(</span><span class="va">real</span>, <span class="fl">3</span><span class="op">)</span></span>
+<span><span class="co">#&gt; # BoE [boe_yield_curve]: 3 series [IUDSRZC,IUDMRZC,IUDLRZC] · 3 obs · 2024-01-01 to 2026-12-26 · freq=daily</span></span>
+<span><span class="co">#&gt;            date maturity yield_pct</span></span>
+<span><span class="co">#&gt; 2254 2026-12-17      5yr    1.3808</span></span>
+<span><span class="co">#&gt; 2255 2026-12-17     10yr    1.9280</span></span>
+<span><span class="co">#&gt; 2256 2026-12-17     20yr    2.4164</span></span></code></pre></div>
 </div>
 <div class="section level3">
 <h3 id="the-full-anderson-sleath-fitted-curve">The full Anderson-Sleath fitted curve<a class="anchor" aria-label="anchor" href="#the-full-anderson-sleath-fitted-curve"></a>
 </h3>
-<p>For the complete yield curve at every published maturity (typically 0.5 years to 25 or 40 years, in 0.5-year steps), use <code><a href="reference/boe_curve.html">boe_curve()</a></code>. This parses the BoE’s published Excel archive and covers five curves: nominal gilt, real (index-linked) gilt, implied inflation (breakeven), overnight index swap (OIS), and the commercial bank liability curve (BLC). Each curve is published in two segments: the standard curve and a separately fitted short end (monthly steps from one month to five years), reached with <code>segment = "short"</code>.</p>
+<p>For the complete yield curve at every published maturity (typically 0.5 years to 25 or 40 years, in 0.5-year steps), use <code><a href="reference/boe_curve.html">boe_curve()</a></code>. This parses the BoE’s published Excel archive and covers five curves: nominal gilt, real (index-linked) gilt, implied inflation (breakeven), overnight index swap (OIS), and the commercial bank liability curve (BLC). Each curve is published in two segments: the standard curve and a separately fitted short end (monthly steps out to five years), reached with <code>segment = "short"</code>. Rates are continuously compounded, and the inflation curve is implied RPI inflation. The Bank stopped publishing the BLC curve at the end of 2021.</p>
 <div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># Latest nominal spot curve at all maturities</span></span>
 <span><span class="va">nc</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/boe_curve.html">boe_curve</a></span><span class="op">(</span>curve <span class="op">=</span> <span class="st">"nominal"</span>, measure <span class="op">=</span> <span class="st">"spot"</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="va">nc</span>, <span class="fl">6</span><span class="op">)</span></span>
-<span><span class="co">#&gt; # BoE [boe_curve]: 1 series [AS_NOMINAL_SPOT] · 6 obs · 2026-10-01 to 2026-10-29 · freq=daily</span></span>
-<span><span class="co">#&gt;        date maturity_years rate_pct</span></span>
-<span><span class="co">#&gt;  2026-10-01            0.5 4.121345</span></span>
-<span><span class="co">#&gt;  2026-10-01            1.0 4.350018</span></span>
-<span><span class="co">#&gt;  2026-10-01            1.5 4.500072</span></span>
-<span><span class="co">#&gt;  2026-10-01            2.0 4.600779</span></span>
-<span><span class="co">#&gt;  2026-10-01            2.5 4.673095</span></span>
-<span><span class="co">#&gt;  2026-10-01            3.0 4.730416</span></span>
+<span><span class="co">#&gt; # BoE [boe_curve]: 1 series [AS_NOMINAL_SPOT] · 6 obs · 2026-12-01 to 2026-12-17 · freq=daily</span></span>
+<span><span class="co">#&gt;         date maturity_years rate_pct</span></span>
+<span><span class="co">#&gt; 1 2026-12-01            0.5 4.338673</span></span>
+<span><span class="co">#&gt; 2 2026-12-01            1.0 4.484743</span></span>
+<span><span class="co">#&gt; 3 2026-12-01            1.5 4.630023</span></span>
+<span><span class="co">#&gt; 4 2026-12-01            2.0 4.721882</span></span>
+<span><span class="co">#&gt; 5 2026-12-01            2.5 4.777382</span></span>
+<span><span class="co">#&gt; 6 2026-12-01            3.0 4.813085</span></span>
 <span></span>
-<span><span class="co"># Implied inflation curve (breakeven inflation)</span></span>
-<span><span class="fu"><a href="reference/boe_curve.html">boe_curve</a></span><span class="op">(</span>curve <span class="op">=</span> <span class="st">"inflation"</span>, measure <span class="op">=</span> <span class="st">"spot"</span><span class="op">)</span></span>
-<span></span>
-<span><span class="co"># OIS spot curve</span></span>
-<span><span class="fu"><a href="reference/boe_curve.html">boe_curve</a></span><span class="op">(</span>curve <span class="op">=</span> <span class="st">"ois"</span>, measure <span class="op">=</span> <span class="st">"spot"</span><span class="op">)</span></span>
-<span></span>
-<span><span class="co"># Short end of the OIS forward curve: the market-implied Bank Rate path</span></span>
-<span><span class="co"># at monthly resolution, one month to five years</span></span>
-<span><span class="fu"><a href="reference/boe_curve.html">boe_curve</a></span><span class="op">(</span>curve <span class="op">=</span> <span class="st">"ois"</span>, measure <span class="op">=</span> <span class="st">"forward"</span>, segment <span class="op">=</span> <span class="st">"short"</span><span class="op">)</span></span></code></pre></div>
+<span><span class="co"># Short end of the OIS forward curve: the path for Bank Rate that markets</span></span>
+<span><span class="co"># expect, in monthly steps out to five years</span></span>
+<span><span class="va">path</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/boe_curve.html">boe_curve</a></span><span class="op">(</span>curve <span class="op">=</span> <span class="st">"ois"</span>, measure <span class="op">=</span> <span class="st">"forward"</span>, segment <span class="op">=</span> <span class="st">"short"</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">tail</a></span><span class="op">(</span><span class="va">path</span><span class="op">[</span><span class="va">path</span><span class="op">$</span><span class="va">maturity_years</span> <span class="op"><a href="https://rdrr.io/r/base/match.html" class="external-link">%in%</a></span> <span class="fl">1</span><span class="op">:</span><span class="fl">5</span>, <span class="op">]</span>, <span class="fl">5</span><span class="op">)</span></span>
+<span><span class="co">#&gt; # BoE [boe_curve]: 1 series [AS_OIS_FORWARD_SHORT] · 5 obs · 2026-12-01 to 2026-12-17 · freq=daily</span></span>
+<span><span class="co">#&gt;           date maturity_years rate_pct</span></span>
+<span><span class="co">#&gt; 732 2026-12-17              1 4.635423</span></span>
+<span><span class="co">#&gt; 744 2026-12-17              2 4.503712</span></span>
+<span><span class="co">#&gt; 756 2026-12-17              3 4.346096</span></span>
+<span><span class="co">#&gt; 768 2026-12-17              4 4.339928</span></span>
+<span><span class="co">#&gt; 780 2026-12-17              5 4.409822</span></span></code></pre></div>
 <p>Requires the <code>readxl</code> package (loaded lazily). Reference: Anderson and Sleath (2001), <em>New estimates of the UK real and nominal yield curves</em>, Bank of England Working Paper No. 126.</p>
-<hr>
 </div>
 <div class="section level3">
 <h3 id="what-are-mortgage-rates-right-now">What are mortgage rates right now?<a class="anchor" aria-label="anchor" href="#what-are-mortgage-rates-right-now"></a>
@@ -383,13 +411,12 @@
 <span></span>
 <span><span class="co"># Latest month's rates</span></span>
 <span><span class="va">mr</span><span class="op">[</span><span class="va">mr</span><span class="op">$</span><span class="va">date</span> <span class="op">==</span> <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">max</a></span><span class="op">(</span><span class="va">mr</span><span class="op">$</span><span class="va">date</span><span class="op">)</span>, <span class="op">]</span></span>
-<span><span class="co">#&gt; # BoE [boe_mortgage_rates]: 4 series [IUMBV34,IUMBV37,IUMBV42,IUMTLMV] · 4 obs · 2023-01-01 to 2026-11-01 · freq=monthly</span></span>
-<span><span class="co">#&gt;        date      type rate_pct</span></span>
-<span><span class="co">#&gt;  2026-09-30 2yr_fixed     5.13</span></span>
-<span><span class="co">#&gt;  2026-09-30 3yr_fixed     4.93</span></span>
-<span><span class="co">#&gt;  2026-09-30 5yr_fixed     4.98</span></span>
-<span><span class="co">#&gt;  2026-09-30       svr     6.58</span></span></code></pre></div>
-<hr>
+<span><span class="co">#&gt; # BoE [boe_mortgage_rates]: 4 series [IUMBV34,IUMBV37,IUMBV42,IUMTLMV] · 4 obs · 2023-01-01 to 2026-12-26 · freq=monthly</span></span>
+<span><span class="co">#&gt;           date      type rate_pct</span></span>
+<span><span class="co">#&gt; 47  2026-11-30 2yr_fixed     5.30</span></span>
+<span><span class="co">#&gt; 94  2026-11-30 3yr_fixed     5.16</span></span>
+<span><span class="co">#&gt; 141 2026-11-30 5yr_fixed     5.17</span></span>
+<span><span class="co">#&gt; 188 2026-11-30       svr     6.73</span></span></code></pre></div>
 </div>
 <div class="section level3">
 <h3 id="how-active-is-the-housing-market">How active is the housing market?<a class="anchor" aria-label="anchor" href="#how-active-is-the-housing-market"></a>
@@ -398,15 +425,14 @@
 <code class="sourceCode R"><span><span class="co"># Monthly mortgage approvals - a leading indicator of housing activity</span></span>
 <span><span class="va">ma</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/boe_mortgage_approvals.html">boe_mortgage_approvals</a></span><span class="op">(</span>from <span class="op">=</span> <span class="st">"2019-01-01"</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">tail</a></span><span class="op">(</span><span class="va">ma</span>, <span class="fl">6</span><span class="op">)</span></span>
-<span><span class="co">#&gt; # BoE [boe_mortgage_approvals]: 1 series [LPMVTVX] · 6 obs · 2019-01-01 to 2026-11-01 · freq=monthly</span></span>
-<span><span class="co">#&gt;        date approvals</span></span>
-<span><span class="co">#&gt;  2026-04-30     65053</span></span>
-<span><span class="co">#&gt;  2026-05-31     56288</span></span>
-<span><span class="co">#&gt;  2026-06-30     57985</span></span>
-<span><span class="co">#&gt;  2026-07-31     55872</span></span>
-<span><span class="co">#&gt;  2026-08-31     54814</span></span>
-<span><span class="co">#&gt;  2026-09-30     53443</span></span></code></pre></div>
-<hr>
+<span><span class="co">#&gt; # BoE [boe_mortgage_approvals]: 1 series [LPMVTVX] · 6 obs · 2019-01-01 to 2026-12-26 · freq=monthly</span></span>
+<span><span class="co">#&gt;          date approvals</span></span>
+<span><span class="co">#&gt; 89 2026-05-31     56353</span></span>
+<span><span class="co">#&gt; 90 2026-06-30     58114</span></span>
+<span><span class="co">#&gt; 91 2026-07-31     55998</span></span>
+<span><span class="co">#&gt; 92 2026-08-31     54972</span></span>
+<span><span class="co">#&gt; 93 2026-09-30     53668</span></span>
+<span><span class="co">#&gt; 94 2026-10-31     54419</span></span></code></pre></div>
 </div>
 <div class="section level3">
 <h3 id="how-much-are-households-borrowing">How much are households borrowing?<a class="anchor" aria-label="anchor" href="#how-much-are-households-borrowing"></a>
@@ -416,22 +442,21 @@
 <span><span class="co"># excluding student loans)</span></span>
 <span><span class="va">cc</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/boe_consumer_credit.html">boe_consumer_credit</a></span><span class="op">(</span>type <span class="op">=</span> <span class="st">"total"</span>, from <span class="op">=</span> <span class="st">"2026-01-01"</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">tail</a></span><span class="op">(</span><span class="va">cc</span>, <span class="fl">6</span><span class="op">)</span></span>
-<span><span class="co">#&gt; # BoE [boe_consumer_credit]: 1 series [LPMBI2O] · 6 obs · 2026-01-01 to 2026-11-01 · freq=monthly</span></span>
-<span><span class="co">#&gt;        date  type amount_gbp_m</span></span>
-<span><span class="co">#&gt;  2026-04-30 total       253473</span></span>
-<span><span class="co">#&gt;  2026-05-31 total       255073</span></span>
-<span><span class="co">#&gt;  2026-06-30 total       256533</span></span>
-<span><span class="co">#&gt;  2026-07-31 total       257898</span></span>
-<span><span class="co">#&gt;  2026-08-31 total       259852</span></span>
-<span><span class="co">#&gt;  2026-09-30 total       261200</span></span>
+<span><span class="co">#&gt; # BoE [boe_consumer_credit]: 1 series [LPMBI2O] · 6 obs · 2026-01-01 to 2026-12-26 · freq=monthly</span></span>
+<span><span class="co">#&gt;          date  type amount_gbp_m</span></span>
+<span><span class="co">#&gt; 5  2026-05-31 total       255077</span></span>
+<span><span class="co">#&gt; 6  2026-06-30 total       256504</span></span>
+<span><span class="co">#&gt; 7  2026-07-31 total       257834</span></span>
+<span><span class="co">#&gt; 8  2026-08-31 total       259776</span></span>
+<span><span class="co">#&gt; 9  2026-09-30 total       261086</span></span>
+<span><span class="co">#&gt; 10 2026-10-31 total       262587</span></span>
 <span></span>
-<span><span class="co"># Credit card debt only</span></span>
-<span><span class="fu"><a href="reference/boe_consumer_credit.html">boe_consumer_credit</a></span><span class="op">(</span>type <span class="op">=</span> <span class="st">"credit_card"</span>, from <span class="op">=</span> <span class="st">"2024-01-01"</span><span class="op">)</span></span>
-<span></span>
-<span><span class="co"># The alternative measure including student loans (updated only once a</span></span>
-<span><span class="co"># year, when the Student Loans Company publishes its data)</span></span>
-<span><span class="fu"><a href="reference/boe_consumer_credit.html">boe_consumer_credit</a></span><span class="op">(</span>type <span class="op">=</span> <span class="st">"total"</span>, include_student_loans <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span></code></pre></div>
-<hr>
+<span><span class="co"># The measure that includes student loans is updated only once a year, when</span></span>
+<span><span class="co"># the Student Loans Company publishes its data</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">tail</a></span><span class="op">(</span><span class="fu"><a href="reference/boe_consumer_credit.html">boe_consumer_credit</a></span><span class="op">(</span>type <span class="op">=</span> <span class="st">"total"</span>, include_student_loans <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span>, <span class="fl">1</span><span class="op">)</span></span>
+<span><span class="co">#&gt; # BoE [boe_consumer_credit]: 1 series [LPMVZRI] · 1 obs · 1993-03-01 to 2026-12-26 · freq=monthly</span></span>
+<span><span class="co">#&gt;           date  type amount_gbp_m</span></span>
+<span><span class="co">#&gt; 396 2026-03-31 total       576654</span></span></code></pre></div>
 </div>
 <div class="section level3">
 <h3 id="how-much-money-is-in-the-economy">How much money is in the economy?<a class="anchor" aria-label="anchor" href="#how-much-money-is-in-the-economy"></a>
@@ -439,16 +464,15 @@
 <div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># M4 amounts outstanding</span></span>
 <span><span class="va">m4</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/boe_money_supply.html">boe_money_supply</a></span><span class="op">(</span>from <span class="op">=</span> <span class="st">"2024-01-01"</span><span class="op">)</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="va">m4</span>, <span class="fl">6</span><span class="op">)</span></span>
-<span><span class="co">#&gt; # BoE [boe_money_supply]: 1 series [LPMAUYN] · 6 obs · 2024-01-01 to 2026-11-01 · freq=monthly</span></span>
-<span><span class="co">#&gt;        date amount_gbp_m</span></span>
-<span><span class="co">#&gt;  2024-01-31      3001413</span></span>
-<span><span class="co">#&gt;  2024-02-29      3012392</span></span>
-<span><span class="co">#&gt;  2024-03-31      3033952</span></span>
-<span><span class="co">#&gt;  2024-04-30      3042366</span></span>
-<span><span class="co">#&gt;  2024-05-31      3039331</span></span>
-<span><span class="co">#&gt;  2024-06-30      3054662</span></span></code></pre></div>
-<hr>
+<span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">tail</a></span><span class="op">(</span><span class="va">m4</span>, <span class="fl">6</span><span class="op">)</span></span>
+<span><span class="co">#&gt; # BoE [boe_money_supply]: 1 series [LPMAUYN] · 6 obs · 2024-01-01 to 2026-12-26 · freq=monthly</span></span>
+<span><span class="co">#&gt;          date amount_gbp_m</span></span>
+<span><span class="co">#&gt; 29 2026-05-31      3279816</span></span>
+<span><span class="co">#&gt; 30 2026-06-30      3306568</span></span>
+<span><span class="co">#&gt; 31 2026-07-31      3299050</span></span>
+<span><span class="co">#&gt; 32 2026-08-31      3308286</span></span>
+<span><span class="co">#&gt; 33 2026-09-30      3309119</span></span>
+<span><span class="co">#&gt; 34 2026-10-31      3314919</span></span></code></pre></div>
 </div>
 <div class="section level3">
 <h3 id="what-is-the-risk-free-rate">What is the risk-free rate?<a class="anchor" aria-label="anchor" href="#what-is-the-risk-free-rate"></a>
@@ -458,33 +482,38 @@
 <span><span class="va">sonia</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/boe_sonia.html">boe_sonia</a></span><span class="op">(</span>from <span class="op">=</span> <span class="st">"2024-01-01"</span>, to <span class="op">=</span> <span class="st">"2024-01-31"</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="va">sonia</span>, <span class="fl">6</span><span class="op">)</span></span>
 <span><span class="co">#&gt; # BoE [boe_sonia]: 1 series [IUDSOIA] · 6 obs · 2024-01-01 to 2024-01-31 · freq=daily</span></span>
-<span><span class="co">#&gt;        date rate_pct</span></span>
-<span><span class="co">#&gt;  2024-01-02   5.1863</span></span>
-<span><span class="co">#&gt;  2024-01-03   5.1863</span></span>
-<span><span class="co">#&gt;  2024-01-04   5.1870</span></span>
-<span><span class="co">#&gt;  2024-01-05   5.1869</span></span>
-<span><span class="co">#&gt;  2024-01-08   5.1869</span></span>
-<span><span class="co">#&gt;  2024-01-09   5.1867</span></span>
+<span><span class="co">#&gt;         date rate_pct</span></span>
+<span><span class="co">#&gt; 1 2024-01-02   5.1863</span></span>
+<span><span class="co">#&gt; 2 2024-01-03   5.1863</span></span>
+<span><span class="co">#&gt; 3 2024-01-04   5.1870</span></span>
+<span><span class="co">#&gt; 4 2024-01-05   5.1869</span></span>
+<span><span class="co">#&gt; 5 2024-01-08   5.1869</span></span>
+<span><span class="co">#&gt; 6 2024-01-09   5.1867</span></span>
 <span></span>
 <span><span class="co"># Monthly or annual average</span></span>
-<span><span class="fu"><a href="reference/boe_sonia.html">boe_sonia</a></span><span class="op">(</span>from <span class="op">=</span> <span class="st">"2020-01-01"</span>, frequency <span class="op">=</span> <span class="st">"monthly"</span><span class="op">)</span></span></code></pre></div>
-<hr>
+<span><span class="fu"><a href="reference/boe_sonia.html">boe_sonia</a></span><span class="op">(</span>from <span class="op">=</span> <span class="st">"2020-01-01"</span>, frequency <span class="op">=</span> <span class="st">"annual"</span><span class="op">)</span></span>
+<span><span class="co">#&gt; # BoE [boe_sonia]: 1 series [IUAASOIA] · 6 obs · 2020-01-01 to 2026-12-26 · freq=annual</span></span>
+<span><span class="co">#&gt;         date rate_pct</span></span>
+<span><span class="co">#&gt; 1 2020-12-31   0.1888</span></span>
+<span><span class="co">#&gt; 2 2021-12-31   0.0547</span></span>
+<span><span class="co">#&gt; 3 2022-12-31   1.4048</span></span>
+<span><span class="co">#&gt; 4 2023-12-31   4.6136</span></span>
+<span><span class="co">#&gt; 5 2024-12-31   5.0562</span></span>
+<span><span class="co">#&gt; 6 2025-12-31   4.2150</span></span></code></pre></div>
 </div>
 <div class="section level3">
 <h3 id="fetching-any-series-by-code">Fetching any series by code<a class="anchor" aria-label="anchor" href="#fetching-any-series-by-code"></a>
 </h3>
 <div class="sourceCode" id="cb12"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="co"># If you know the BoE series code, use boe_get() directly</span></span>
-<span><span class="co"># Series codes: https://www.bankofengland.co.uk/boeapps/database/</span></span>
-<span></span>
-<span><span class="co"># Multiple series in one call - Bank Rate vs SONIA</span></span>
-<span><span class="fu"><a href="reference/boe_get.html">boe_get</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"IUDBEDR"</span>, <span class="st">"IUDSOIA"</span><span class="op">)</span>, from <span class="op">=</span> <span class="st">"2024-01-01"</span>, to <span class="op">=</span> <span class="st">"2024-01-10"</span><span class="op">)</span></span>
-<span><span class="co">#&gt; # BoE [boe_get]: 2 series [IUDBEDR,IUDSOIA] · 14 obs · 2024-01-01 to 2024-01-10</span></span>
-<span><span class="co">#&gt;        date    code  value</span></span>
-<span><span class="co">#&gt;  2024-01-02 IUDBEDR 5.2500</span></span>
-<span><span class="co">#&gt;  2024-01-03 IUDBEDR 5.2500</span></span>
-<span><span class="co">#&gt; ...</span></span></code></pre></div>
-<hr>
+<code class="sourceCode R"><span><span class="co"># Codes are listed at https://www.bankofengland.co.uk/boeapps/database/</span></span>
+<span><span class="co"># Several can go in one call: Bank Rate and SONIA</span></span>
+<span><span class="fu"><a href="reference/boe_get.html">boe_get</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"IUDBEDR"</span>, <span class="st">"IUDSOIA"</span><span class="op">)</span>, from <span class="op">=</span> <span class="st">"2024-01-01"</span>, to <span class="op">=</span> <span class="st">"2024-01-03"</span><span class="op">)</span></span>
+<span><span class="co">#&gt; # BoE [boe_get]: 2 series [IUDBEDR,IUDSOIA] · 4 obs · 2024-01-01 to 2024-01-03</span></span>
+<span><span class="co">#&gt;         date    code  value</span></span>
+<span><span class="co">#&gt; 1 2024-01-02 IUDBEDR 5.2500</span></span>
+<span><span class="co">#&gt; 2 2024-01-03 IUDBEDR 5.2500</span></span>
+<span><span class="co">#&gt; 3 2024-01-02 IUDSOIA 5.1863</span></span>
+<span><span class="co">#&gt; 4 2024-01-03 IUDSOIA 5.1863</span></span></code></pre></div>
 </div>
 <div class="section level3">
 <h3 id="tracking-mpc-decisions-and-votes">Tracking MPC decisions and votes<a class="anchor" aria-label="anchor" href="#tracking-mpc-decisions-and-votes"></a>
@@ -493,100 +522,101 @@
 <code class="sourceCode R"><span><span class="co"># Every Bank Rate change since 1997</span></span>
 <span><span class="va">decisions</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/boe_mpc_decisions.html">boe_mpc_decisions</a></span><span class="op">(</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">tail</a></span><span class="op">(</span><span class="va">decisions</span>, <span class="fl">5</span><span class="op">)</span></span>
-<span><span class="co">#&gt; # BoE [boe_mpc_decisions]: 1 series [IUDBEDR] · 5 obs · 1997-06-06 to 2026-11-01 · freq=decision</span></span>
-<span><span class="co">#&gt;        date new_rate_pct prev_rate_pct change_bps direction</span></span>
-<span><span class="co">#&gt;  2024-11-07         4.75          5.00        -25       cut</span></span>
-<span><span class="co">#&gt;  2025-02-06         4.50          4.75        -25       cut</span></span>
-<span><span class="co">#&gt;  2025-05-08         4.25          4.50        -25       cut</span></span>
-<span><span class="co">#&gt;  2025-08-07         4.00          4.25        -25       cut</span></span>
-<span><span class="co">#&gt;  2025-12-18         3.75          4.00        -25       cut</span></span>
+<span><span class="co">#&gt; # BoE [boe_mpc_decisions]: 1 series [IUDBEDR] · 5 obs · 1997-06-06 to 2026-12-26 · freq=decision</span></span>
+<span><span class="co">#&gt;          date new_rate_pct prev_rate_pct change_bps direction</span></span>
+<span><span class="co">#&gt; 67 2025-02-06         4.50          4.75        -25       cut</span></span>
+<span><span class="co">#&gt; 68 2025-05-08         4.25          4.50        -25       cut</span></span>
+<span><span class="co">#&gt; 69 2025-08-07         4.00          4.25        -25       cut</span></span>
+<span><span class="co">#&gt; 70 2025-12-18         3.75          4.00        -25       cut</span></span>
+<span><span class="co">#&gt; 71 2026-11-05         4.00          3.75         25      hike</span></span>
 <span></span>
 <span><span class="co"># Full voting record: who dissented, and how</span></span>
 <span><span class="va">votes</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/boe_mpc_votes.html">boe_mpc_votes</a></span><span class="op">(</span><span class="op">)</span></span>
-<span><span class="va">recent_dissents</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/subset.html" class="external-link">subset</a></span><span class="op">(</span><span class="va">votes</span>, <span class="va">dissent</span> <span class="op">&amp;</span> <span class="va">date</span> <span class="op">&gt;=</span> <span class="fu"><a href="https://rdrr.io/r/base/as.Date.html" class="external-link">as.Date</a></span><span class="op">(</span><span class="st">"2024-01-01"</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="va">recent_dissents</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">tail</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/subset.html" class="external-link">subset</a></span><span class="op">(</span><span class="va">votes</span>, <span class="va">dissent</span><span class="op">)</span>, <span class="fl">6</span><span class="op">)</span></span>
+<span><span class="co">#&gt; # BoE: 6 obs</span></span>
+<span><span class="co">#&gt;            date            member member_vote_pct     vote decision_pct dissent</span></span>
+<span><span class="co">#&gt; 2795 2026-09-17      Megan Greene            4.00 increase         3.75    TRUE</span></span>
+<span><span class="co">#&gt; 2800 2026-11-05  Catherine L Mann            4.25 increase         4.00    TRUE</span></span>
+<span><span class="co">#&gt; 2809 2026-12-17  Catherine L Mann            4.25 increase         4.00    TRUE</span></span>
+<span><span class="co">#&gt; 2810 2026-12-17 Clare Lombardelli            4.25 increase         4.00    TRUE</span></span>
+<span><span class="co">#&gt; 2812 2026-12-17          Huw Pill            4.25 increase         4.00    TRUE</span></span>
+<span><span class="co">#&gt; 2813 2026-12-17      Megan Greene            4.25 increase         4.00    TRUE</span></span>
 <span></span>
-<span><span class="co"># How does Catherine L Mann vote?</span></span>
+<span><span class="co"># How often has Catherine L Mann dissented?</span></span>
 <span><span class="va">mann</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/subset.html" class="external-link">subset</a></span><span class="op">(</span><span class="va">votes</span>, <span class="va">member</span> <span class="op">==</span> <span class="st">"Catherine L Mann"</span><span class="op">)</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/base/table.html" class="external-link">table</a></span><span class="op">(</span><span class="va">mann</span><span class="op">$</span><span class="va">dissent</span><span class="op">)</span></span></code></pre></div>
-<hr>
+<span><span class="fu"><a href="https://rdrr.io/r/base/table.html" class="external-link">table</a></span><span class="op">(</span><span class="va">mann</span><span class="op">$</span><span class="va">dissent</span><span class="op">)</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; FALSE  TRUE </span></span>
+<span><span class="co">#&gt;    23    20</span></span></code></pre></div>
 </div>
 <div class="section level3">
 <h3 id="forecasts-from-the-monetary-policy-report">Forecasts from the Monetary Policy Report<a class="anchor" aria-label="anchor" href="#forecasts-from-the-monetary-policy-report"></a>
 </h3>
-<p>Since the Bernanke review, the Bank publishes scenario paths alongside its central projections. <code><a href="reference/boe_mpr_forecasts.html">boe_mpr_forecasts()</a></code> parses all three databank formats (classic to February 2026, scenario-based April 2026, hybrid from July 2026) into one schema, with the <code>scenario</code> column labelling scenario paths (<code>NA</code> for central projections).</p>
+<p>From April 2026 the Bank publishes scenarios as well as, or instead of, a central projection. <code><a href="reference/boe_mpr_forecasts.html">boe_mpr_forecasts()</a></code> puts all of its databank formats into one table. The <code>scenario</code> column names the scenario, and is <code>NA</code> for central projections. Each path starts with past data: <code>projection</code> is <code>TRUE</code> for the quarters that were still a projection when the report came out.</p>
 <div class="sourceCode" id="cb14"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="co"># Latest CPI inflation projections: central projections for every</span></span>
-<span><span class="co"># publication vintage, plus the current report's scenario paths</span></span>
+<code class="sourceCode R"><span><span class="co"># CPI inflation: every report's central projection, and the latest scenarios</span></span>
 <span><span class="va">cpi</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/boe_mpr_forecasts.html">boe_mpr_forecasts</a></span><span class="op">(</span>series <span class="op">=</span> <span class="st">"cpi_inflation"</span><span class="op">)</span></span>
 <span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/subset.html" class="external-link">subset</a></span><span class="op">(</span><span class="va">cpi</span>, <span class="op">!</span><span class="fu"><a href="https://rdrr.io/r/base/NA.html" class="external-link">is.na</a></span><span class="op">(</span><span class="va">scenario</span><span class="op">)</span> <span class="op">&amp;</span> <span class="va">horizon</span> <span class="op">==</span> <span class="st">"2027 Q1"</span><span class="op">)</span></span>
 <span><span class="co">#&gt; # BoE: 3 obs</span></span>
-<span><span class="co">#&gt;        date horizon horizon_date        series                 scenario value</span></span>
-<span><span class="co">#&gt;  2026-07-01 2027 Q1   2027-01-01 cpi_inflation         Adverse Scenario   4.3</span></span>
-<span><span class="co">#&gt;  2026-07-01 2027 Q1   2027-01-01 cpi_inflation Memo: central projection   3.2</span></span>
-<span><span class="co">#&gt;  2026-07-01 2027 Q1   2027-01-01 cpi_inflation          Milder Scenario   2.9</span></span>
+<span><span class="co">#&gt;            date horizon horizon_date        series                   scenario value projection</span></span>
+<span><span class="co">#&gt; 5617 2026-11-01 2027 Q1   2027-01-01 cpi_inflation Adverse Inflation Scenario   5.0       TRUE</span></span>
+<span><span class="co">#&gt; 5618 2026-11-01 2027 Q1   2027-01-01 cpi_inflation   Memo: central projection   4.4       TRUE</span></span>
+<span><span class="co">#&gt; 5619 2026-11-01 2027 Q1   2027-01-01 cpi_inflation     Weaker Demand Scenario   4.4       TRUE</span></span>
 <span></span>
-<span><span class="co"># All five traditional series for the most recent MPR</span></span>
-<span><span class="va">all</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/boe_mpr_forecasts.html">boe_mpr_forecasts</a></span><span class="op">(</span><span class="op">)</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/base/unique.html" class="external-link">unique</a></span><span class="op">(</span><span class="va">all</span><span class="op">$</span><span class="va">series</span><span class="op">)</span></span>
-<span><span class="co">#&gt; [1] "cpi_inflation" "bank_rate"     "gdp_growth"    "gdp_level"    </span></span>
-<span><span class="co">#&gt; [5] "unemployment" </span></span>
-<span></span>
-<span><span class="co"># Scenario-only series (published from April 2026)</span></span>
-<span><span class="fu"><a href="reference/boe_mpr_forecasts.html">boe_mpr_forecasts</a></span><span class="op">(</span>series <span class="op">=</span> <span class="st">"output_gap"</span><span class="op">)</span></span></code></pre></div>
-<p>Requires the <code>readxl</code> package. Coverage runs from November 2019; older releases use a different archive layout.</p>
-<hr>
+<span><span class="co"># Without an argument: the five main series</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/unique.html" class="external-link">unique</a></span><span class="op">(</span><span class="fu"><a href="reference/boe_mpr_forecasts.html">boe_mpr_forecasts</a></span><span class="op">(</span><span class="op">)</span><span class="op">$</span><span class="va">series</span><span class="op">)</span></span>
+<span><span class="co">#&gt; [1] "cpi_inflation" "bank_rate"     "gdp_growth"    "gdp_level"     "unemployment"</span></span></code></pre></div>
+<p>Requires the <code>readxl</code> package. CPI inflation projections go back to February 2004, Bank Rate to November 2004, GDP to August 2007 and unemployment to August 2013. Ask for a past report with <code>month</code> and <code>year</code>.</p>
 </div>
 <div class="section level3">
 <h3 id="searching-for-a-series">Searching for a series<a class="anchor" aria-label="anchor" href="#searching-for-a-series"></a>
 </h3>
 <div class="sourceCode" id="cb15"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="co"># Keyword search across the catalogue</span></span>
-<span><span class="fu"><a href="reference/boe_search.html">boe_search</a></span><span class="op">(</span><span class="st">"mortgage"</span><span class="op">)</span></span>
+<code class="sourceCode R"><span><span class="co"># Search the catalogue by keyword</span></span>
+<span><span class="fu"><a href="reference/boe_search.html">boe_search</a></span><span class="op">(</span><span class="st">"mortgage"</span><span class="op">)</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"code"</span>, <span class="st">"title"</span>, <span class="st">"start_date"</span>, <span class="st">"helper"</span><span class="op">)</span><span class="op">]</span></span>
+<span><span class="co">#&gt;      code                                                   title start_date                 helper</span></span>
+<span><span class="co">#&gt; 1 IUMBV34             Quoted 2-year fixed-rate mortgage (75% LTV) 1995-01-31     boe_mortgage_rates</span></span>
+<span><span class="co">#&gt; 2 IUMBV37             Quoted 3-year fixed-rate mortgage (75% LTV) 1995-01-31     boe_mortgage_rates</span></span>
+<span><span class="co">#&gt; 3 IUMBV42             Quoted 5-year fixed-rate mortgage (75% LTV) 1995-01-31     boe_mortgage_rates</span></span>
+<span><span class="co">#&gt; 4 IUMTLMV Quoted revert-to rate mortgage (standard variable rate) 1995-01-31     boe_mortgage_rates</span></span>
+<span><span class="co">#&gt; 5 LPMVTVU             Mortgage approvals for house purchase (NSA) 1993-04-30 boe_mortgage_approvals</span></span>
+<span><span class="co">#&gt; 6 LPMVTVX              Mortgage approvals for house purchase (SA) 1993-04-30 boe_mortgage_approvals</span></span>
 <span></span>
-<span><span class="co"># Filter by category and frequency</span></span>
-<span><span class="fu"><a href="reference/boe_search.html">boe_search</a></span><span class="op">(</span>category <span class="op">=</span> <span class="st">"interest_rates"</span>, frequency <span class="op">=</span> <span class="st">"daily"</span><span class="op">)</span></span>
-<span></span>
-<span><span class="co"># Browse without a keyword</span></span>
-<span><span class="fu"><a href="reference/boe_browse.html">boe_browse</a></span><span class="op">(</span>category <span class="op">=</span> <span class="st">"exchange_rates"</span><span class="op">)</span></span>
-<span></span>
-<span><span class="co"># The full catalogue is exported as a data frame</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="va">boe_series</span><span class="op">)</span></span>
+<span><span class="co"># The catalogue is a data frame</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/table.html" class="external-link">table</a></span><span class="op">(</span><span class="va">boe_series</span><span class="op">$</span><span class="va">category</span><span class="op">)</span></span>
-<span><span class="co">#&gt;     consumer_credit      exchange_rates      interest_rates monetary_aggregates </span></span>
-<span><span class="co">#&gt;                   5                  27                  14                   2 </span></span>
-<span><span class="co">#&gt;     mortgage_market </span></span>
-<span><span class="co">#&gt;                   6 </span></span></code></pre></div>
-<hr>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt;     consumer_credit      exchange_rates      interest_rates monetary_aggregates     mortgage_market </span></span>
+<span><span class="co">#&gt;                   5                  27                  14                   2                   6</span></span></code></pre></div>
 </div>
 <div class="section level3">
 <h3 id="provenance">Provenance<a class="anchor" aria-label="anchor" href="#provenance"></a>
 </h3>
-<p>Every result from a <code>boe_*()</code> function is a <code>boe_tbl</code> (a data frame with attached metadata). Printing shows a one-line provenance header, but it behaves like a normal data frame for everything else.</p>
+<p>Every result from a <code>boe_*()</code> function is a <code>boe_tbl</code> (a data frame with attached metadata). Printing shows one line on where the data came from. In every other way it is a normal data frame.</p>
 <div class="sourceCode" id="cb16"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">br</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/boe_bank_rate.html">boe_bank_rate</a></span><span class="op">(</span>from <span class="op">=</span> <span class="st">"2024-01-01"</span>, frequency <span class="op">=</span> <span class="st">"monthly"</span><span class="op">)</span></span>
-<span><span class="va">br</span></span>
-<span><span class="co">#&gt; # BoE [boe_bank_rate]: 1 series [IUMABEDR] · 33 obs · 2024-01-01 to 2026-11-01 · freq=monthly</span></span>
-<span><span class="co">#&gt;        date rate_pct</span></span>
-<span><span class="co">#&gt;  2024-01-31   5.2500</span></span>
-<span><span class="co">#&gt;  2024-02-29   5.2500</span></span>
-<span><span class="co">#&gt; ...</span></span></code></pre></div>
-<hr>
+<code class="sourceCode R"><span><span class="fu"><a href="reference/boe_bank_rate.html">boe_bank_rate</a></span><span class="op">(</span>from <span class="op">=</span> <span class="st">"2026-01-01"</span>, frequency <span class="op">=</span> <span class="st">"monthly"</span><span class="op">)</span></span>
+<span><span class="co">#&gt; # BoE [boe_bank_rate]: 1 series [IUMABEDR] · 11 obs · 2026-01-01 to 2026-12-26 · freq=monthly</span></span>
+<span><span class="co">#&gt;          date rate_pct</span></span>
+<span><span class="co">#&gt; 1  2026-01-31   3.7500</span></span>
+<span><span class="co">#&gt; 2  2026-02-28   3.7500</span></span>
+<span><span class="co">#&gt; 3  2026-03-31   3.7500</span></span>
+<span><span class="co">#&gt; 4  2026-04-30   3.7500</span></span>
+<span><span class="co">#&gt; 5  2026-05-31   3.7500</span></span>
+<span><span class="co">#&gt; 6  2026-06-30   3.7500</span></span>
+<span><span class="co">#&gt; 7  2026-07-31   3.7500</span></span>
+<span><span class="co">#&gt; 8  2026-08-31   3.7500</span></span>
+<span><span class="co">#&gt; 9  2026-09-30   3.7500</span></span>
+<span><span class="co">#&gt; 10 2026-10-31   3.7500</span></span>
+<span><span class="co">#&gt; 11 2026-11-30   3.9643</span></span></code></pre></div>
 </div>
 </div>
 <div class="section level2">
 <h2 id="caching">Caching<a class="anchor" aria-label="anchor" href="#caching"></a>
 </h2>
-<p>All downloads are cached locally in your user cache directory. Subsequent calls return the cached copy instantly - no network request is made. Cached files expire automatically: 24 hours for the latest-month yield curve zip and MPR archive, 30 days for statistical database queries and historical archive zips (BoE revisions eventually reach queries pinned to a fixed date range). Set <code>options(boe.cache_ttl_h = Inf)</code> to freeze the statistical database cache for a reproducible run.</p>
+<p>Each download is kept in your user cache directory, so running the same call again does not fetch it again. Copies are replaced after 24 hours for the latest yield curves and the Monetary Policy Report databank, and after 30 days for database queries and the yield curve archives. Set <code>options(boe.cache_ttl_h = Inf)</code> to keep the database queries unchanged for a reproducible run.</p>
 <div class="sourceCode" id="cb17"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="co"># Inspect the cache (path, file count, size, range)</span></span>
+<code class="sourceCode R"><span><span class="co"># Where the cache is, how many files it holds, and their size and dates</span></span>
 <span><span class="fu"><a href="reference/boe_cache_info.html">boe_cache_info</a></span><span class="op">(</span><span class="op">)</span></span>
-<span><span class="co">#&gt; BoE cache</span></span>
-<span><span class="co">#&gt; * Path:  /Users/.../R/boe/cache</span></span>
-<span><span class="co">#&gt; * Files: 12</span></span>
-<span><span class="co">#&gt; * Size:  6.4 MB</span></span>
-<span><span class="co">#&gt; * Range: 2026-04-12 09:14:02 to 2026-04-25 11:30:18</span></span>
 <span></span>
 <span><span class="co"># Force a fresh download</span></span>
 <span><span class="fu"><a href="reference/boe_bank_rate.html">boe_bank_rate</a></span><span class="op">(</span>from <span class="op">=</span> <span class="st">"2020-01-01"</span>, cache <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span>

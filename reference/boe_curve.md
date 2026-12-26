@@ -43,7 +43,7 @@ boe_curve(
 
   Character. `"standard"` (default) for the full maturity spectrum in
   half-year steps, or `"short"` for the separately fitted short end in
-  monthly steps (one month to five years).
+  monthly steps out to five years.
 
 - frequency:
 
@@ -77,7 +77,8 @@ A `boe_tbl` data frame with columns:
 
 - maturity_years:
 
-  Numeric. Maturity in years.
+  Numeric. Maturity in years, as an exact number of months divided by
+  12.
 
 - rate_pct:
 
@@ -88,24 +89,39 @@ A `boe_tbl` data frame with columns:
 Each curve is published in two segments. The default
 `segment = "standard"` returns the full maturity spectrum in half-year
 steps (0.5 years out to 25 or 40). `segment = "short"` returns the short
-end of the curve in monthly steps (one month out to five years), which
-the Bank fits separately and which is the segment most relevant to
-near-term policy-rate and money-market analysis. The short end is
-available for every curve in the latest month, and historically wherever
-the BoE published it (e.g. OIS short-end data begins later than the OIS
-standard curve); periods without a short-end sheet are skipped.
+end of the curve in monthly steps, which the Bank fits separately and
+which is the segment most relevant to near-term policy-rate and
+money-market analysis. It runs to five years, from one month for the OIS
+and BLC curves, from one to four months for the nominal curve depending
+on the year, and usually from two years and one month for the real and
+inflation curves. Periods without a short end are skipped.
+
+For 2009 to 2015 the Bank published the OIS curve in monthly steps out
+to five years and nothing longer. `segment = "short"` returns all of it
+and `segment = "standard"` its half-year steps, so the OIS standard
+curve stops at five years before 2016 and at 25 years after.
 
 By default (`from = NULL`, `to = NULL`, `frequency = "daily"`) returns
-the latest published month of daily data, matching the behaviour of
-earlier releases of this package. Setting `from`, `to`, or `frequency`
-switches to the BoE's full archive, which goes back to 1979 for nominal
-gilts, 1985 for real, 2000 for BLC, and 2009 for OIS.
+the latest published month of daily data. Setting `from`, `to`, or
+`frequency` switches to the BoE's full archive, which goes back to 1979
+for nominal gilts, 1985 for real and inflation, 1990 for BLC and 2009
+for OIS. The archive ends at the last month-end, so daily requests that
+run past it also use the latest month's file. The Bank stopped
+publishing the BLC curve on 31 December 2021.
 
 Requires the readxl package. Data is published as Excel workbooks inside
 zip archives at
 <https://www.bankofengland.co.uk/statistics/yield-curves>. Each archive
 zip contains multiple per-period workbooks; this function concatenates
 them transparently.
+
+Rates are continuously compounded. A spot rate is the average of the
+forward rates up to that maturity, so the average forward rate between
+years `a` and `b` is `(b * spot_b - a * spot_a) / (b - a)`. The forward
+curve is the rate at a single horizon, not an average.
+
+Index-linked gilts pay the Retail Prices Index, so `"real"` is real in
+RPI terms and `"inflation"` is implied RPI inflation, not CPI.
 
 ## References
 
@@ -138,10 +154,10 @@ if (requireNamespace("readxl", quietly = TRUE)) {
   options(op)
 }
 #> ℹ Downloading yield curve archive from Bank of England
-#> ✔ Downloading yield curve archive from Bank of England [264ms]
+#> ✔ Downloading yield curve archive from Bank of England [122ms]
 #> 
 #> ℹ Using cached yield curve archive
-#> ✔ Using cached yield curve archive [6ms]
+#> ✔ Using cached yield curve archive [4ms]
 #> 
 # }
 

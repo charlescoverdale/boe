@@ -19,6 +19,11 @@ clear_cache(max_age_days = NULL)
 
 Invisibly returns the number of files removed.
 
+## Details
+
+In a folder set with `options(boe.cache_dir = )`, only files that boe
+downloaded are deleted. Anything else there is left alone.
+
 ## See also
 
 Other data access:
@@ -28,14 +33,14 @@ Other data access:
 
 ``` r
 # \donttest{
-op <- options(boe.cache_dir = tempdir())
+op <- options(boe.cache_dir = file.path(tempdir(), "boe"))
 # Remove files older than 7 days
 clear_cache(max_age_days = 7)
-#> ℹ No files older than 7 days.
+#> ℹ No cache directory found.
 
 # Remove everything
 clear_cache()
-#> ✔ Removed 25 cached files.
+#> ℹ No cache directory found.
 options(op)
 # }
 ```

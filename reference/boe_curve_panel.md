@@ -40,7 +40,7 @@ boe_curve_panel(
 
   Character. `"standard"` (default) for the full maturity spectrum in
   half-year steps, or `"short"` for the separately fitted short end in
-  monthly steps (one month to five years).
+  monthly steps out to five years.
 
 - frequency:
 
@@ -83,7 +83,9 @@ For each requested pillar, the function picks the published maturity
 closest to the request (within a 0.05-year tolerance) and uses that. The
 standard grid steps in 0.5-year increments and the short-end grid
 (`segment = "short"`) in monthly increments, so pillars at integer,
-half-integer, or whole-month maturities align exactly.
+half-integer, or whole-month maturities align exactly. A date without a
+published rate at a pillar is `NA`, as for OIS beyond five years before
+2016.
 
 ## See also
 
@@ -106,7 +108,7 @@ if (requireNamespace("readxl", quietly = TRUE)) {
   options(op)
 }
 #> ℹ Using cached yield curve archive
-#> ✔ Using cached yield curve archive [6ms]
+#> ✔ Using cached yield curve archive [3ms]
 #> 
 # }
 
