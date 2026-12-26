@@ -44,14 +44,30 @@ boe_search <- function(query     = NULL,
     out <- out[grepl(q, hay, fixed = TRUE), , drop = FALSE]
   }
   if (!is.null(category)) {
+    check_catalogue_filter(category, "category")
     out <- out[out$category %in% category, , drop = FALSE]
   }
   if (!is.null(frequency)) {
+    check_catalogue_filter(frequency, "frequency")
     out <- out[out$frequency %in% frequency, , drop = FALSE]
   }
 
   rownames(out) <- NULL
   out
+}
+
+
+#' Stop on a category or frequency that the catalogue does not have
+#' @noRd
+check_catalogue_filter <- function(x, column) {
+  known <- sort(unique(get("boe_series", envir = asNamespace("boe"))[[column]]))
+  bad   <- setdiff(x, known)
+  if (length(bad) > 0L) {
+    cli::cli_abort(c(
+      "Unknown {column}: {.val {bad}}.",
+      "i" = "The catalogue has {.val {known}}."
+    ), call = NULL)
+  }
 }
 
 

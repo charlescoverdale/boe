@@ -9,9 +9,9 @@
     return(files)
   }
   pattern <- paste0(
-    "^([0-9]{10}_[0-9]{4}\\.csv|yield-curve-latest\\.zip|",
+    "^(iadb-[0-9a-f]{32}\\.csv|[0-9]{10}_[0-9]{4}\\.csv|yield-curve-latest\\.zip|",
     "yield-archive-[a-z]+-[a-z]+\\.zip|",
-    "mpr-[A-Za-z]+-[0-9]{4}\\.zip|mpcvoting\\.xlsx)$"
+    "mpr-[A-Za-z]+-[0-9]{4}\\.zip|mpcvoting\\.xlsx)(\\.part)?$"
   )
   files[grepl(pattern, basename(files)) & !dir.exists(files)]
 }

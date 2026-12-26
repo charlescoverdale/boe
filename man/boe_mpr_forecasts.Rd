@@ -35,41 +35,58 @@ accepted and its existence is verified against the Bank's website.
 Supply with \code{year}. If both are \code{NULL}, the most recent compatible
 release is selected automatically.}
 
-\item{year}{Integer. MPR year, 2019 or later. Supply with \code{month}.
+\item{year}{Integer. MPR year, 2004 or later. Supply with \code{month}.
 If both are \code{NULL}, the most recent compatible release is selected
 automatically.}
 
 \item{cache}{Logical. Use cached download if available (default
-\code{TRUE}). Older releases never change so the cache never expires;
-the latest release is refreshed if older than 24 hours.}
+\code{TRUE}). Archives from this year and last are refreshed after 24
+hours; older ones do not change, so the cached copy is kept.}
 }
 \value{
 A \code{boe_tbl} data frame with columns:
 \describe{
-\item{date}{Date. Publication date of the MPR release.}
+\item{date}{Date. First day of the month the report came out.}
 \item{horizon}{Character. Quarter label (e.g. \code{"2026 Q1"}).}
 \item{horizon_date}{Date. Start of the quarter.}
 \item{series}{Character. Series identifier (e.g. \code{"cpi_inflation"}).}
 \item{scenario}{Character. Scenario or vintage label in the
 scenario-based format (e.g. \code{"April 2026 Scenario A"}); \code{NA} in
 the classic format, which carries a single central projection.}
-\item{value}{Numeric. Forecast value (percent for rates and
-growth; index for \code{gdp_level}).}
+\item{value}{Numeric. Percent for rates and growth; an index for
+\code{gdp_level} (2008 = 100 in recent reports). Quarters before the
+report are data, not forecasts: see \code{projection}.}
+\item{projection}{Logical. \code{TRUE} if the quarter was a projection
+when the report came out, \code{FALSE} if it was past data.}
 }
 }
 \description{
 Downloads the Bank of England's Monetary Policy Report (MPR) and
 parses headline projections from the Projections Databank workbook.
 Returns a long-format data frame where each row is one (publication
-date, forecast horizon, series) triple.
+date, forecast horizon, series) triple, for the report asked for and
+every report before it.
 }
 \details{
-Coverage runs quarterly from November 2019 (when the report was
-renamed from Inflation Report) to the latest published release.
+CPI inflation goes back to the February 2004 report, Bank Rate to
+November 2004, GDP to August 2007 and unemployment to August 2013. The
+report was called the Inflation Report until August 2019.
 
 Requires the \pkg{readxl} package. The MPR is published as a zip
 archive containing a projections databank workbook plus chart data
 and slides; this function reads only the projection sheets.
+
+The Bank has put the databank in the report's archive since November
+2025. For an earlier report the function reads the newest databank, which
+keeps every past report's projections as they stood, and returns the
+reports up to the one asked for.
+
+Each path in the databank starts with years of past data and ends with
+the projection. In the reports whose projections the Bank shades grey,
+the shading starts in the quarter of publication for CPI inflation, and
+one quarter earlier for GDP and unemployment, whose data come out later.
+\code{projection} follows that rule for every report. The other series follow
+the CPI rule. Drop the past data with \code{subset(x, projection)}.
 
 In the classic format (up to February 2026) each row of a projection
 sheet is one MPR publication and the columns are forecast quarters,
@@ -95,8 +112,7 @@ section. All three layouts are parsed and share the same output
 columns; the format is detected automatically from the release. The
 April 2026 release alone lacks a GDP level and Bank Rate sheet (Bank
 Rate was published as a conditioning assumption), so those two
-series are skipped with a warning for that release. Pre-2020 MPRs
-that predate the single databank workbook may error.
+series are skipped with a warning for that release.
 }
 
 \examples{

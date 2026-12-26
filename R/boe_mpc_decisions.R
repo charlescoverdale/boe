@@ -7,6 +7,9 @@
 #' the rate was unchanged) are not included; for the full meeting-level
 #' record including holds, see [boe_mpc_votes()].
 #'
+#' The date is the first day the Bank's daily series shows the new rate,
+#' which has been the day of the announcement for every change since 1997.
+#'
 #' @param from Date or character. Start date. Defaults to
 #'   `"1997-06-06"` (the first MPC meeting).
 #' @param to Date or character. End date. Defaults to today.
@@ -45,17 +48,23 @@ boe_mpc_decisions <- function(from  = "1997-06-06",
                               to    = Sys.Date(),
                               cache = TRUE) {
 
-  br <- boe_bank_rate(from = from, to = to,
-                      frequency = "daily", cache = cache)
-
-  rates <- br$rate_pct
-  dates <- br$date
-  if (length(rates) < 2L) {
-    cli::cli_abort("Not enough Bank Rate observations to detect changes.")
+  from <- parse_date_arg(from, "from")
+  to   <- parse_date_arg(to, "to")
+  if (from > to) {
+    cli::cli_abort("{.arg from} ({.val {from}}) must be before {.arg to} ({.val {to}}).")
   }
 
+  # Start a month early, so that a change on the first day of the range has
+  # an earlier rate to be compared with.
+  br <- boe_bank_rate(from = from - 31, to = to,
+                      frequency = "daily", cache = cache)
+
+  br    <- br[order(br$date), ]
+  rates <- br$rate_pct
+  dates <- br$date
+
   dr      <- diff(rates)
-  changes <- which(dr != 0)
+  changes <- which(dr != 0 & dates[-1L] >= from)
   if (length(changes) == 0L) {
     out <- data.frame(
       date          = as.Date(character(0)),

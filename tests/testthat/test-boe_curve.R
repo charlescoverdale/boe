@@ -112,7 +112,7 @@ test_that("short end caps lower than standard; forward short end parses", {
   expect_gt(nrow(fwd), 50L)
 })
 
-test_that("OIS short end skips periods without a short-end sheet", {
+test_that("the OIS short end covers 2009 to 2015 as well", {
   testthat::skip_on_cran()
   testthat::skip_if_offline()
   testthat::skip_if_not_installed("readxl")
@@ -120,13 +120,21 @@ test_that("OIS short end skips periods without a short-end sheet", {
   op <- options(boe.cache_dir = tempfile("boe_ois_short_"))
   on.exit(options(op), add = TRUE)
 
-  # OIS publishes no short end for 2009-2015; requesting from 2009 must skip
-  # those workbooks cleanly rather than error, and still return later data.
-  out <- boe_curve(curve = "ois", measure = "spot", segment = "short",
-                   from = "2009-01-01")
-  expect_s3_class(out, "boe_tbl")
-  expect_gt(nrow(out), 0L)
-  expect_gt(min(out$date), as.Date("2010-01-01"))
+  # The 2009 to 2015 workbook has the monthly grid on its plain sheets and no
+  # "short end" sheets: 84 month-ends by 60 maturities.
+  short <- boe_curve(curve = "ois", segment = "short", frequency = "monthly")
+  early <- short[short$date < as.Date("2016-01-01"), ]
+  expect_equal(nrow(early), 84L * 60L)
+  expect_equal(sort(unique(short$maturity_years)), (1:60) / 12)
+
+  std <- boe_curve(curve = "ois", frequency = "monthly")
+  expect_true(all(std$maturity_years %% 0.5 == 0))
+  # The two agree wherever both exist. (30 June 2025 is rounded to two decimal
+  # places in the Bank's standard sheet.)
+  both <- merge(as.data.frame(short), as.data.frame(std),
+                by = c("date", "maturity_years"))
+  expect_gt(nrow(both), 1500L)
+  expect_lt(max(abs(both$rate_pct.x - both$rate_pct.y)), 0.005)
 })
 
 test_that("boe_curve_panel short segment returns short-end pillars", {

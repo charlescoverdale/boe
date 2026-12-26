@@ -64,13 +64,13 @@ devtools::install_github("charlescoverdale/boe")
 
 | Function | Description | From | To |
 |---|---|---|---|
-| `boe_get()` | Fetch any series by BoE series code | Any | Present |
+| `boe_get()` | Fetch any series by BoE series code | 1963 | Present |
 | `boe_bank_rate()` | Official Bank Rate (daily or monthly) | 1975 | Present |
 | `boe_sonia()` | SONIA risk-free reference rate (daily, monthly, or annual) | 1997 | Present |
 | `boe_yield_curve()` | Nominal and real gilt yields at 5yr, 10yr, 20yr maturities | 1985 | Present |
 | `boe_curve()` | Full Anderson-Sleath fitted curves (nominal / real / inflation / OIS / BLC; spot or forward; standard or short-end) at all maturities | 1979 | Present |
 | `boe_curve_panel()` | Wide panel of `boe_curve()` at chosen pillar maturities (segment-aware defaults: 0.5y to 20y standard, 0.5y to 5y short) | 1979 | Present |
-| `boe_exchange_rate()` | Daily sterling spot rates for 27 currencies | 1975 | Present |
+| `boe_exchange_rate()` | Daily spot rates per pound for 26 currencies, and the sterling index | 1975 | Present |
 | `boe_mortgage_rates()` | Quoted mortgage rates (2yr/3yr/5yr fixed, SVR) | 1995 | Present |
 | `boe_mortgage_approvals()` | Monthly mortgage approvals for house purchase | 1993 | Present |
 | `boe_consumer_credit()` | Consumer credit outstanding (total, cards, other; excluding student loans by default) | 1993 | Present |
@@ -81,8 +81,8 @@ devtools::install_github("charlescoverdale/boe")
 | Function | Description | From | To |
 |---|---|---|---|
 | `boe_mpc_decisions()` | MPC rate-change events: date, new rate, change in bps, direction | 1997 | Present |
-| `boe_mpc_votes()` | Full MPC voting record, one row per (meeting, member), with dissent flag | 1997 | Present |
-| `boe_mpr_forecasts()` | Monetary Policy Report forecast paths (CPI inflation, GDP growth, GDP level, unemployment, Bank Rate), plus scenario paths from April 2026 | 2019 | Present |
+| `boe_mpc_votes()` | Full MPC voting record, one row per (meeting, member): rate, direction and dissent flag | 1997 | Present |
+| `boe_mpr_forecasts()` | Monetary Policy Report forecast paths (CPI inflation, GDP growth, GDP level, unemployment, Bank Rate), plus scenario paths from April 2026 | 2004 | Present |
 
 **Discovery:**
 
@@ -139,7 +139,7 @@ head(fx, 6)
 #>  2024-01-08      EUR 1.1623
 #>  2024-01-09      EUR 1.1636
 
-# See all 27 available currencies
+# See all the available currencies
 list_exchange_rates()
 ```
 
@@ -170,7 +170,7 @@ boe_yield_curve(from = "2024-01-01", type = "real", measure = "zero_coupon")
 
 ### The full Anderson-Sleath fitted curve
 
-For the complete yield curve at every published maturity (typically 0.5 years to 25 or 40 years, in 0.5-year steps), use `boe_curve()`. This parses the BoE's published Excel archive and covers five curves: nominal gilt, real (index-linked) gilt, implied inflation (breakeven), overnight index swap (OIS), and the commercial bank liability curve (BLC). Each curve is published in two segments: the standard curve and a separately fitted short end (monthly steps from one month to five years), reached with `segment = "short"`.
+For the complete yield curve at every published maturity (typically 0.5 years to 25 or 40 years, in 0.5-year steps), use `boe_curve()`. This parses the BoE's published Excel archive and covers five curves: nominal gilt, real (index-linked) gilt, implied inflation (breakeven), overnight index swap (OIS), and the commercial bank liability curve (BLC). Each curve is published in two segments: the standard curve and a separately fitted short end (monthly steps out to five years), reached with `segment = "short"`. Rates are continuously compounded, and the inflation curve is implied RPI inflation. The Bank stopped publishing the BLC curve at the end of 2021.
 
 ```r
 # Latest nominal spot curve at all maturities
@@ -346,7 +346,7 @@ table(mann$dissent)
 
 ### Forecasts from the Monetary Policy Report
 
-Since the Bernanke review, the Bank publishes scenario paths alongside its central projections. `boe_mpr_forecasts()` parses all three databank formats (classic to February 2026, scenario-based April 2026, hybrid from July 2026) into one schema, with the `scenario` column labelling scenario paths (`NA` for central projections).
+Since the Bernanke review, the Bank publishes scenario paths alongside its central projections. `boe_mpr_forecasts()` parses all three databank formats (classic to February 2026, scenario-based April 2026, hybrid from July 2026) into one schema, with the `scenario` column labelling scenario paths (`NA` for central projections). Each path starts with past data: `projection` is `TRUE` for the quarters that were still a projection when the report came out.
 
 ```r
 # Latest CPI inflation projections: central projections for every
@@ -370,7 +370,7 @@ unique(all$series)
 boe_mpr_forecasts(series = "output_gap")
 ```
 
-Requires the `readxl` package. Coverage runs from November 2019; older releases use a different archive layout.
+Requires the `readxl` package. CPI inflation projections go back to February 2004, Bank Rate to November 2004, GDP to August 2007 and unemployment to August 2013. Ask for a past report with `month` and `year`.
 
 ---
 

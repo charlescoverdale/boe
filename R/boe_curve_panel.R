@@ -9,7 +9,9 @@
 #' closest to the request (within a 0.05-year tolerance) and uses that.
 #' The standard grid steps in 0.5-year increments and the short-end grid
 #' (`segment = "short"`) in monthly increments, so pillars at integer,
-#' half-integer, or whole-month maturities align exactly.
+#' half-integer, or whole-month maturities align exactly. A date without a
+#' published rate at a pillar is `NA`, as for OIS beyond five years before
+#' 2016.
 #'
 #' @inheritParams boe_curve
 #' @param maturities Numeric vector of pillar maturities in years. When

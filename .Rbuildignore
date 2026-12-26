@@ -11,7 +11,6 @@
 ^data-raw$
 ^llms\.txt$
 ^llms-full\.txt$
-^IMPROVEMENT_PLAN\.md$
 ^\.[^/]+$
 ^vignettes/articles$
 ^vignettes/precompute\.R$

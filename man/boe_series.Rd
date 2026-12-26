@@ -15,7 +15,8 @@ A data frame with 8 columns:
 \item{frequency}{Character. Native publication frequency
 (\code{"daily"}, \code{"monthly"}, \code{"annual"}).}
 \item{unit}{Character. Unit of measurement (\code{"percent"},
-\code{"millions_gbp"}, \code{"currency_per_gbp"}, \code{"index"}, \code{"count"}).}
+\code{"millions_gbp"}, \code{"currency_per_gbp"}, \code{"currency_per_usd"},
+\code{"index"}, \code{"count"}).}
 \item{start_date}{Date. Earliest available observation date.}
 \item{seasonal_adjustment}{Character or \code{NA}. \code{"SA"}, \code{"NSA"}, or
 \code{NA} if not applicable.}

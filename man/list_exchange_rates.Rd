@@ -12,6 +12,10 @@ A data frame with columns:
 \item{currency}{Character. ISO currency code.}
 \item{description}{Character. Currency name.}
 \item{boe_code}{Character. BoE series code.}
+\item{quoted_per}{Character. What the Bank's series is priced
+against: \code{"GBP"} or \code{"USD"}. \code{\link[=boe_exchange_rate]{boe_exchange_rate()}} turns the four
+dollar ones into rates per pound; \code{\link[=boe_get]{boe_get()}} returns them as
+published. \code{NA} for the effective exchange rate index.}
 }
 }
 \description{

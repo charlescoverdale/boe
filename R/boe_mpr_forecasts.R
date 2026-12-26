@@ -3,10 +3,12 @@
 #' Downloads the Bank of England's Monetary Policy Report (MPR) and
 #' parses headline projections from the Projections Databank workbook.
 #' Returns a long-format data frame where each row is one (publication
-#' date, forecast horizon, series) triple.
+#' date, forecast horizon, series) triple, for the report asked for and
+#' every report before it.
 #'
-#' Coverage runs quarterly from November 2019 (when the report was
-#' renamed from Inflation Report) to the latest published release.
+#' CPI inflation goes back to the February 2004 report, Bank Rate to
+#' November 2004, GDP to August 2007 and unemployment to August 2013. The
+#' report was called the Inflation Report until August 2019.
 #'
 #' @param series Character vector of series to return. The five
 #'   traditional series are the default: `"cpi_inflation"`,
@@ -26,30 +28,45 @@
 #'   accepted and its existence is verified against the Bank's website.
 #'   Supply with `year`. If both are `NULL`, the most recent compatible
 #'   release is selected automatically.
-#' @param year Integer. MPR year, 2019 or later. Supply with `month`.
+#' @param year Integer. MPR year, 2004 or later. Supply with `month`.
 #'   If both are `NULL`, the most recent compatible release is selected
 #'   automatically.
 #' @param cache Logical. Use cached download if available (default
-#'   `TRUE`). Older releases never change so the cache never expires;
-#'   the latest release is refreshed if older than 24 hours.
+#'   `TRUE`). Archives from this year and last are refreshed after 24
+#'   hours; older ones do not change, so the cached copy is kept.
 #'
 #' @return A `boe_tbl` data frame with columns:
 #'   \describe{
-#'     \item{date}{Date. Publication date of the MPR release.}
+#'     \item{date}{Date. First day of the month the report came out.}
 #'     \item{horizon}{Character. Quarter label (e.g. `"2026 Q1"`).}
 #'     \item{horizon_date}{Date. Start of the quarter.}
 #'     \item{series}{Character. Series identifier (e.g. `"cpi_inflation"`).}
 #'     \item{scenario}{Character. Scenario or vintage label in the
 #'       scenario-based format (e.g. `"April 2026 Scenario A"`); `NA` in
 #'       the classic format, which carries a single central projection.}
-#'     \item{value}{Numeric. Forecast value (percent for rates and
-#'       growth; index for `gdp_level`).}
+#'     \item{value}{Numeric. Percent for rates and growth; an index for
+#'       `gdp_level` (2008 = 100 in recent reports). Quarters before the
+#'       report are data, not forecasts: see `projection`.}
+#'     \item{projection}{Logical. `TRUE` if the quarter was a projection
+#'       when the report came out, `FALSE` if it was past data.}
 #'   }
 #'
 #' @details
 #' Requires the \pkg{readxl} package. The MPR is published as a zip
 #' archive containing a projections databank workbook plus chart data
 #' and slides; this function reads only the projection sheets.
+#'
+#' The Bank has put the databank in the report's archive since November
+#' 2025. For an earlier report the function reads the newest databank, which
+#' keeps every past report's projections as they stood, and returns the
+#' reports up to the one asked for.
+#'
+#' Each path in the databank starts with years of past data and ends with
+#' the projection. In the reports whose projections the Bank shades grey,
+#' the shading starts in the quarter of publication for CPI inflation, and
+#' one quarter earlier for GDP and unemployment, whose data come out later.
+#' `projection` follows that rule for every report. The other series follow
+#' the CPI rule. Drop the past data with `subset(x, projection)`.
 #'
 #' In the classic format (up to February 2026) each row of a projection
 #' sheet is one MPR publication and the columns are forecast quarters,
@@ -76,8 +93,7 @@
 #' columns; the format is detected automatically from the release. The
 #' April 2026 release alone lacks a GDP level and Bank Rate sheet (Bank
 #' Rate was published as a conditioning assumption), so those two
-#' series are skipped with a warning for that release. Pre-2020 MPRs
-#' that predate the single databank workbook may error.
+#' series are skipped with a warning for that release.
 #'
 #' @examples
 #' \donttest{
@@ -119,28 +135,53 @@ boe_mpr_forecasts <- function(series = c("cpi_inflation", "gdp_growth",
     series <- match.arg(series, choices = series_choices, several.ok = TRUE)
   }
 
+  older <- FALSE
   if (is.null(month) && is.null(year)) {
-    picked   <- pick_mpr_release(cache = cache)
-    release  <- picked$release
-    zip_path <- picked$zip_path
+    source   <- pick_mpr_release(cache = cache)
+    release  <- source$release
   } else {
     release  <- resolve_mpr_release(month = month, year = year)
-    zip_path <- download_mpr_zip(release$month, release$year, cache = cache)
+    older    <- release_pub_date(release) < MPR_FIRST_DATABANK
+    source   <- if (older) {
+      pick_mpr_release(cache = cache, need_central = TRUE)
+    } else {
+      list(release  = release,
+           zip_path = download_mpr_zip(release$month, release$year, cache = cache))
+    }
   }
 
-  xls_path  <- extract_projections_databank(zip_path)
-  fmt       <- mpr_databank_format(xls_path)
+  xls_path  <- extract_projections_databank(source$zip_path)
+  fmt       <- if (older) "classic" else mpr_databank_format(xls_path)
+  rel_date  <- release_pub_date(release)
   rel_label <- sprintf("%s %d", tools::toTitleCase(release$month), release$year)
 
-  parts   <- list()
-  skipped <- character(0)
+  parts     <- list()
+  skipped   <- character(0)
+  published <- as.Date(character(0))
   for (s in series) {
-    df <- mpr_parse_series(xls_path, s, fmt = fmt, release = release)
+    df <- mpr_parse_series(xls_path, s, fmt = fmt, release = source$release)
+    if (older && !is.null(df)) {
+      published <- c(published, unique(df$date))
+      df <- if (any(df$date == rel_date)) df[df$date <= rel_date, , drop = FALSE]
+    }
     if (is.null(df)) skipped <- c(skipped, s) else parts[[s]] <- df
   }
 
+  # Between two published reports but not one of them: there was no report.
+  if (older && length(published) > 0L && !rel_date %in% published &&
+      rel_date > min(published)) {
+    same_year <- sort(unique(published[format(published, "%Y") == format(rel_date, "%Y")]))
+    months    <- month.name[as.integer(format(same_year, "%m"))]
+    cli::cli_abort(c(
+      "The Bank of England published no projections in {rel_label}.",
+      "i" = if (length(months) > 0L) "The {release$year} reports came out in {.val {months}}."
+    ))
+  }
+
   if (length(skipped) > 0L) {
-    hint <- switch(fmt,
+    hint <- if (older) {
+      "The databank starts in February 2004 for CPI inflation, November 2004 for Bank Rate, August 2007 for GDP and August 2013 for unemployment. The scenario series start in April 2026."
+    } else switch(fmt,
       classic  = "These series are published from the April 2026 report onward.",
       scenario = "The scenario-based format (April 2026) drops the GDP level and Bank Rate sheets (Bank Rate is now a conditioning assumption).",
       hybrid   = "The requested sheets were not found in this release's databank workbook."
@@ -158,6 +199,7 @@ boe_mpr_forecasts <- function(series = c("cpi_inflation", "gdp_growth",
   }
 
   out <- do.call(rbind, parts)
+  out$projection <- is_projection(out$series, out$horizon_date, out$date)
   out <- out[order(out$date, out$horizon_date, out$series, out$scenario), ,
              drop = FALSE]
   rownames(out) <- NULL
@@ -169,8 +211,28 @@ boe_mpr_forecasts <- function(series = c("cpi_inflation", "gdp_growth",
     to            = max(out$date),
     frequency     = "quarterly",
     function_name = "boe_mpr_forecasts",
-    vintage       = sprintf("%s %d", release$month, release$year)
+    vintage       = sprintf("%s %d", release$month, release$year),
+    databank      = sprintf("%s %d", source$release$month, source$release$year)
   ))
+}
+
+
+# First report whose archive holds the Projections Databank workbook.
+MPR_FIRST_DATABANK <- as.Date("2025-11-01")
+
+
+#' Was a quarter still to come, or not yet measured, when a report came out?
+#'
+#' Follows the grey shading in the Bank's workbook: from the quarter of
+#' publication, or one quarter earlier for GDP and unemployment.
+#' @noRd
+is_projection <- function(series, horizon_date, pub_date) {
+  quarter <- function(d) {
+    d <- as.POSIXlt(d)
+    (d$year + 1900L) * 4L + d$mon %/% 3L
+  }
+  lag <- series %in% c("gdp_growth", "gdp_level", "unemployment")
+  quarter(horizon_date) >= quarter(pub_date) - lag
 }
 
 
@@ -268,7 +330,7 @@ mpr_parse_series <- function(path, series, fmt, release) {
   if (fmt == "classic") {
     sheet <- mpr_sheet_old(series)
     if (is.na(sheet)) return(NULL)
-    return(parse_projection_sheet(path, sheet, series))
+    return(parse_projection_sheet(path, sheet, series, release))
   }
 
   if (fmt == "scenario") {
@@ -282,7 +344,7 @@ mpr_parse_series <- function(path, series, fmt, release) {
 
   classic_sheet <- mpr_sheet_old(series)
   if (!is.na(classic_sheet)) {
-    parts$classic <- parse_projection_sheet(path, classic_sheet, series)
+    parts$classic <- parse_projection_sheet(path, classic_sheet, series, release)
   }
 
   scenario_sheet <- mpr_sheet_scenario(series)
@@ -320,13 +382,13 @@ resolve_mpr_release <- function(month = NULL, year = NULL,
   if (is.null(month) || is.null(year)) {
     cli::cli_abort("Specify both {.arg month} and {.arg year}, or neither.")
   }
-  month <- tolower(as.character(month))
-  if (!month %in% tolower(month.name)) {
+  month <- tolower(trimws(as.character(month)))
+  if (length(month) != 1L || !month %in% tolower(month.name)) {
     cli::cli_abort('{.arg month} must be a month name, e.g. {.val february} or {.val may}.')
   }
-  year <- as.integer(year)
-  if (year < 2019L) {
-    cli::cli_abort("MPR coverage starts at November 2019. For earlier dates use the legacy Inflation Report.")
+  year <- suppressWarnings(as.integer(year))
+  if (length(year) != 1L || is.na(year) || year < 2004L) {
+    cli::cli_abort("{.arg year} must be a single year from 2004, the first in the Bank's databank.")
   }
   list(month = month, year = year)
 }
@@ -381,18 +443,41 @@ mpr_zip_url <- function(month, year) {
 }
 
 
-#' Does a URL resolve (HTTP < 400)? Returns FALSE on any network error.
+#' Does a file exist at a URL?
+#'
+#' `FALSE` only when the Bank says there is nothing there (HTTP 404 or 410).
+#' Any other failure is an error: treating it as "not there" would send the
+#' caller on to an older report without a word.
 #' @noRd
 url_exists_boe <- function(url) {
-  tryCatch({
-    resp <- httr2::request(url) |>
+  resp <- tryCatch(
+    httr2::request(url) |>
       httr2::req_user_agent("boe R package (https://github.com/charlescoverdale/boe)") |>
       httr2::req_method("HEAD") |>
+      httr2::req_retry(
+        max_tries    = 3,
+        is_transient = function(resp) httr2::resp_status(resp) %in% c(429L, 503L)
+      ) |>
       httr2::req_timeout(30) |>
       httr2::req_error(is_error = function(resp) FALSE) |>
-      httr2::req_perform()
-    httr2::resp_status(resp) < 400L
-  }, error = function(e) FALSE)
+      httr2::req_perform(),
+    error = function(e) {
+      cli::cli_abort(c(
+        "Could not reach the Bank of England.",
+        "i" = "Check your internet connection.",
+        "x" = conditionMessage(e)
+      ), class = "boe_offline_error", call = NULL)
+    }
+  )
+  status <- httr2::resp_status(resp)
+  if (status %in% c(404L, 410L)) return(FALSE)
+  if (status >= 400L) {
+    cli::cli_abort(c(
+      "Bank of England server returned HTTP {status} {httr2::resp_status_desc(resp)}.",
+      "i" = "URL: {.url {url}}"
+    ), class = "boe_http_error", call = NULL)
+  }
+  TRUE
 }
 
 
@@ -412,21 +497,28 @@ mpr_resolve_url <- function(month, year) {
 #' first one whose data archive exists. Both the classic and the
 #' scenario-based formats are parsed, so no format filtering is needed.
 #' Errors only if no release resolves in the lookback window.
+#'
+#' With `need_central = TRUE` a release without central projections (April
+#' 2026) is passed over.
 #' @noRd
 pick_mpr_release <- function(today = Sys.Date(), cache = TRUE,
-                             max_lookback = 8L) {
+                             max_lookback = 8L, need_central = FALSE) {
   candidates <- mpr_release_candidates(today, n_months = max_lookback)
 
   for (rel in candidates) {
     url <- mpr_resolve_url(rel$month, rel$year)
     if (is.null(url)) next
     zip_path <- download_mpr_zip(rel$month, rel$year, cache = cache, url = url)
+    if (need_central &&
+        mpr_databank_format(extract_projections_databank(zip_path)) == "scenario") {
+      next
+    }
     return(list(release = rel, zip_path = zip_path))
   }
 
   cli::cli_abort(c(
     "Could not find a published MPR release in the last {max_lookback} months.",
-    "i" = "Check your network connection, or request a known release with {.arg month} and {.arg year}."
+    "i" = "Request a known release with {.arg month} and {.arg year}."
   ))
 }
 
@@ -438,15 +530,6 @@ pick_mpr_release <- function(today = Sys.Date(), cache = TRUE,
 #' variants are probed and the first that resolves is used.
 #' @noRd
 download_mpr_zip <- function(month, year, cache = TRUE, url = NULL) {
-  if (is.null(url)) {
-    url <- mpr_resolve_url(month, year)
-    if (is.null(url)) {
-      cli::cli_abort(c(
-        "No MPR data archive found for {.val {month}} {.val {year}}.",
-        "i" = "Check the release exists and is published at {.url https://www.bankofengland.co.uk/monetary-policy}."
-      ))
-    }
-  }
   cache_dir  <- boe_cache_dir()
   dir.create(cache_dir, recursive = TRUE, showWarnings = FALSE)
   cache_file <- file.path(cache_dir, sprintf("mpr-%s-%d.zip", month, year))
@@ -463,6 +546,16 @@ download_mpr_zip <- function(month, year, cache = TRUE, url = NULL) {
     }
   }
 
+  if (is.null(url)) {
+    url <- mpr_resolve_url(month, year)
+    if (is.null(url)) {
+      cli::cli_abort(c(
+        "The Bank of England has no MPR data archive for {tools::toTitleCase(month)} {year}.",
+        "i" = "The report comes out about four times a year, in different months. See {.url https://www.bankofengland.co.uk/monetary-policy}."
+      ))
+    }
+  }
+
   cli::cli_progress_step(sprintf("Downloading %s %d MPR archive",
                                  tools::toTitleCase(month), year))
 
@@ -470,7 +563,7 @@ download_mpr_zip <- function(month, year, cache = TRUE, url = NULL) {
     offline_hint = sprintf(
       "Check your network connection, and that the %s %d release exists.",
       tools::toTitleCase(month), year
-    ))
+    ), check = check_boe_zip)
   cache_file
 }
 
@@ -513,7 +606,8 @@ extract_projections_databank <- function(zip_path) {
 #' both date encodings.
 #'
 #' @noRd
-parse_projection_sheet <- function(path, sheet_name, series_name) {
+parse_projection_sheet <- function(path, sheet_name, series_name,
+                                   release = NULL) {
   sheets <- readxl::excel_sheets(path)
   if (!(sheet_name %in% sheets)) {
     matches <- grep(sub("^\\d+\\.\\s*", "", sheet_name),
@@ -554,6 +648,9 @@ parse_projection_sheet <- function(path, sheet_name, series_name) {
   if (length(pub_dates) == 0L) {
     cli::cli_abort("No publication-date rows found in sheet {.val {sheet_name}}.")
   }
+  if (!is.null(release)) {
+    pub_dates <- align_release_date(pub_dates, release_pub_date(release))
+  }
 
   vals <- suppressWarnings(matrix(
     as.numeric(as.matrix(body[, -1L, drop = FALSE])),
@@ -573,6 +670,19 @@ parse_projection_sheet <- function(path, sheet_name, series_name) {
   long <- long[!is.na(long$value), , drop = FALSE]
   rownames(long) <- NULL
   long
+}
+
+
+#' Date a report's own row by the month the report came out
+#'
+#' The July 2026 workbook dates its own central projections 1 August 2026,
+#' while its scenarios carry the July date. The November workbook corrected
+#' it. A last row within 45 days of the release is the release's own.
+#' @noRd
+align_release_date <- function(pub_dates, release_date) {
+  own <- pub_dates == max(pub_dates) & abs(pub_dates - release_date) < 45
+  pub_dates[own] <- release_date
+  pub_dates
 }
 
 
@@ -705,12 +815,9 @@ parse_publication_date <- function(x) {
 #' Convert "2024 Q1" to a Date at the start of the quarter
 #' @noRd
 quarter_label_to_date <- function(labels) {
-  parts <- strsplit(trimws(labels), "\\s+")
+  parts <- regmatches(labels, regexec("^\\s*(\\d{4})\\s*Q([1-4])\\s*$", labels))
   vapply(parts, function(p) {
-    if (length(p) < 2L) return(NA_character_)
-    yr <- as.integer(p[1L])
-    qn <- as.integer(sub("Q", "", p[2L]))
-    if (is.na(yr) || is.na(qn) || qn < 1L || qn > 4L) return(NA_character_)
-    sprintf("%d-%02d-01", yr, (qn - 1L) * 3L + 1L)
-  }, character(1L)) |> as.Date()
+    if (length(p) < 3L) return(NA_character_)
+    sprintf("%s-%02d-01", p[2L], (as.integer(p[3L]) - 1L) * 3L + 1L)
+  }, character(1L)) |> as.Date(format = "%Y-%m-%d")
 }

@@ -11,7 +11,7 @@
 #'
 #' @param series_codes Character vector of one or more BoE series codes.
 #' @param from Date or character (YYYY-MM-DD). Start date. Defaults to
-#'   `"1960-01-01"`.
+#'   `"1963-01-01"`, the earliest date the Bank's database accepts.
 #' @param to Date or character (YYYY-MM-DD). End date. Defaults to today.
 #' @param cache Logical. Use cached data if available (default `TRUE`).
 #'
@@ -39,12 +39,17 @@
 #' @family data access
 #' @export
 boe_get <- function(series_codes,
-                    from  = "1960-01-01",
+                    from  = "1963-01-01",
                     to    = Sys.Date(),
                     cache = TRUE) {
 
   if (length(series_codes) == 0 || !is.character(series_codes)) {
     cli::cli_abort("{.arg series_codes} must be a character vector of BoE series codes.")
+  }
+  series_codes <- unique(toupper(trimws(series_codes)))
+  bad <- is.na(series_codes) | !grepl("^[A-Z0-9]+$", series_codes)
+  if (any(bad)) {
+    cli::cli_abort("{.val {series_codes[bad]}} {?is/are} not {?a /}BoE series code{?s}: they hold only letters and digits.")
   }
   if (length(series_codes) > 300) {
     cli::cli_abort("The BoE API supports a maximum of 300 series per request.")

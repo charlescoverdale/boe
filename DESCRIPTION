@@ -25,7 +25,8 @@ Suggests:
     scales,
     readxl (>= 1.4.0),
     knitr,
-    rmarkdown
+    rmarkdown,
+    withr
 VignetteBuilder: knitr
 Config/testthat/edition: 3
 URL: https://charlescoverdale.github.io/boe/, https://github.com/charlescoverdale/boe

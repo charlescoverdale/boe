@@ -5,7 +5,7 @@ test_that("boe_exchange_rate() rejects unknown currency", {
 test_that("list_exchange_rates() returns expected structure", {
   out <- list_exchange_rates()
   expect_s3_class(out, "data.frame")
-  expect_named(out, c("currency", "description", "boe_code"))
+  expect_named(out, c("currency", "description", "boe_code", "quoted_per"))
   expect_true("USD" %in% out$currency)
   expect_true("EUR" %in% out$currency)
   expect_true(nrow(out) > 20)

@@ -7,13 +7,13 @@
 \url{https://www.bankofengland.co.uk/boeapps/database/}
 }
 \usage{
-boe_get(series_codes, from = "1960-01-01", to = Sys.Date(), cache = TRUE)
+boe_get(series_codes, from = "1963-01-01", to = Sys.Date(), cache = TRUE)
 }
 \arguments{
 \item{series_codes}{Character vector of one or more BoE series codes.}
 
 \item{from}{Date or character (YYYY-MM-DD). Start date. Defaults to
-\code{"1960-01-01"}.}
+\code{"1963-01-01"}, the earliest date the Bank's database accepts.}
 
 \item{to}{Date or character (YYYY-MM-DD). End date. Defaults to today.}
 

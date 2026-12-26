@@ -2,8 +2,8 @@
 #'
 #' Downloads the Bank of England's published MPC voting record and
 #' returns it in long format. Each row is one (meeting, member) pair
-#' showing the rate the member voted for and whether that constituted
-#' a dissent from the committee's decision.
+#' showing the rate the member voted for, whether that was a vote to raise,
+#' hold or cut, and whether it was a dissent from the committee's decision.
 #'
 #' Coverage runs from the first MPC meeting in June 1997 through the
 #' most recent published minutes. Both current and past committee
@@ -17,13 +17,22 @@
 #'     \item{date}{Date. Meeting date.}
 #'     \item{member}{Character. MPC member name.}
 #'     \item{member_vote_pct}{Numeric. The Bank Rate the member voted
-#'       for (percent).}
+#'       for (percent). `NA` for 23 votes in 1998, see Details.}
+#'     \item{vote}{Character. `"increase"`, `"maintain"` or `"decrease"`,
+#'       relative to Bank Rate before the meeting.}
 #'     \item{decision_pct}{Numeric. The committee's decision (percent).}
 #'     \item{dissent}{Logical. `TRUE` if the member's vote differed from
 #'       the committee decision.}
 #'   }
 #'
 #' @details Requires the \pkg{readxl} package.
+#'
+#' For 23 votes between January and October 1998 the Bank records only that
+#' the member wanted an increase or a decrease, not the rate. These rows
+#' have `member_vote_pct = NA`. All count as dissents. Two of them, by Willem
+#' Buiter and DeAnne Julius on 8 October 1998, were for a decrease at a
+#' meeting that did cut the rate by 0.25 percentage points: they wanted a
+#' larger cut.
 #'
 #' @source <https://www.bankofengland.co.uk/monetary-policy>
 #'
@@ -66,7 +75,7 @@ boe_mpc_votes <- function(cache = TRUE) {
   } else {
     cli::cli_progress_step("Downloading MPC voting record from Bank of England")
     url <- mpcvoting_url()
-    boe_perform_download(url, cache_file, timeout = 60)
+    boe_perform_download(url, cache_file, timeout = 60, check = check_boe_zip)
   }
 
   parse_mpcvoting(cache_file)
@@ -80,24 +89,41 @@ mpcvoting_url <- function() {
 
 
 #' Parse the BoE MPC voting workbook
-#'
-#' Sheet "Bank Rate Decisions" lays out one row per meeting (from row
-#' 11 downwards) and one column per member (in row 3). Column 2 holds
-#' an Excel serial meeting date and column 3 holds the rate as a
-#' decimal (e.g. 0.04 for 4.00%).
-#'
 #' @noRd
 parse_mpcvoting <- function(path) {
   raw <- suppressMessages(readxl::read_excel(
     path, sheet = "Bank Rate Decisions", col_names = FALSE
   ))
-  raw <- as.data.frame(raw, stringsAsFactors = FALSE)
+  long <- tidy_mpcvoting(as.data.frame(raw, stringsAsFactors = FALSE))
 
+  cli::cli_progress_done()
+  new_boe_tbl(long, query = list(
+    series_codes  = "MPCVOTING_BANKRATE",
+    from          = min(long$date),
+    to            = max(long$date),
+    frequency     = "meeting",
+    function_name = "boe_mpc_votes"
+  ))
+}
+
+
+#' Reshape the voting sheet to one row per meeting and member
+#'
+#' Sheet "Bank Rate Decisions" lays out one row per meeting (from row
+#' 11 downwards) and one column per member (names in row 3). Column 2 holds
+#' an Excel serial meeting date and column 3 holds the rate as a
+#' decimal (e.g. 0.04 for 4.00%). Row 10 holds Bank Rate before the first
+#' meeting. A vote is a rate, or the word "Increase" or "Decrease" where the
+#' minutes did not give one.
+#'
+#' @noRd
+tidy_mpcvoting <- function(raw) {
   if (nrow(raw) < 11L || ncol(raw) < 4L) {
     cli::cli_abort("MPC voting sheet is too small to parse.")
   }
 
-  header  <- as.character(unlist(raw[3L, ]))
+  # Some names are split over two lines in the workbook.
+  header  <- trimws(gsub("\\s+", " ", as.character(unlist(raw[3L, ]))))
   is_name <- !is.na(header) &
              nzchar(header) &
              !header %in% c("Current members", "Past members")
@@ -108,6 +134,7 @@ parse_mpcvoting <- function(path) {
     cli::cli_abort("No MPC member names found on row 3 of the voting sheet.")
   }
 
+  start_rate <- suppressWarnings(as.numeric(raw[10L, 3L]))
   body    <- raw[11L:nrow(raw), , drop = FALSE]
   serials <- suppressWarnings(as.numeric(body[[2L]]))
   rates   <- suppressWarnings(as.numeric(body[[3L]]))
@@ -120,34 +147,40 @@ parse_mpcvoting <- function(path) {
     cli::cli_abort("No meeting rows found in the MPC voting sheet.")
   }
 
-  meeting_dates <- as.Date(serials, origin = "1899-12-30")
-  decision_pct  <- rates * 100
+  # The rate before each meeting is the previous meeting's decision.
+  ord     <- order(serials)
+  body    <- body[ord, , drop = FALSE]
+  serials <- serials[ord]
+  rates   <- rates[ord]
+  before  <- c(start_rate, utils::head(rates, -1L))
 
-  vote_mat <- suppressWarnings(matrix(
-    as.numeric(as.matrix(body[, member_cols, drop = FALSE])),
-    nrow = nrow(body),
-    ncol = length(member_cols)
-  )) * 100
-
-  long <- data.frame(
-    date            = rep(meeting_dates, times = ncol(vote_mat)),
-    member          = rep(member_names,  each  = nrow(vote_mat)),
-    member_vote_pct = as.numeric(vote_mat),
-    decision_pct    = rep(decision_pct,  times = ncol(vote_mat)),
-    stringsAsFactors = FALSE
-  )
-  long$dissent <- !is.na(long$member_vote_pct) &
-    abs(long$member_vote_pct - long$decision_pct) > 1e-6
-  long <- long[!is.na(long$member_vote_pct), , drop = FALSE]
+  parts <- lapply(seq_along(member_cols), function(k) {
+    cell  <- trimws(as.character(body[[member_cols[[k]]]]))
+    voted <- !is.na(cell) & nzchar(cell)
+    cell  <- cell[voted]
+    rate  <- suppressWarnings(as.numeric(cell))
+    word  <- match(tolower(cell), c("decrease", "increase"))
+    if (any(is.na(rate) & is.na(word))) {
+      cli::cli_abort(c(
+        "The MPC voting sheet has a vote this package cannot read.",
+        "x" = "{member_names[[k]]}: {.val {unique(cell[is.na(rate) & is.na(word)])}}"
+      ))
+    }
+    step <- ifelse(is.na(rate), c(-1, 1)[word],
+                   sign(round((rate - before[voted]) * 1e6)))
+    data.frame(
+      date            = as.Date(serials[voted], origin = "1899-12-30"),
+      member          = rep(member_names[[k]], length(cell)),
+      member_vote_pct = round(rate * 100, 6),
+      vote            = c("decrease", "maintain", "increase")[step + 2],
+      decision_pct    = round(rates[voted] * 100, 6),
+      # A direction was only recorded for members who were outvoted.
+      dissent         = is.na(rate) | abs(rate - rates[voted]) > 1e-8,
+      stringsAsFactors = FALSE
+    )
+  })
+  long <- do.call(rbind, parts)
   long <- long[order(long$date, long$member), , drop = FALSE]
   rownames(long) <- NULL
-
-  cli::cli_progress_done()
-  new_boe_tbl(long, query = list(
-    series_codes  = "MPCVOTING_BANKRATE",
-    from          = min(long$date),
-    to            = max(long$date),
-    frequency     = "meeting",
-    function_name = "boe_mpc_votes"
-  ))
+  long
 }

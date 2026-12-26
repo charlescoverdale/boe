@@ -91,14 +91,15 @@ ggplot(dissent_df, aes(x = date, y = pct)) +
 ### Hawkish vs dovish dissent
 
 Not all dissent is the same. Members can vote for a higher rate
-(hawkish dissent) or a lower rate (dovish dissent):
+(hawkish dissent) or a lower rate (dovish dissent). For 23 votes in 1998 the
+Bank recorded only the direction, so those use the `vote` column:
 
 ```{r hawk-dove, fig.height = 4.5}
 dissenters <- votes[votes$dissent, ]
-dissenters$direction <- ifelse(
-  dissenters$member_vote_pct > dissenters$decision_pct,
-  "Hawkish", "Dovish"
-)
+wanted_higher <- ifelse(is.na(dissenters$member_vote_pct),
+                        dissenters$vote == "increase",
+                        dissenters$member_vote_pct > dissenters$decision_pct)
+dissenters$direction <- ifelse(wanted_higher, "Hawkish", "Dovish")
 
 hawk_dove <- aggregate(
   member ~ date + direction,
@@ -161,15 +162,22 @@ series:
 
 ```{r mpr-fetch}
 mpr <- boe_mpr_forecasts()
-head(mpr)
+latest_pub <- max(mpr$date)
+
+# The latest report's central projections, without the past data that comes
+# before them or the scenarios published beside them.
+latest <- mpr[mpr$date == latest_pub & mpr$projection & is.na(mpr$scenario), ]
+head(latest)
 ```
+
+The databank holds every report's projections since 2004, and each path starts
+with past data. `projection` marks the quarters that were still a projection
+when the report came out.
 
 ### CPI inflation projection
 
 ```{r cpi-forecast, fig.height = 5}
-cpi <- mpr[mpr$series == "cpi_inflation", ]
-latest_pub <- max(cpi$date)
-cpi_latest <- cpi[cpi$date == latest_pub, ]
+cpi_latest <- latest[latest$series == "cpi_inflation", ]
 
 ggplot() +
   geom_hline(yintercept = 2.0, linetype = "dashed",
@@ -195,14 +203,14 @@ ggplot() +
 ### GDP growth projection
 
 ```{r gdp-forecast, fig.height = 5}
-gdp <- mpr[mpr$series == "gdp_growth", ]
-gdp_latest <- gdp[gdp$date == max(gdp$date), ]
+gdp_latest <- latest[latest$series == "gdp_growth", ]
 
 ggplot(gdp_latest, aes(x = horizon_date, y = value)) +
   geom_hline(yintercept = 0, linewidth = 0.3) +
   geom_col(fill = "#1A3A5C", alpha = 0.7, width = 60) +
   labs(title = "BoE GDP growth projection",
-       subtitle = paste("From the", format(max(gdp$date), "%B %Y"),
+       subtitle = paste("Four-quarter growth, from the",
+                        format(latest_pub, "%B %Y"),
                         "Monetary Policy Report"),
        x = NULL, y = "Per cent") +
   theme_minimal(base_size = 13) +

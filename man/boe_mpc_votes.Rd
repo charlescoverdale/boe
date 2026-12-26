@@ -19,7 +19,9 @@ A \code{boe_tbl} data frame with columns:
 \item{date}{Date. Meeting date.}
 \item{member}{Character. MPC member name.}
 \item{member_vote_pct}{Numeric. The Bank Rate the member voted
-for (percent).}
+for (percent). \code{NA} for 23 votes in 1998, see Details.}
+\item{vote}{Character. \code{"increase"}, \code{"maintain"} or \code{"decrease"},
+relative to Bank Rate before the meeting.}
 \item{decision_pct}{Numeric. The committee's decision (percent).}
 \item{dissent}{Logical. \code{TRUE} if the member's vote differed from
 the committee decision.}
@@ -28,8 +30,8 @@ the committee decision.}
 \description{
 Downloads the Bank of England's published MPC voting record and
 returns it in long format. Each row is one (meeting, member) pair
-showing the rate the member voted for and whether that constituted
-a dissent from the committee's decision.
+showing the rate the member voted for, whether that was a vote to raise,
+hold or cut, and whether it was a dissent from the committee's decision.
 }
 \details{
 Coverage runs from the first MPC meeting in June 1997 through the
@@ -37,6 +39,13 @@ most recent published minutes. Both current and past committee
 members are included.
 
 Requires the \pkg{readxl} package.
+
+For 23 votes between January and October 1998 the Bank records only that
+the member wanted an increase or a decrease, not the rate. These rows
+have \code{member_vote_pct = NA}. All count as dissents. Two of them, by Willem
+Buiter and DeAnne Julius on 8 October 1998, were for a decrease at a
+meeting that did cut the rate by 0.25 percentage points: they wanted a
+larger cut.
 }
 \examples{
 \donttest{

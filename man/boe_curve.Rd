@@ -49,7 +49,8 @@ TTL window (default \code{TRUE}).}
 A \code{boe_tbl} data frame with columns:
 \describe{
 \item{date}{Date. Observation date.}
-\item{maturity_years}{Numeric. Maturity in years.}
+\item{maturity_years}{Numeric. Maturity in years, as an exact
+number of months divided by 12.}
 \item{rate_pct}{Numeric. Yield or implied rate (percent).}
 }
 }
@@ -64,24 +65,39 @@ index swap (OIS), and the commercial bank liability curve (BLC).
 Each curve is published in two segments. The default
 \code{segment = "standard"} returns the full maturity spectrum in half-year
 steps (0.5 years out to 25 or 40). \code{segment = "short"} returns the
-short end of the curve in monthly steps (one month out to five years),
-which the Bank fits separately and which is the segment most relevant
-to near-term policy-rate and money-market analysis. The short end is
-available for every curve in the latest month, and historically wherever
-the BoE published it (e.g. OIS short-end data begins later than the OIS
-standard curve); periods without a short-end sheet are skipped.
+short end of the curve in monthly steps, which the Bank fits separately
+and which is the segment most relevant to near-term policy-rate and
+money-market analysis. It runs from one month to five years for the
+nominal, OIS and BLC curves, and from two years and one month to five
+years for the real and inflation curves. Periods without a short end are
+skipped.
+
+For 2009 to 2015 the Bank published the OIS curve in monthly steps out to
+five years and nothing longer. \code{segment = "short"} returns all of it and
+\code{segment = "standard"} its half-year steps, so the OIS standard curve
+stops at five years before 2016 and at 25 years after.
 
 By default (\code{from = NULL}, \code{to = NULL}, \code{frequency = "daily"}) returns
-the latest published month of daily data, matching the behaviour of
-earlier releases of this package. Setting \code{from}, \code{to}, or \code{frequency}
-switches to the BoE's full archive, which goes back to 1979 for nominal
-gilts, 1985 for real, 2000 for BLC, and 2009 for OIS.
+the latest published month of daily data. Setting \code{from}, \code{to}, or
+\code{frequency} switches to the BoE's full archive, which goes back to 1979
+for nominal gilts, 1985 for real and inflation, 1990 for BLC and 2009 for
+OIS. The archive ends at the last month-end, so daily requests that run
+past it also use the latest month's file. The Bank stopped publishing the
+BLC curve on 31 December 2021.
 
 Requires the \pkg{readxl} package. Data is published as Excel workbooks
 inside zip archives at
 \url{https://www.bankofengland.co.uk/statistics/yield-curves}. Each
 archive zip contains multiple per-period workbooks; this function
 concatenates them transparently.
+
+Rates are continuously compounded. A spot rate is the average of the
+forward rates up to that maturity, so the average forward rate between
+years \code{a} and \code{b} is \code{(b * spot_b - a * spot_a) / (b - a)}. The forward
+curve is the rate at a single horizon, not an average.
+
+Index-linked gilts pay the Retail Prices Index, so \code{"real"} is real in RPI
+terms and \code{"inflation"} is implied RPI inflation, not CPI.
 }
 \examples{
 \donttest{

@@ -38,6 +38,10 @@ previous rate, and the change in basis points. Holds (meetings where
 the rate was unchanged) are not included; for the full meeting-level
 record including holds, see \code{\link[=boe_mpc_votes]{boe_mpc_votes()}}.
 }
+\details{
+The date is the first day the Bank's daily series shows the new rate,
+which has been the day of the announcement for every change since 1997.
+}
 \examples{
 \donttest{
 op <- options(boe.cache_dir = tempdir())

@@ -2,9 +2,9 @@
 #
 # The BoE publishes one zip per (curve, frequency) combination at fixed URLs.
 # Each zip contains 3 Excel workbooks split by period (e.g. 1970-2015,
-# 2016-2024, 2025-present), each with the same internal layout. Older real
-# and OIS curves start later (real ~1985, OIS ~2009), so the archive zips
-# may contain only 2 workbooks for those.
+# 2016-2024, 2025-present). The layout is the same in all of them except the
+# OIS workbook for 2009 to 2015, which has no short-end sheets (see
+# parse_yield_excel_one()). Real starts in 1985, BLC in 1990, OIS in 2009.
 
 #' Yield-curve archive zip URLs (5 curves x 2 frequencies = 10 entries)
 #' @noRd
@@ -77,7 +77,7 @@ download_yield_archive <- function(curve, frequency,
     "Downloading {curve} {frequency} yield-curve archive from Bank of England"
   )
 
-  boe_perform_download(url, cache_file, timeout = 300)
+  boe_perform_download(url, cache_file, timeout = 300, check = check_boe_zip)
 
   list(path = cache_file, url = url)
 }

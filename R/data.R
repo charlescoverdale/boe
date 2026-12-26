@@ -14,7 +14,8 @@
 #'   \item{frequency}{Character. Native publication frequency
 #'     (`"daily"`, `"monthly"`, `"annual"`).}
 #'   \item{unit}{Character. Unit of measurement (`"percent"`,
-#'     `"millions_gbp"`, `"currency_per_gbp"`, `"index"`, `"count"`).}
+#'     `"millions_gbp"`, `"currency_per_gbp"`, `"currency_per_usd"`,
+#'     `"index"`, `"count"`).}
 #'   \item{start_date}{Date. Earliest available observation date.}
 #'   \item{seasonal_adjustment}{Character or `NA`. `"SA"`, `"NSA"`, or
 #'     `NA` if not applicable.}

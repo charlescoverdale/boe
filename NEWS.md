@@ -1,6 +1,86 @@
 # boe (development version)
 
-## Bug fixes
+An audit of every function against the Bank of England's own files found the
+faults below. The first five changed numbers in ordinary use, so results from
+earlier versions should be rerun.
+
+## Bug fixes that change results
+
+* `boe_exchange_rate("USD")`, the default, returned pounds per dollar instead
+  of dollars per pound: 0.7851 where the Bank gives 1.2737 on 23 December 2026.
+  It read `XUDLGBD` and now reads `XUDLUSS`. The Czech koruna, Hungarian
+  forint, Israeli shekel and Brazilian real came back per US dollar, which is
+  how the Bank publishes them. They are now converted to rates per pound, and
+  match the Bank's daily rates page.
+
+* Two different requests could share a cache file, so the second returned the
+  first one's data. `boe_sonia("2010-01-01", "2015-12-31", "monthly")` followed
+  by the same call for 2001 to 2024 returned 2010 to 2015 again. Cache files
+  are now named by the MD5 of the whole address. Files under the old names are
+  not read again, and `clear_cache()` removes them.
+
+* `boe_mpc_votes()` left out 23 votes from 1998, all of them dissents, because
+  the Bank recorded a direction and not a rate. They are now included, with
+  `member_vote_pct = NA`. A new `vote` column gives the direction of every
+  vote. Five names no longer carry a line break ("Andrew Haldane").
+
+* `boe_mpc_decisions()` left out a change on the first day of the range. With
+  its default dates it missed the MPC's first decision, on 6 June 1997.
+
+* `boe_curve(curve = "ois")` for 2009 to 2015 returned monthly steps for the
+  standard segment and nothing for the short one. Both segments are now right.
+  The standard curve stops at five years in that period, as the Bank's does.
+
+* `boe_curve()` with a `from` date stopped at the last month-end. It now runs
+  to the latest day published, and refreshes a cached archive that has fallen
+  a month behind.
+
+* `boe_curve(segment = "short")` returned maturities such as 4.9999998. They
+  are now whole months, so `maturity_years == 5` works.
+
+* `boe_mpr_forecasts()` failed for every report before November 2025. It now
+  reads them from the newest databank, which goes back to February 2004.
+  A new `projection` column separates projections from the past data that each
+  path starts with, following the shading in the Bank's workbook. The July
+  2026 report's central projections are dated July, like its scenarios, not
+  August.
+
+## Other bug fixes
+
+* Dates work in any locale. In Italian, eight months out of twelve were
+  dropped without a message, and in German or French the call failed.
+
+* Text dates must put the year first. `"01/02/2024"` was read as a date in the
+  year 1 and returned data from 1975; it is now an error.
+
+* `boe_get()` failed with its own default start date, because the Bank refuses
+  dates before 1963. The default is now 1963-01-01, and earlier dates are
+  moved up to it with a message.
+
+* A failed refresh no longer deletes the cached copy, and an error page sent
+  in place of data is no longer cached.
+
+* The Bank's own error message is passed on. "Access denied" used to be
+  reported as an invalid series code.
+
+* `boe_mpr_forecasts()` no longer says that a report does not exist, or moves
+  on to an older one, when the Bank's website cannot be reached.
+
+* A code with no data in the range, and values that are not numbers, now give
+  a warning. `boe_browse()` and `boe_search()` stop on an unknown category or
+  frequency.
+
+* `boe_series` has the right start date for every series, and shows which
+  exchange rates the Bank publishes per US dollar. `list_exchange_rates()` has
+  a new `quoted_per` column.
+
+* Help: the commercial bank liability curve runs from 1990 to 2021, rates are
+  continuously compounded, and the inflation curve is implied RPI inflation.
+
+* The yield curve vignette worked out 5y5y inflation from forward rates with a
+  formula for spot rates (3.30% where 2.95% was right on 17 December 2026),
+  set RPI inflation against the CPI target, and drew no line for Bank Rate.
+  The monetary policy vignette drew past data and scenarios as the forecast.
 
 * `clear_cache()` deletes only files that boe downloaded. If you had pointed
   `options(boe.cache_dir = )` at a folder that held your own work, it

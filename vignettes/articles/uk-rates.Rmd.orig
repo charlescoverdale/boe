@@ -432,13 +432,11 @@ returns them all, so the Bank's record can be laid over what happened.
 mpr <- boe_mpr_forecasts("cpi_inflation")
 
 # Past projections: one path per report, from the quarter of publication on
-vintages <- mpr[is.na(mpr$scenario), ]
-vintages <- vintages[vintages$horizon_date >=
-                       as.Date(cut(vintages$date, "quarter")), ]
+vintages <- mpr[is.na(mpr$scenario) & mpr$projection, ]
 
 # Outturns: the latest report's history, before its own quarter
 latest  <- mpr[mpr$scenario %in% "Memo: central projection", ]
-outturn <- latest[latest$horizon_date < as.Date(cut(latest$date, "quarter")), ]
+outturn <- latest[!latest$projection, ]
 outturn[which.max(outturn$value), c("horizon", "value")]
 ```
 

@@ -17,7 +17,8 @@ boe_exchange_rate(
 \arguments{
 \item{currency}{Character vector. One or more currency codes. Use
 \code{\link[=list_exchange_rates]{list_exchange_rates()}} to see all available currencies. Defaults to
-\code{"USD"}.}
+\code{"USD"}. \code{"ERI"} is the sterling effective exchange rate index, not a
+currency.}
 
 \item{from}{Date or character (YYYY-MM-DD). Start date. Defaults to
 \code{"1975-01-02"}.}
@@ -31,17 +32,28 @@ A data frame with columns:
 \describe{
 \item{date}{Date. Observation date.}
 \item{currency}{Character. Currency code (e.g. \code{"USD"}).}
-\item{rate}{Numeric. Units of foreign currency per GBP.}
+\item{rate}{Numeric. Units of foreign currency per GBP, so a higher
+number means a stronger pound. For \code{"ERI"}, the index (January
+2005 = 100).}
 }
 }
 \description{
 Downloads daily spot exchange rates for sterling against major currencies
-from the Bank of England. Most series available from January 1975.
+from the Bank of England, as units of foreign currency per pound. Eleven
+currencies are available from January 1975 and the rest from later dates
+(see \code{start_date} in \link{boe_series}).
+}
+\details{
+The Bank publishes the Czech koruna, Hungarian forint, Israeli shekel and
+Brazilian real against the US dollar only. For these four the function
+also downloads the dollar rate for the same day (\code{XUDLUSS}) and multiplies
+the two, which is how the Bank's own daily rates page gives them against
+sterling. Days without a dollar rate are left out.
 }
 \examples{
 \donttest{
 op <- options(boe.cache_dir = tempdir())
-# GBP/USD since 2020
+# US dollars per pound since 2020
 boe_exchange_rate("USD", from = "2020-01-01")
 
 # Multiple currencies

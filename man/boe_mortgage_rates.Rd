@@ -35,8 +35,10 @@ A data frame with columns:
 }
 \description{
 Downloads monthly quoted (advertised) mortgage rates from the Bank of
-England, including fixed-rate products and the standard variable rate
-(SVR). Available from January 1995.
+England: fixed-rate products at 75\% loan-to-value, and the revert-to rate
+that borrowers move to when a fix ends, which for most lenders is the
+standard variable rate (\code{"svr"}, series \code{IUMTLMV}). Available from January
+1995.
 }
 \examples{
 \donttest{

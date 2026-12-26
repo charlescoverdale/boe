@@ -39,7 +39,7 @@ test_that("resolve_mpr_release validates inputs", {
   expect_equal(resolve_mpr_release(month = "april", year = 2026L),
                list(month = "april", year = 2026L))
   expect_error(resolve_mpr_release(month = "smarch", year = 2026L), "month name")
-  expect_error(resolve_mpr_release(month = "february", year = 2018L), "2019")
+  expect_error(resolve_mpr_release(month = "february", year = 2003L), "2004")
   expect_error(resolve_mpr_release(month = "february", year = NULL), "both")
 })
 

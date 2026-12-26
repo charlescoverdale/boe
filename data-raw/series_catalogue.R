@@ -58,7 +58,7 @@ interest_rates <- data.frame(
 )
 
 fx_codes <- c(
-  "USD" = "XUDLGBD", "EUR" = "XUDLERS", "JPY" = "XUDLJYS", "CHF" = "XUDLSFS",
+  "USD" = "XUDLUSS", "EUR" = "XUDLERS", "JPY" = "XUDLJYS", "CHF" = "XUDLSFS",
   "AUD" = "XUDLADS", "CAD" = "XUDLCDS", "NZD" = "XUDLNDS", "SEK" = "XUDLSKS",
   "NOK" = "XUDLNKS", "DKK" = "XUDLDKS", "CNY" = "XUDLBK89", "INR" = "XUDLBK97",
   "HKD" = "XUDLHDS", "SGD" = "XUDLSGS", "KRW" = "XUDLBK93", "ZAR" = "XUDLZRS",
@@ -79,16 +79,34 @@ fx_descs <- c(
   "ERI" = "Sterling Effective Exchange Rate Index"
 )
 
+# The Bank prices these four against the US dollar, not sterling.
+# boe_exchange_rate() converts them.
+fx_per_usd <- c("CZK", "HUF", "ILS", "BRL")
+# First observation of each series in the database, read 2026-12-25.
+fx_start <- c(
+  "EUR" = "1999-01-04", "CNY" = "2005-04-27", "INR" = "2005-04-27",
+  "HKD" = "1977-01-04", "SGD" = "2000-01-04", "KRW" = "2005-04-27",
+  "TRY" = "2005-04-27", "PLN" = "2003-10-01", "CZK" = "2003-10-01",
+  "HUF" = "2003-10-01", "ILS" = "2005-04-01", "THB" = "2005-05-03",
+  "TWD" = "2000-01-04", "BRL" = "2011-08-01", "MYR" = "2005-04-27",
+  "ERI" = "1990-01-02"
+)
+fx_start <- fx_start[names(fx_codes)]
+fx_start[is.na(fx_start)] <- "1975-01-02"
+
 exchange_rates <- data.frame(
   code = unname(fx_codes),
-  title = paste0(
-    "GBP/", names(fx_codes), " spot rate (",
-    fx_descs[names(fx_codes)], ")"
+  title = ifelse(
+    names(fx_codes) == "ERI", "Sterling effective exchange rate index",
+    paste0(ifelse(names(fx_codes) %in% fx_per_usd, "USD/", "GBP/"),
+           names(fx_codes), " spot rate (", fx_descs[names(fx_codes)], ")")
   ),
   category = "exchange_rates",
   frequency = "daily",
-  unit = ifelse(names(fx_codes) == "ERI", "index", "currency_per_gbp"),
-  start_date = as.Date("1975-01-02"),
+  unit = ifelse(names(fx_codes) == "ERI", "index",
+                ifelse(names(fx_codes) %in% fx_per_usd,
+                       "currency_per_usd", "currency_per_gbp")),
+  start_date = as.Date(unname(fx_start)),
   seasonal_adjustment = NA_character_,
   helper = "boe_exchange_rate",
   stringsAsFactors = FALSE
