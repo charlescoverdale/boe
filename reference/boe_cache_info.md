@@ -50,7 +50,7 @@ can be overridden with `options(boe.cache_dir = ...)`.
 op <- options(boe.cache_dir = file.path(tempdir(), "boe"))
 boe_cache_info()
 #> BoE cache
-#> • Path: /tmp/RtmpZBJs79/boe
+#> • Path: /tmp/RtmpNVsbFd/boe
 #> • Files: 0
 #> • Size: 0 B
 options(op)

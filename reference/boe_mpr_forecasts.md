@@ -166,7 +166,7 @@ if (requireNamespace("readxl", quietly = TRUE)) {
   options(op)
 }
 #> ℹ Downloading November 2026 MPR archive
-#> ✔ Downloading November 2026 MPR archive [206ms]
+#> ✔ Downloading November 2026 MPR archive [146ms]
 #> 
 # }
 ```

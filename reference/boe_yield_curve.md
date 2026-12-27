@@ -83,9 +83,9 @@ op <- options(boe.cache_dir = tempdir())
 # 10-year nominal gilt yield since 2020
 boe_yield_curve(from = "2020-01-01", maturity = "10yr")
 #> ℹ Downloading from Bank of England
-#> ✔ Downloading from Bank of England [641ms]
+#> ✔ Downloading from Bank of England [1s]
 #> 
-#> # BoE [boe_yield_curve]: 1 series [IUDMNPY] · 1760 obs · 2020-01-01 to 2026-12-26 · freq=daily
+#> # BoE [boe_yield_curve]: 1 series [IUDMNPY] · 1760 obs · 2020-01-01 to 2026-12-27 · freq=daily
 #>            date maturity yield_pct
 #> 1    2020-01-02     10yr    0.8523
 #> 2    2020-01-03     10yr    0.8094
@@ -1851,9 +1851,12 @@ boe_yield_curve(from = "2020-01-01", maturity = "10yr")
 # Full nominal curve
 boe_yield_curve(from = "2020-01-01")
 #> ℹ Downloading from Bank of England
-#> ✔ Downloading from Bank of England [1.7s]
+#> Waiting 2s for throttling delay ■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■  
+#> ℹ Downloading from Bank of England
+
+#> ✔ Downloading from Bank of England [2s]
 #> 
-#> # BoE [boe_yield_curve]: 3 series [IUDSNPY,IUDMNPY,IUDLNPY] · 5280 obs · 2020-01-01 to 2026-12-26 · freq=daily
+#> # BoE [boe_yield_curve]: 3 series [IUDSNPY,IUDMNPY,IUDLNPY] · 5280 obs · 2020-01-01 to 2026-12-27 · freq=daily
 #>            date maturity yield_pct
 #> 1    2020-01-02      5yr    0.5519
 #> 2    2020-01-02     10yr    0.8523
@@ -7139,13 +7142,9 @@ boe_yield_curve(from = "2020-01-01")
 # Real yields
 boe_yield_curve(from = "2020-01-01", type = "real", measure = "zero_coupon")
 #> ℹ Downloading from Bank of England
-#> Waiting 2s for throttling delay ■■■■■■■■■■■■■■■                 
-#> Waiting 2s for throttling delay ■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■  
-#> ℹ Downloading from Bank of England
-
-#> ✔ Downloading from Bank of England [2.8s]
+#> ✔ Downloading from Bank of England [1.1s]
 #> 
-#> # BoE [boe_yield_curve]: 3 series [IUDSRZC,IUDMRZC,IUDLRZC] · 5280 obs · 2020-01-01 to 2026-12-26 · freq=daily
+#> # BoE [boe_yield_curve]: 3 series [IUDSRZC,IUDMRZC,IUDLRZC] · 5280 obs · 2020-01-01 to 2026-12-27 · freq=daily
 #>            date maturity yield_pct
 #> 1    2020-01-02      5yr   -2.4841
 #> 2    2020-01-02     10yr   -2.4368

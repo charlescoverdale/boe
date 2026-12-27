@@ -54,7 +54,8 @@
 </ul></div>
 <div class="section level3">
 <h3 id="other-bug-fixes-development-version">Other bug fixes<a class="anchor" aria-label="anchor" href="#other-bug-fixes-development-version"></a></h3>
-<ul><li><p>Dates work in any locale. In Italian, eight months out of twelve were dropped without a message, and in German or French the call failed.</p></li>
+<ul><li><p>If the Bank’s website asks for a wait of over 20 seconds, you get an error that says so. Before, R slept for as long as it asked, which could be an hour.</p></li>
+<li><p>Dates work in any locale. In Italian, eight months out of twelve were dropped without a message, and in German or French the call failed.</p></li>
 <li><p>Text dates must put the year first. <code>"01/02/2024"</code> was read as a date in the year 1 and returned data from 1975; it is now an error.</p></li>
 <li><p><code><a href="../reference/boe_get.html">boe_get()</a></code> failed with its own default start date, because the Bank refuses dates before 1963. The default is now 1963-01-01, and earlier dates are moved up to it with a message.</p></li>
 <li><p>A failed refresh no longer deletes the cached copy, and an error page sent in place of data is no longer cached.</p></li>

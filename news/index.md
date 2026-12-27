@@ -58,6 +58,10 @@ results from earlier versions should be rerun.
 
 ### Other bug fixes
 
+- If the Bank’s website asks for a wait of over 20 seconds, you get an
+  error that says so. Before, R slept for as long as it asked, which
+  could be an hour.
+
 - Dates work in any locale. In Italian, eight months out of twelve were
   dropped without a message, and in German or French the call failed.
 
