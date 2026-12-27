@@ -40,3 +40,10 @@ test_that("successful response returns the path", {
     path
   )
 })
+
+test_that("a wait of an hour is reported, not slept through", {
+  busy <- function(...) httr2::response(503L, headers = list(...))
+  expect_true(boe_worth_a_wait(busy()))
+  expect_true(boe_worth_a_wait(busy(`Retry-After` = "5")))
+  expect_false(boe_worth_a_wait(busy(`Retry-After` = "3600")))
+})

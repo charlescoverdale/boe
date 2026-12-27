@@ -231,7 +231,7 @@ boe_perform_download <- function(url, path, timeout = 60, throttle = FALSE,
   req <- req |>
     httr2::req_retry(
       max_tries    = 3,
-      is_transient = function(resp) httr2::resp_status(resp) %in% c(429L, 503L)
+      is_transient = boe_worth_a_wait
     ) |>
     httr2::req_timeout(timeout) |>
     httr2::req_error(is_error = function(resp) FALSE)
@@ -267,6 +267,16 @@ boe_perform_download <- function(url, path, timeout = 60, throttle = FALSE,
   }
 
   invisible(path)
+}
+
+#' Is a refusal worth waiting out?
+#'
+#' httr2 sleeps for as long as the server asks, which can be an hour. A wait of
+#' over 20 seconds is reported instead.
+#' @noRd
+boe_worth_a_wait <- function(resp) {
+  wait <- httr2::resp_retry_after(resp)
+  httr2::resp_status(resp) %in% c(429L, 503L) && (is.na(wait) || wait <= 20)
 }
 
 #' Stop unless a downloaded file is a zip archive

@@ -456,7 +456,7 @@ url_exists_boe <- function(url) {
       httr2::req_method("HEAD") |>
       httr2::req_retry(
         max_tries    = 3,
-        is_transient = function(resp) httr2::resp_status(resp) %in% c(429L, 503L)
+        is_transient = boe_worth_a_wait
       ) |>
       httr2::req_timeout(30) |>
       httr2::req_error(is_error = function(resp) FALSE) |>
