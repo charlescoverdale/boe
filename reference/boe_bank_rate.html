@@ -106,9 +106,9 @@ Policy Committee. Available as a daily series from January 1975.</p>
     <div class="sourceCode"><pre class="sourceCode r"><code><span class="r-in"><span><span class="co"># \donttest{</span></span></span>
 <span class="r-in"><span><span class="va">op</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/options.html" class="external-link">options</a></span><span class="op">(</span>boe.cache_dir <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/tempfile.html" class="external-link">tempdir</a></span><span class="op">(</span><span class="op">)</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="co"># Bank Rate since 2000</span></span></span>
-<span class="r-in"><span><span class="fu">boe_bank_rate</span><span class="op">(</span>from <span class="op">=</span> <span class="st">"2000-01-01"</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="kw"><a href="https://rdrr.io/r/base/try.html" class="external-link">try</a></span><span class="op">(</span><span class="fu">boe_bank_rate</span><span class="op">(</span>from <span class="op">=</span> <span class="st">"2000-01-01"</span><span class="op">)</span><span class="op">)</span></span></span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">ℹ</span> Downloading from Bank of England</span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BB00;">✔</span> Downloading from Bank of England <span style="color: #B2B2B2;">[256ms]</span></span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BB00;">✔</span> Downloading from Bank of England <span style="color: #B2B2B2;">[1.2s]</span></span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> # BoE [boe_bank_rate]: 1 series [IUDBEDR] · 6818 obs · 2000-01-01 to 2026-12-27 · freq=daily</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>            date rate_pct</span>
@@ -6932,9 +6932,9 @@ Policy Committee. Available as a daily series from January 1975.</p>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 6818 2026-12-23     4.00</span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># Monthly average</span></span></span>
-<span class="r-in"><span><span class="fu">boe_bank_rate</span><span class="op">(</span>from <span class="op">=</span> <span class="st">"2020-01-01"</span>, frequency <span class="op">=</span> <span class="st">"monthly"</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="kw"><a href="https://rdrr.io/r/base/try.html" class="external-link">try</a></span><span class="op">(</span><span class="fu">boe_bank_rate</span><span class="op">(</span>from <span class="op">=</span> <span class="st">"2020-01-01"</span>, frequency <span class="op">=</span> <span class="st">"monthly"</span><span class="op">)</span><span class="op">)</span></span></span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">ℹ</span> Downloading from Bank of England</span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BB00;">✔</span> Downloading from Bank of England <span style="color: #B2B2B2;">[37ms]</span></span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BB00;">✔</span> Downloading from Bank of England <span style="color: #B2B2B2;">[323ms]</span></span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> # BoE [boe_bank_rate]: 1 series [IUMABEDR] · 83 obs · 2020-01-01 to 2026-12-27 · freq=monthly</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>          date rate_pct</span>

@@ -81,9 +81,9 @@ Other interest rates:
 # \donttest{
 op <- options(boe.cache_dir = tempdir())
 # 10-year nominal gilt yield since 2020
-boe_yield_curve(from = "2020-01-01", maturity = "10yr")
+try(boe_yield_curve(from = "2020-01-01", maturity = "10yr"))
 #> ℹ Downloading from Bank of England
-#> ✔ Downloading from Bank of England [1s]
+#> ✔ Downloading from Bank of England [556ms]
 #> 
 #> # BoE [boe_yield_curve]: 1 series [IUDMNPY] · 1760 obs · 2020-01-01 to 2026-12-27 · freq=daily
 #>            date maturity yield_pct
@@ -1849,12 +1849,9 @@ boe_yield_curve(from = "2020-01-01", maturity = "10yr")
 #> 1760 2026-12-17     10yr    5.0000
 
 # Full nominal curve
-boe_yield_curve(from = "2020-01-01")
+try(boe_yield_curve(from = "2020-01-01"))
 #> ℹ Downloading from Bank of England
-#> Waiting 2s for throttling delay ■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■  
-#> ℹ Downloading from Bank of England
-
-#> ✔ Downloading from Bank of England [2s]
+#> ✔ Downloading from Bank of England [2.1s]
 #> 
 #> # BoE [boe_yield_curve]: 3 series [IUDSNPY,IUDMNPY,IUDLNPY] · 5280 obs · 2020-01-01 to 2026-12-27 · freq=daily
 #>            date maturity yield_pct
@@ -7140,9 +7137,9 @@ boe_yield_curve(from = "2020-01-01")
 #> 5280 2026-12-17     20yr    5.3978
 
 # Real yields
-boe_yield_curve(from = "2020-01-01", type = "real", measure = "zero_coupon")
+try(boe_yield_curve(from = "2020-01-01", type = "real", measure = "zero_coupon"))
 #> ℹ Downloading from Bank of England
-#> ✔ Downloading from Bank of England [1.1s]
+#> ✔ Downloading from Bank of England [1.6s]
 #> 
 #> # BoE [boe_yield_curve]: 3 series [IUDSRZC,IUDMRZC,IUDLRZC] · 5280 obs · 2020-01-01 to 2026-12-27 · freq=daily
 #>            date maturity yield_pct

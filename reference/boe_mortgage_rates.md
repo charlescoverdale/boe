@@ -69,9 +69,9 @@ Other credit and housing:
 # \donttest{
 op <- options(boe.cache_dir = tempdir())
 # All mortgage rate types since 2015
-boe_mortgage_rates(from = "2015-01-01")
+try(boe_mortgage_rates(from = "2015-01-01"))
 #> ℹ Downloading from Bank of England
-#> ✔ Downloading from Bank of England [2s]
+#> ✔ Downloading from Bank of England [492ms]
 #> 
 #> # BoE [boe_mortgage_rates]: 4 series [IUMBV34,IUMBV37,IUMBV42,IUMTLMV] · 572 obs · 2015-01-01 to 2026-12-27 · freq=monthly
 #>           date      type rate_pct
@@ -649,13 +649,9 @@ boe_mortgage_rates(from = "2015-01-01")
 #> 572 2026-11-30       svr     6.73
 
 # 2-year fixed only
-boe_mortgage_rates(type = "2yr_fixed", from = "2020-01-01")
+try(boe_mortgage_rates(type = "2yr_fixed", from = "2020-01-01"))
 #> ℹ Downloading from Bank of England
-#> Waiting 2s for throttling delay ■■■■■■■■■■■■■■■                 
-#> Waiting 2s for throttling delay ■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■  
-#> ℹ Downloading from Bank of England
-
-#> ✔ Downloading from Bank of England [2s]
+#> ✔ Downloading from Bank of England [402ms]
 #> 
 #> # BoE [boe_mortgage_rates]: 1 series [IUMBV34] · 83 obs · 2020-01-01 to 2026-12-27 · freq=monthly
 #>          date      type rate_pct

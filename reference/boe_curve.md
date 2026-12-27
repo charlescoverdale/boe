@@ -144,20 +144,24 @@ Other interest rates:
 if (requireNamespace("readxl", quietly = TRUE)) {
   op <- options(boe.cache_dir = tempdir())
   # Latest nominal spot curve at all maturities (default behaviour)
-  curve <- boe_curve(curve = "nominal", measure = "spot")
-  head(curve)
+  try({
+    curve <- boe_curve(curve = "nominal", measure = "spot")
+    head(curve)
+  })
 
   # Short end of the nominal forward curve (monthly steps to 5 years)
-  se <- boe_curve(curve = "nominal", measure = "forward",
-                  segment = "short")
-  range(se$maturity_years)
+  try({
+    se <- boe_curve(curve = "nominal", measure = "forward",
+                    segment = "short")
+    range(se$maturity_years)
+  })
   options(op)
 }
 #> ℹ Downloading yield curve archive from Bank of England
-#> ✔ Downloading yield curve archive from Bank of England [95ms]
+#> ✔ Downloading yield curve archive from Bank of England [186ms]
 #> 
 #> ℹ Using cached yield curve archive
-#> ✔ Using cached yield curve archive [5ms]
+#> ✔ Using cached yield curve archive [4ms]
 #> 
 # }
 

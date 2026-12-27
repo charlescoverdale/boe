@@ -85,9 +85,9 @@ Other credit and housing:
 ``` r
 # \donttest{
 op <- options(boe.cache_dir = tempdir())
-boe_consumer_credit(from = "2015-01-01")
+try(boe_consumer_credit(from = "2015-01-01"))
 #> ℹ Downloading from Bank of England
-#> ✔ Downloading from Bank of England [66ms]
+#> ✔ Downloading from Bank of England [792ms]
 #> 
 #> # BoE [boe_consumer_credit]: 3 series [LPMBI2O,LPMVZRJ,LPMB4TS] · 426 obs · 2015-01-01 to 2026-12-27 · freq=monthly
 #>           date        type amount_gbp_m

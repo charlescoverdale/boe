@@ -78,12 +78,9 @@ Other monetary policy:
 # \donttest{
 op <- options(boe.cache_dir = tempdir())
 # All MPC decisions since the global financial crisis
-boe_mpc_decisions(from = "2007-01-01")
+try(boe_mpc_decisions(from = "2007-01-01"))
 #> ℹ Downloading from Bank of England
-#> Waiting 2s for throttling delay ■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■  
-#> ℹ Downloading from Bank of England
-
-#> ✔ Downloading from Bank of England [2s]
+#> ✔ Downloading from Bank of England [2.7s]
 #> 
 #> # BoE [boe_mpc_decisions]: 1 series [IUDBEDR] · 38 obs · 2007-01-01 to 2026-12-27 · freq=decision
 #>          date new_rate_pct prev_rate_pct change_bps direction
@@ -127,12 +124,9 @@ boe_mpc_decisions(from = "2007-01-01")
 #> 38 2026-11-05         4.00          3.75         25      hike
 
 # Just decisions in 2024 to date
-boe_mpc_decisions(from = "2024-01-01")
+try(boe_mpc_decisions(from = "2024-01-01"))
 #> ℹ Downloading from Bank of England
-#> Waiting 2s for throttling delay ■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■  
-#> ℹ Downloading from Bank of England
-
-#> ✔ Downloading from Bank of England [2s]
+#> ✔ Downloading from Bank of England [1.4s]
 #> 
 #> # BoE [boe_mpc_decisions]: 1 series [IUDBEDR] · 7 obs · 2024-01-01 to 2026-12-27 · freq=decision
 #>         date new_rate_pct prev_rate_pct change_bps direction

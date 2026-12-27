@@ -30,11 +30,13 @@ print(x, ...)
 ``` r
 # \donttest{
 op <- options(boe.cache_dir = tempdir())
-x <- boe_bank_rate(from = "2020-01-01", frequency = "monthly")
+try({
+  x <- boe_bank_rate(from = "2020-01-01", frequency = "monthly")
+  print(x)
+})
 #> ℹ Using cached data
-#> ✔ Using cached data [4ms]
+#> ✔ Using cached data [5ms]
 #> 
-print(x)
 #> # BoE [boe_bank_rate]: 1 series [IUMABEDR] · 83 obs · 2020-01-01 to 2026-12-27 · freq=monthly
 #>          date rate_pct
 #> 1  2020-01-31   0.7500

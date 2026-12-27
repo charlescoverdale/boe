@@ -160,13 +160,15 @@ if (requireNamespace("readxl", quietly = TRUE)) {
 
   # Latest CPI inflation projections. In the scenario-based format
   # this returns one path per scenario (see the `scenario` column).
-  cpi <- boe_mpr_forecasts(series = "cpi_inflation")
-  head(cpi)
+  try({
+    cpi <- boe_mpr_forecasts(series = "cpi_inflation")
+    head(cpi)
+  })
 
   options(op)
 }
 #> ℹ Downloading November 2026 MPR archive
-#> ✔ Downloading November 2026 MPR archive [146ms]
+#> ✔ Downloading November 2026 MPR archive [295ms]
 #> 
 # }
 ```

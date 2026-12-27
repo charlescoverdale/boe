@@ -69,7 +69,7 @@ Other data access:
 # \donttest{
 op <- options(boe.cache_dir = tempdir())
 # Bank Rate since 2000
-boe_get("IUDBEDR", from = "2000-01-01")
+try(boe_get("IUDBEDR", from = "2000-01-01"))
 #> ℹ Using cached data
 #> ✔ Using cached data [5ms]
 #> 
@@ -6895,9 +6895,9 @@ boe_get("IUDBEDR", from = "2000-01-01")
 #> 6818 2026-12-23 IUDBEDR  4.00
 
 # Multiple series
-boe_get(c("IUDBEDR", "IUDSOIA"), from = "2020-01-01")
+try(boe_get(c("IUDBEDR", "IUDSOIA"), from = "2020-01-01"))
 #> ℹ Downloading from Bank of England
-#> ✔ Downloading from Bank of England [39ms]
+#> ✔ Downloading from Bank of England [678ms]
 #> 
 #> # BoE [boe_get]: 2 series [IUDBEDR,IUDSOIA] · 3527 obs · 2020-01-01 to 2026-12-27
 #>            date    code  value

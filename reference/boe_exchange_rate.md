@@ -79,9 +79,9 @@ Other exchange rates:
 # \donttest{
 op <- options(boe.cache_dir = tempdir())
 # US dollars per pound since 2020
-boe_exchange_rate("USD", from = "2020-01-01")
+try(boe_exchange_rate("USD", from = "2020-01-01"))
 #> ℹ Downloading from Bank of England
-#> ✔ Downloading from Bank of England [40ms]
+#> ✔ Downloading from Bank of England [509ms]
 #> 
 #> # BoE [boe_exchange_rate]: 1 series [XUDLUSS] · 1764 obs · 2020-01-01 to 2026-12-27 · freq=daily
 #>            date currency   rate
@@ -1851,9 +1851,9 @@ boe_exchange_rate("USD", from = "2020-01-01")
 #> 1764 2026-12-23      USD 1.2737
 
 # Multiple currencies
-boe_exchange_rate(c("USD", "EUR", "JPY"), from = "2020-01-01")
+try(boe_exchange_rate(c("USD", "EUR", "JPY"), from = "2020-01-01"))
 #> ℹ Downloading from Bank of England
-#> ✔ Downloading from Bank of England [47ms]
+#> ✔ Downloading from Bank of England [1.1s]
 #> 
 #> # BoE [boe_exchange_rate]: 3 series [XUDLUSS,XUDLERS,XUDLJYS] · 5292 obs · 2020-01-01 to 2026-12-27 · freq=daily
 #>            date currency     rate
