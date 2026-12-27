@@ -54,10 +54,10 @@ sterling. Days without a dollar rate are left out.
 \donttest{
 op <- options(boe.cache_dir = tempdir())
 # US dollars per pound since 2020
-boe_exchange_rate("USD", from = "2020-01-01")
+try(boe_exchange_rate("USD", from = "2020-01-01"))
 
 # Multiple currencies
-boe_exchange_rate(c("USD", "EUR", "JPY"), from = "2020-01-01")
+try(boe_exchange_rate(c("USD", "EUR", "JPY"), from = "2020-01-01"))
 options(op)
 }
 

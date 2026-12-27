@@ -30,13 +30,13 @@
 #' \donttest{
 #' op <- options(boe.cache_dir = tempdir())
 #' # 10-year nominal gilt yield since 2020
-#' boe_yield_curve(from = "2020-01-01", maturity = "10yr")
+#' try(boe_yield_curve(from = "2020-01-01", maturity = "10yr"))
 #'
 #' # Full nominal curve
-#' boe_yield_curve(from = "2020-01-01")
+#' try(boe_yield_curve(from = "2020-01-01"))
 #'
 #' # Real yields
-#' boe_yield_curve(from = "2020-01-01", type = "real", measure = "zero_coupon")
+#' try(boe_yield_curve(from = "2020-01-01", type = "real", measure = "zero_coupon"))
 #' options(op)
 #' }
 #'

@@ -28,9 +28,11 @@
 #' if (requireNamespace("readxl", quietly = TRUE)) {
 #'   op <- options(boe.cache_dir = tempdir())
 #'   # Latest month: wide panel at chosen pillar maturities
-#'   panel <- boe_curve_panel(curve = "nominal", measure = "spot",
-#'                            maturities = c(2, 5, 10, 20))
-#'   head(panel)
+#'   try({
+#'     panel <- boe_curve_panel(curve = "nominal", measure = "spot",
+#'                              maturities = c(2, 5, 10, 20))
+#'     head(panel)
+#'   })
 #'   options(op)
 #' }
 #' }

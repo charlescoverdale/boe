@@ -122,8 +122,10 @@ if (requireNamespace("readxl", quietly = TRUE)) {
 
   # Latest CPI inflation projections. In the scenario-based format
   # this returns one path per scenario (see the `scenario` column).
-  cpi <- boe_mpr_forecasts(series = "cpi_inflation")
-  head(cpi)
+  try({
+    cpi <- boe_mpr_forecasts(series = "cpi_inflation")
+    head(cpi)
+  })
 
   options(op)
 }

@@ -38,8 +38,10 @@ new_boe_tbl <- function(df, query = list()) {
 #' @examples
 #' \donttest{
 #' op <- options(boe.cache_dir = tempdir())
-#' x <- boe_bank_rate(from = "2020-01-01", frequency = "monthly")
-#' print(x)
+#' try({
+#'   x <- boe_bank_rate(from = "2020-01-01", frequency = "monthly")
+#'   print(x)
+#' })
 #' options(op)
 #' }
 #' @export

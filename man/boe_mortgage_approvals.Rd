@@ -40,7 +40,7 @@ Available from April 1993.
 \examples{
 \donttest{
 op <- options(boe.cache_dir = tempdir())
-boe_mortgage_approvals(from = "2015-01-01")
+try(boe_mortgage_approvals(from = "2015-01-01"))
 options(op)
 }
 

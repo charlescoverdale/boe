@@ -104,13 +104,17 @@ terms and \code{"inflation"} is implied RPI inflation, not CPI.
 if (requireNamespace("readxl", quietly = TRUE)) {
   op <- options(boe.cache_dir = tempdir())
   # Latest nominal spot curve at all maturities (default behaviour)
-  curve <- boe_curve(curve = "nominal", measure = "spot")
-  head(curve)
+  try({
+    curve <- boe_curve(curve = "nominal", measure = "spot")
+    head(curve)
+  })
 
   # Short end of the nominal forward curve (monthly steps to 5 years)
-  se <- boe_curve(curve = "nominal", measure = "forward",
-                  segment = "short")
-  range(se$maturity_years)
+  try({
+    se <- boe_curve(curve = "nominal", measure = "forward",
+                    segment = "short")
+    range(se$maturity_years)
+  })
   options(op)
 }
 }

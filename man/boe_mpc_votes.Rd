@@ -51,11 +51,13 @@ larger cut.
 \donttest{
 if (requireNamespace("readxl", quietly = TRUE)) {
   op <- options(boe.cache_dir = tempdir())
-  votes <- boe_mpc_votes()
+  try({
+    votes <- boe_mpc_votes()
 
-  # Recent dissents
-  recent <- subset(votes, dissent & date >= as.Date("2024-01-01"))
-  head(recent)
+    # Recent dissents
+    recent <- subset(votes, dissent & date >= as.Date("2024-01-01"))
+    head(recent)
+  })
 
   options(op)
 }

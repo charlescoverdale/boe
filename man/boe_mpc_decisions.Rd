@@ -46,10 +46,10 @@ which has been the day of the announcement for every change since 1997.
 \donttest{
 op <- options(boe.cache_dir = tempdir())
 # All MPC decisions since the global financial crisis
-boe_mpc_decisions(from = "2007-01-01")
+try(boe_mpc_decisions(from = "2007-01-01"))
 
 # Just decisions in 2024 to date
-boe_mpc_decisions(from = "2024-01-01")
+try(boe_mpc_decisions(from = "2024-01-01"))
 options(op)
 }
 

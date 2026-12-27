@@ -22,8 +22,10 @@ observation count, date range, frequency, and any vintage tag.
 \examples{
 \donttest{
 op <- options(boe.cache_dir = tempdir())
-x <- boe_bank_rate(from = "2020-01-01", frequency = "monthly")
-print(x)
+try({
+  x <- boe_bank_rate(from = "2020-01-01", frequency = "monthly")
+  print(x)
+})
 options(op)
 }
 }

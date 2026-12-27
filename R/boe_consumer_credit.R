@@ -39,7 +39,7 @@
 #' @examples
 #' \donttest{
 #' op <- options(boe.cache_dir = tempdir())
-#' boe_consumer_credit(from = "2015-01-01")
+#' try(boe_consumer_credit(from = "2015-01-01"))
 #' options(op)
 #' }
 #'

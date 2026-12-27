@@ -47,6 +47,10 @@ earlier versions should be rerun.
 
 ## Other bug fixes
 
+* The examples no longer stop with an error when the Bank's website is down or
+  has changed. They run in CRAN's extended checks, so one bad day there would
+  have put the package in breach of CRAN's policy on internet resources.
+
 * If the Bank's website asks for a wait of over 20 seconds, you get an error
   that says so. Before, R slept for as long as it asked, which could be an hour.
 
