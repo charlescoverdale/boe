@@ -1,33 +1,31 @@
 # boe
 
+**This package is experimental.** It reads files whose addresses and
+layouts change, so a function can stop working until the package is
+updated.
+
 Download interest rates, exchange rates, yield curves, votes and
 forecasts from the Bank of England into R.
 
-## Nine people set the price of money. Their data is free, if you can find it.
+## About the data
 
-Eight times a year, the nine members of the Bank of England’s Monetary
-Policy Committee vote on one number. Bank Rate then works its way into
-mortgages, savings accounts and government borrowing across the UK.
+The Bank of England sets the UK’s main interest rate, called Bank Rate.
+Its Monetary Policy Committee has nine members, who vote on the rate
+eight times a year. The Bank publishes how each of them voted, its
+forecasts, the yield curves it estimates, and a database with thousands
+of series on money and credit.
 
-The Bank, founded in 1694, publishes the evidence: what each member
-voted for, what it expects for inflation, what markets expect of it, and
-thousands of series on money and credit. But they are spread over its
-website, each with its own quirks:
+`boe` reads all of these:
 
-- **The database** knows series by code. Bank Rate is `IUDBEDR`, and a
-  two-year fixed mortgage is `IUMBV34`. Get one code wrong and it sends
-  a web page in place of the data
-- **Exchange rates** are not all the same way round. Most are per pound,
-  but the Czech koruna, Hungarian forint, Israeli shekel and Brazilian
-  real are per US dollar
-- **The yield curves** are Excel workbooks inside zip files, one for
-  each run of years
-- **The forecasts** are in a workbook that the Bank redesigned twice in
-  2026
+- Series from the database, with functions for the most used ones, so
+  that you don’t need their codes
+- Exchange rates. Most are quoted per pound, and a few per US dollar
+- Yield curves, which the Bank publishes as Excel workbooks inside zip
+  files
+- Votes and forecasts, which come as workbooks whose layout changes
 
-`boe` puts all of this behind a few functions. It finds the current
-file, checks that it is what it should be, saves it, and returns a data
-frame.
+Each function finds the current file, checks it, saves a copy and
+returns a data frame.
 
 ## How is this different from what already exists?
 
@@ -86,18 +84,12 @@ library(boe)
 
 fixed <- boe_mortgage_rates("2yr_fixed", from = "2015-01-01")
 bank  <- boe_bank_rate(from = "2015-01-01")
-
-par(mar = c(2.5, 4, 2.5, 1), las = 1, bty = "l")
-plot(bank$date, bank$rate_pct, type = "s", lwd = 2, col = "#1f4e79",
-     ylim = c(0, 8), yaxs = "i", xlab = "", ylab = "Per cent")
-lines(fixed$date, fixed$rate_pct, lwd = 2, col = "#c0504d")
-legend("topleft", c("Two-year fixed mortgage", "Bank Rate"), lwd = 2,
-       col = c("#c0504d", "#1f4e79"), bty = "n")
-title("Average advertised mortgage rate and Bank Rate", adj = 0, font.main = 1)
 ```
 
 ![Line chart of Bank Rate and the average advertised rate on a two-year
 fixed mortgage since 2015](reference/figures/README-mortgages-1.png)
+
+_(The code for the charts on this page is in [README.Rmd](https://github.com/charlescoverdale/boe/blob/main/README.Rmd).)
 
 Not closely. Between August and October 2022 the mortgage rate rose from
 3.60 to 5.99 per cent, while Bank Rate went from 1.75 to 2.25. Lenders

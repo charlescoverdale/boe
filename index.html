@@ -57,23 +57,20 @@
 </h1></div>
 <!-- badges: start -->
 
+<p><strong>This package is experimental.</strong> It reads files whose addresses and layouts change, so a function can stop working until the package is updated.</p>
 <p>Download interest rates, exchange rates, yield curves, votes and forecasts from the Bank of England into R.</p>
 <div class="section level2">
-<h2 id="nine-people-set-the-price-of-money-their-data-is-free-if-you-can-find-it">Nine people set the price of money. Their data is free, if you can find it.<a class="anchor" aria-label="anchor" href="#nine-people-set-the-price-of-money-their-data-is-free-if-you-can-find-it"></a>
+<h2 id="about-the-data">About the data<a class="anchor" aria-label="anchor" href="#about-the-data"></a>
 </h2>
-<p>Eight times a year, the nine members of the Bank of England’s Monetary Policy Committee vote on one number. Bank Rate then works its way into mortgages, savings accounts and government borrowing across the UK.</p>
-<p>The Bank, founded in 1694, publishes the evidence: what each member voted for, what it expects for inflation, what markets expect of it, and thousands of series on money and credit. But they are spread over its website, each with its own quirks:</p>
+<p>The Bank of England sets the UK’s main interest rate, called Bank Rate. Its Monetary Policy Committee has nine members, who vote on the rate eight times a year. The Bank publishes how each of them voted, its forecasts, the yield curves it estimates, and a database with thousands of series on money and credit.</p>
+<p><code>boe</code> reads all of these:</p>
 <ul>
-<li>
-<strong>The database</strong> knows series by code. Bank Rate is <code>IUDBEDR</code>, and a two-year fixed mortgage is <code>IUMBV34</code>. Get one code wrong and it sends a web page in place of the data</li>
-<li>
-<strong>Exchange rates</strong> are not all the same way round. Most are per pound, but the Czech koruna, Hungarian forint, Israeli shekel and Brazilian real are per US dollar</li>
-<li>
-<strong>The yield curves</strong> are Excel workbooks inside zip files, one for each run of years</li>
-<li>
-<strong>The forecasts</strong> are in a workbook that the Bank redesigned twice in 2026</li>
+<li>Series from the database, with functions for the most used ones, so that you don’t need their codes</li>
+<li>Exchange rates. Most are quoted per pound, and a few per US dollar</li>
+<li>Yield curves, which the Bank publishes as Excel workbooks inside zip files</li>
+<li>Votes and forecasts, which come as workbooks whose layout changes</li>
 </ul>
-<p><code>boe</code> puts all of this behind a few functions. It finds the current file, checks that it is what it should be, saves it, and returns a data frame.</p>
+<p>Each function finds the current file, checks it, saves a copy and returns a data frame.</p>
 </div>
 <div class="section level2">
 <h2 id="how-is-this-different-from-what-already-exists">How is this different from what already exists?<a class="anchor" aria-label="anchor" href="#how-is-this-different-from-what-already-exists"></a>
@@ -116,16 +113,9 @@
 <code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://charlescoverdale.github.io/boe/">boe</a></span><span class="op">)</span></span>
 <span></span>
 <span><span class="va">fixed</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/boe_mortgage_rates.html">boe_mortgage_rates</a></span><span class="op">(</span><span class="st">"2yr_fixed"</span>, from <span class="op">=</span> <span class="st">"2015-01-01"</span><span class="op">)</span></span>
-<span><span class="va">bank</span>  <span class="op">&lt;-</span> <span class="fu"><a href="reference/boe_bank_rate.html">boe_bank_rate</a></span><span class="op">(</span>from <span class="op">=</span> <span class="st">"2015-01-01"</span><span class="op">)</span></span>
-<span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/graphics/par.html" class="external-link">par</a></span><span class="op">(</span>mar <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">2.5</span>, <span class="fl">4</span>, <span class="fl">2.5</span>, <span class="fl">1</span><span class="op">)</span>, las <span class="op">=</span> <span class="fl">1</span>, bty <span class="op">=</span> <span class="st">"l"</span><span class="op">)</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">bank</span><span class="op">$</span><span class="va">date</span>, <span class="va">bank</span><span class="op">$</span><span class="va">rate_pct</span>, type <span class="op">=</span> <span class="st">"s"</span>, lwd <span class="op">=</span> <span class="fl">2</span>, col <span class="op">=</span> <span class="st">"#1f4e79"</span>,</span>
-<span>     ylim <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">8</span><span class="op">)</span>, yaxs <span class="op">=</span> <span class="st">"i"</span>, xlab <span class="op">=</span> <span class="st">""</span>, ylab <span class="op">=</span> <span class="st">"Per cent"</span><span class="op">)</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/graphics/lines.html" class="external-link">lines</a></span><span class="op">(</span><span class="va">fixed</span><span class="op">$</span><span class="va">date</span>, <span class="va">fixed</span><span class="op">$</span><span class="va">rate_pct</span>, lwd <span class="op">=</span> <span class="fl">2</span>, col <span class="op">=</span> <span class="st">"#c0504d"</span><span class="op">)</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/graphics/legend.html" class="external-link">legend</a></span><span class="op">(</span><span class="st">"topleft"</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"Two-year fixed mortgage"</span>, <span class="st">"Bank Rate"</span><span class="op">)</span>, lwd <span class="op">=</span> <span class="fl">2</span>,</span>
-<span>       col <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"#c0504d"</span>, <span class="st">"#1f4e79"</span><span class="op">)</span>, bty <span class="op">=</span> <span class="st">"n"</span><span class="op">)</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/graphics/title.html" class="external-link">title</a></span><span class="op">(</span><span class="st">"Average advertised mortgage rate and Bank Rate"</span>, adj <span class="op">=</span> <span class="fl">0</span>, font.main <span class="op">=</span> <span class="fl">1</span><span class="op">)</span></span></code></pre></div>
+<span><span class="va">bank</span>  <span class="op">&lt;-</span> <span class="fu"><a href="reference/boe_bank_rate.html">boe_bank_rate</a></span><span class="op">(</span>from <span class="op">=</span> <span class="st">"2015-01-01"</span><span class="op">)</span></span></code></pre></div>
 <p><img src="reference/figures/README-mortgages-1.png" alt="Line chart of Bank Rate and the average advertised rate on a two-year fixed mortgage since 2015" width="100%"></p>
+<p><sub>The code for the charts on this page is in <a href="https://github.com/charlescoverdale/boe/blob/main/README.Rmd" class="external-link">README.Rmd</a>.</sub></p>
 <p>Not closely. Between August and October 2022 the mortgage rate rose from 3.60 to 5.99 per cent, while Bank Rate went from 1.75 to 2.25. Lenders price a fixed rate on where they think Bank Rate is going.</p>
 </div>
 <div class="section level3">
@@ -478,6 +468,7 @@
 <li><a href="https://cran.r-project.org/package=boe" class="external-link"><img src="https://cranlogs.r-pkg.org/badges/boe" alt="CRAN downloads"></a></li>
 <li><a href="https://CRAN.R-project.org/package=boe" class="external-link"><img src="https://cranlogs.r-pkg.org/badges/grand-total/boe" alt="Total Downloads"></a></li>
 <li><a href="https://github.com/charlescoverdale/boe/actions/workflows/R-CMD-check.yaml" class="external-link"><img src="https://github.com/charlescoverdale/boe/actions/workflows/R-CMD-check.yaml/badge.svg" alt="R-CMD-check"></a></li>
+<li><a href="https://lifecycle.r-lib.org/articles/stages.html#experimental" class="external-link"><img src="https://img.shields.io/badge/lifecycle-experimental-orange.svg" alt="Lifecycle: experimental"></a></li>
 <li><a href="https://opensource.org/licenses/MIT" class="external-link"><img src="https://img.shields.io/badge/License-MIT-blue.svg" alt="License: MIT"></a></li>
 </ul>
 </div>

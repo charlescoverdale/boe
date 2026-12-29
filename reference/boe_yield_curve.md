@@ -92,7 +92,6 @@ Other interest rates:
 op <- options(boe.cache_dir = tempdir())
 try(boe_yield_curve(from = "2024-01-02", to = "2024-01-05"))
 #> Downloading from the Bank of England.
-#> Waiting 2s for throttling delay ■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■  
 #> # BoE [boe_yield_curve]: 3 series [IUDSNPY,IUDMNPY,IUDLNPY] · 12 obs · 2024-01-02 to 2024-01-05 · freq=daily
 #>          date maturity yield_pct
 #> 1  2024-01-02      5yr    3.4430
