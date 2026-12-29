@@ -3,6 +3,9 @@
 ```{r, include = FALSE}
 knitr::opts_chunk$set(collapse = TRUE, comment = "#>", message = FALSE, warning = FALSE, error = FALSE,
                       fig.path = "man/figures/README-", fig.width = 8, fig.height = 4.2, dpi = 150)
+# The style of the charts. Their code is in the chunks with echo = FALSE
+source(".github/chart-style.R")
+knitr::opts_chunk$set(dev = "ragg_png", dpi = 200, fig.width = 8, fig.height = 4.6)
 knitr::knit_hooks$set(plot = function(x, options) {
   sprintf('\n<img src="%s" alt="%s" width="100%%" />\n', x, options$fig.alt)
 })
@@ -21,23 +24,25 @@ stopifnot(tail(meetings, 1) == 8, meetings[["2025"]] == 8, sum(votes$date == las
 # boe
 
 <!-- badges: start -->
-[![CRAN status](https://www.r-pkg.org/badges/version/boe)](https://CRAN.R-project.org/package=boe) [![CRAN downloads](https://cranlogs.r-pkg.org/badges/boe)](https://cran.r-project.org/package=boe) [![Total Downloads](https://cranlogs.r-pkg.org/badges/grand-total/boe)](https://CRAN.R-project.org/package=boe) [![R-CMD-check](https://github.com/charlescoverdale/boe/actions/workflows/R-CMD-check.yaml/badge.svg)](https://github.com/charlescoverdale/boe/actions/workflows/R-CMD-check.yaml) [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](https://opensource.org/licenses/MIT)
+[![CRAN status](https://www.r-pkg.org/badges/version/boe)](https://CRAN.R-project.org/package=boe) [![CRAN downloads](https://cranlogs.r-pkg.org/badges/boe)](https://cran.r-project.org/package=boe) [![Total Downloads](https://cranlogs.r-pkg.org/badges/grand-total/boe)](https://CRAN.R-project.org/package=boe) [![R-CMD-check](https://github.com/charlescoverdale/boe/actions/workflows/R-CMD-check.yaml/badge.svg)](https://github.com/charlescoverdale/boe/actions/workflows/R-CMD-check.yaml) [![Lifecycle: experimental](https://img.shields.io/badge/lifecycle-experimental-orange.svg)](https://lifecycle.r-lib.org/articles/stages.html#experimental) [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](https://opensource.org/licenses/MIT)
 <!-- badges: end -->
+
+**This package is experimental.** It reads files whose addresses and layouts change, so a function can stop working until the package is updated.
 
 Download interest rates, exchange rates, yield curves, votes and forecasts from the Bank of England into R.
 
-## Nine people set the price of money. Their data is free, if you can find it.
+## About the data
 
-Eight times a year, the nine members of the Bank of England's Monetary Policy Committee vote on one number. Bank Rate then works its way into mortgages, savings accounts and government borrowing across the UK.
+The Bank of England sets the UK's main interest rate, called Bank Rate. Its Monetary Policy Committee has nine members, who vote on the rate eight times a year. The Bank publishes how each of them voted, its forecasts, the yield curves it estimates, and a database with thousands of series on money and credit.
 
-The Bank, founded in 1694, publishes the evidence: what each member voted for, what it expects for inflation, what markets expect of it, and thousands of series on money and credit. But they are spread over its website, each with its own quirks:
+`boe` reads all of these:
 
-- **The database** knows series by code. Bank Rate is `IUDBEDR`, and a two-year fixed mortgage is `IUMBV34`. Get one code wrong and it sends a web page in place of the data
-- **Exchange rates** are not all the same way round. Most are per pound, but the Czech koruna, Hungarian forint, Israeli shekel and Brazilian real are per US dollar
-- **The yield curves** are Excel workbooks inside zip files, one for each run of years
-- **The forecasts** are in a workbook that the Bank redesigned twice in 2026
+- Series from the database, with functions for the most used ones, so that you don't need their codes
+- Exchange rates. Most are quoted per pound, and a few per US dollar
+- Yield curves, which the Bank publishes as Excel workbooks inside zip files
+- Votes and forecasts, which come as workbooks whose layout changes
 
-`boe` puts all of this behind a few functions. It finds the current file, checks that it is what it should be, saves it, and returns a data frame.
+Each function finds the current file, checks it, saves a copy and returns a data frame.
 
 ## How is this different from what already exists?
 
@@ -78,20 +83,35 @@ Where are mortgage rates going? Each example adds a piece to the answer.
 
 ### 1. How closely do mortgages follow Bank Rate?
 
-```{r mortgages, fig.alt = "Line chart of Bank Rate and the average advertised rate on a two-year fixed mortgage since 2015"}
+```{r}
 library(boe)
 
 fixed <- boe_mortgage_rates("2yr_fixed", from = "2015-01-01")
 bank  <- boe_bank_rate(from = "2015-01-01")
-
-par(mar = c(2.5, 4, 2.5, 1), las = 1, bty = "l")
-plot(bank$date, bank$rate_pct, type = "s", lwd = 2, col = "#1f4e79",
-     ylim = c(0, 8), yaxs = "i", xlab = "", ylab = "Per cent")
-lines(fixed$date, fixed$rate_pct, lwd = 2, col = "#c0504d")
-legend("topleft", c("Two-year fixed mortgage", "Bank Rate"), lwd = 2,
-       col = c("#c0504d", "#1f4e79"), bty = "n")
-title("Average advertised mortgage rate and Bank Rate", adj = 0, font.main = 1)
 ```
+
+```{r mortgages, echo = FALSE, fig.cap = "", fig.alt = "Line chart of Bank Rate and the average advertised rate on a two-year fixed mortgage since 2015"}
+local({
+  now <- c(fixed = last(fixed$rate_pct), bank = last(bank$rate_pct))
+  edge <- max(fixed$date, bank$date)
+  steps <- rbind(bank[c("date", "rate_pct")], data.frame(date = edge, rate_pct = now[["bank"]]))
+  ggplot() +
+    geom_hline(yintercept = 0, colour = ink, linewidth = 0.4) +
+    geom_step(aes(date, rate_pct), steps, colour = blue, linewidth = 1) +
+    geom_line(aes(date, rate_pct), fixed, colour = red, linewidth = 1) +
+    tag(edge + 70, now[["fixed"]], sprintf("Two-year\nfixed mortgage\n%.1f%%", now[["fixed"]]), red) +
+    tag(edge + 70, now[["bank"]] - 0.3, sprintf("Bank Rate\n%.2f%%", now[["bank"]]), blue, vjust = 0.7) +
+    scale_y_continuous(breaks = 0:7, limits = c(0, 7), expand = c(0, 0)) +
+    scale_x_date(date_breaks = "2 years", date_labels = "%Y", expand = expansion(c(0.02, 0.01))) +
+    coord_cartesian(clip = "off") +
+    words("Mortgage rates ran ahead of Bank Rate in 2022",
+          "Bank Rate and the average advertised rate on a two-year fixed mortgage, per cent",
+          "Bank of England, series IUDBEDR and IUMBV34") +
+    theme_readme(right = 112)
+})
+```
+
+<sub>The code for the charts on this page is in [README.Rmd](https://github.com/charlescoverdale/boe/blob/main/README.Rmd).</sub>
 
 ```{r, include = FALSE}
 aug <- fixed$rate_pct[fixed$date == "2022-08-31"]; oct <- fixed$rate_pct[fixed$date == "2022-10-31"]
