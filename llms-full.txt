@@ -17,7 +17,7 @@ function with its signature, arguments, return value, and example.
 
 **Bank Rate**
 
-The interest rate set by the Monetary Policy Committee, for every working day since January 1975, or the average of each month. The database calls it the official Bank Rate.
+The Bank of England's official interest rate, for every working day since January 1975, or the average of each month. The Monetary Policy Committee has set it since June 1997. The database joins it to the official rates that came before, under other names.
 
 **Usage**
 
@@ -219,7 +219,7 @@ options(op)
 
 **M4, the money supply**
 
-How much money households and businesses hold, in notes and coins and in bank and building society accounts. Businesses include financial ones, other than banks and building societies. The amount outstanding at the end of each month, from June 1982.
+How much money households and businesses hold, in notes and coins and in bank and building society accounts. Businesses include financial ones, other than banks and building societies. The Bank's monthly Money and Credit release quotes a narrower measure, M4ex, which leaves out some financial firms, so the two do not match. The amount outstanding at the end of each month, from June 1982.
 
 **Usage**
 
@@ -346,7 +346,7 @@ boe_mpc_votes(cache = TRUE)
 
 A data frame with one row for each meeting and member:
 
-- `date`: Date of the meeting.
+- `date`: Date of the announcement. The meeting usually ended the day before.
 - `member`: Name.
 - `member_vote_pct`: The Bank Rate the member voted for (per cent).
 - `vote`: `"increase"`, `"maintain"` or `"decrease"`, compared with Bank Rate before the meeting.
@@ -460,7 +460,7 @@ boe_search(category = "exchange_rates")$option
 
 **SONIA, the overnight interest rate**
 
-The Sterling Overnight Index Average: what banks pay to borrow pounds overnight, and the benchmark for most sterling loans and swaps. It starts in January 1997.
+The Sterling Overnight Index Average: what banks pay to borrow pounds overnight, and the benchmark for most sterling loans and swaps. It starts in January 1997. On 23 April 2018 the Bank took over its calculation and widened the market it covers, so it is not quite the same rate before and after.
 
 **Usage**
 

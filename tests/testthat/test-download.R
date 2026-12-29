@@ -30,9 +30,16 @@ test_that("every function that downloads stops with a plain message if the site 
     expect_error(quiet(f()), "Could not get this from the Bank of England.*Could not resolve host.*internet connection")
     local_bank(list("bankofengland.co.uk" = page))
     expect_error(quiet(f()), "Could not get this from the Bank of England.*web page")
-    local_bank(list("bankofengland.co.uk" = "x"), status = 500L)
-    expect_error(quiet(f()), "HTTP 500")
+    local_bank(list("bankofengland.co.uk" = "x"), status = 403L)
+    expect_error(quiet(f()), "HTTP 403")
   }
+})
+
+test_that("an error that usually passes is tried again, but not one that asks for a long wait", {
+  # The database now and then answers a good request with a 500
+  for (status in c(429L, 500L, 502L, 503L, 504L)) expect_true(boe_worth_a_wait(httr2::response(status)))
+  expect_false(boe_worth_a_wait(httr2::response(404L)))
+  expect_false(boe_worth_a_wait(httr2::response(429L, headers = list(`Retry-After` = "3600"))))
 })
 
 test_that("an old copy is used with a warning that gives its date", {

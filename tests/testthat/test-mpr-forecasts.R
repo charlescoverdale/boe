@@ -52,7 +52,7 @@ test_that("a report from before the databank is read from the newest one", {
   x <- quiet(boe_mpr_forecasts("bank_rate", "november", 2022))
   expect_equal(unique(x$date), as.Date("2022-11-01"))
   expect_error(quiet(boe_mpr_forecasts("bank_rate", "october", 2022)), "that year came out in November 2022")
-  expect_error(quiet(boe_mpr_forecasts("output_gap", "november", 2022)), "no projections of \"output_gap\" for November 2022")
+  expect_error(quiet(boe_mpr_forecasts("output_gap", "november", 2022)), "no projections of \"output_gap\" for November 2022.*by year only")
 })
 
 test_that("the latest report is the newest one there is", {

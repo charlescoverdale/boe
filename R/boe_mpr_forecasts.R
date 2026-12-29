@@ -38,6 +38,8 @@ energy_prices,       ,              Energy prices,           0
 average_earnings,    ,              Average weekly earnings, 0
 world_export_prices, ,              World export prices,     0
 ")
+# Series whose central projections the workbook has by year only. They are not read.
+MPR_BY_YEAR <- c("output_gap", "energy_prices", "average_earnings")
 MPR_GROUPS <- c(central = "Central projections", scenario = "Quarterly scenario")
 MPR_HEADER <- c(central = "Date of publication", scenario = "Date")
 
@@ -63,11 +65,15 @@ MPR_NO_CENTRAL      <- as.Date("2026-04-01")  # reports with scenarios only
 #' path. For May 2013, three quarters differ by 0.1 from the table in the report.
 #'
 #' Four series come as scenarios only: `"output_gap"`, `"energy_prices"`,
-#' `"average_earnings"` and `"world_export_prices"`. Scenarios come from the report you
-#' ask for, not from earlier ones. The April 2026 report had scenarios and no central
-#' projection, so asking for it gives its scenarios alone.
+#' `"average_earnings"` (regular pay in the private sector) and `"world_export_prices"`.
+#' For the first three the Bank's workbook also has central projections by year, which
+#' this function does not read, because everything here is by quarter. Scenarios come
+#' from the report you ask for, not from earlier ones. The April 2026 report had
+#' scenarios and no central projection, so asking for it gives its scenarios alone. Its
+#' path for Bank Rate is in the workbooks of later reports: leave out `month` and `year`
+#' to get it.
 #'
-#' Each path starts with years of past data. `projection` tells them apart: it is
+#' Each path starts with years of past data, except Bank Rate. `projection` tells them apart: it is
 #' `TRUE` from the quarter of the report on, or from one quarter earlier for GDP and
 #' unemployment, whose data come out later. That is how the Bank shades its workbook.
 #'
@@ -152,7 +158,13 @@ boe_mpr_forecasts <- function(series = c("cpi_inflation", "gdp_growth", "gdp_lev
     same_year <- sort(dates[format(dates, "%Y") == format(report, "%Y")])
     say <- if (is.null(out)) cli::cli_abort else cli::cli_warn
     say(c(
-      "The Bank of England has no projections of {.val {absent}} for {month_year(report)}.",
+      "This function has no projections of {.val {absent}} for {month_year(report)}.",
+      "i" = if (any(MPR_BY_YEAR %in% absent)) {
+        "The Bank's workbook has projections of {.val {intersect(MPR_BY_YEAR, absent)}} by year only, and this function reads quarters."
+      },
+      "i" = if (report %in% MPR_NO_CENTRAL && "bank_rate" %in% absent) {
+        "The path of Bank Rate in this report is in later workbooks: leave out {.arg month} and {.arg year} to get it."
+      },
       "i" = if (is.null(out) && length(same_year) > 0L && !report %in% dates) {
         "The reports of that year came out in {month_year(same_year)}."
       } else {

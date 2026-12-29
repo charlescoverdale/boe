@@ -16,7 +16,7 @@ downloads again.}
 \value{
 A data frame with one row for each meeting and member:
 \describe{
-\item{date}{Date of the meeting.}
+\item{date}{Date of the announcement. The meeting usually ended the day before.}
 \item{member}{Name.}
 \item{member_vote_pct}{The Bank Rate the member voted for (per cent).}
 \item{vote}{\code{"increase"}, \code{"maintain"} or \code{"decrease"}, compared with Bank Rate

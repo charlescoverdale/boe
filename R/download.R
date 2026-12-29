@@ -95,7 +95,7 @@ boe_request <- function(url, path) {
 # httr2 sleeps for as long as the server asks, which can be an hour.
 boe_worth_a_wait <- function(resp) {
   wait <- httr2::resp_retry_after(resp)
-  httr2::resp_status(resp) %in% c(429L, 502L, 503L, 504L) && (is.na(wait) || wait <= 20)
+  httr2::resp_status(resp) %in% c(429L, 500L, 502L, 503L, 504L) && (is.na(wait) || wait <= 20)
 }
 
 # Excel workbooks are zip files too. Listing one needs its last bytes, so this

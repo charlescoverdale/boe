@@ -71,7 +71,9 @@ YIELD_OIS_EARLY <- "2009 to 2015"
 #' adds the missing days in January.
 #'
 #' Index-linked gilts pay the Retail Prices Index, so `"real"` and `"inflation"` are
-#' about RPI inflation, not CPI.
+#' about RPI inflation, not CPI. In February 2030 the RPI is due to take on the methods
+#' and data of the CPIH, so maturities on either side of that date are about different
+#' measures. The Bank says that this is likely to affect the curve around that point.
 #'
 #' @param curve One of the names in the table.
 #' @param measure `"spot"` or `"forward"`.

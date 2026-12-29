@@ -78,7 +78,9 @@ basis points on average. It publishes no curves over Christmas and New Year, and
 adds the missing days in January.
 
 Index-linked gilts pay the Retail Prices Index, so \code{"real"} and \code{"inflation"} are
-about RPI inflation, not CPI.
+about RPI inflation, not CPI. In February 2030 the RPI is due to take on the methods
+and data of the CPIH, so maturities on either side of that date are about different
+measures. The Bank says that this is likely to affect the curve around that point.
 }
 \examples{
 \dontshow{if (requireNamespace("readxl", quietly = TRUE)) withAutoprint(\{ # examplesIf}

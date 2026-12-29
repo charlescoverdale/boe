@@ -58,11 +58,15 @@ stay at 0.5 per cent, but the Bank's workbook, and so this function, has the mar
 path. For May 2013, three quarters differ by 0.1 from the table in the report.
 
 Four series come as scenarios only: \code{"output_gap"}, \code{"energy_prices"},
-\code{"average_earnings"} and \code{"world_export_prices"}. Scenarios come from the report you
-ask for, not from earlier ones. The April 2026 report had scenarios and no central
-projection, so asking for it gives its scenarios alone.
+\code{"average_earnings"} (regular pay in the private sector) and \code{"world_export_prices"}.
+For the first three the Bank's workbook also has central projections by year, which
+this function does not read, because everything here is by quarter. Scenarios come
+from the report you ask for, not from earlier ones. The April 2026 report had
+scenarios and no central projection, so asking for it gives its scenarios alone. Its
+path for Bank Rate is in the workbooks of later reports: leave out \code{month} and \code{year}
+to get it.
 
-Each path starts with years of past data. \code{projection} tells them apart: it is
+Each path starts with years of past data, except Bank Rate. \code{projection} tells them apart: it is
 \code{TRUE} from the quarter of the report on, or from one quarter earlier for GDP and
 unemployment, whose data come out later. That is how the Bank shades its workbook.
 

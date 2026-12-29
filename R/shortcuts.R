@@ -26,9 +26,10 @@ shortcut <- function(helper, options, value, from, to, cache, label = NULL) {
 
 #' Bank Rate
 #'
-#' The interest rate set by the Monetary Policy Committee, for every working day
-#' since January 1975, or the average of each month. The database calls it the
-#' official Bank Rate.
+#' The Bank of England's official interest rate, for every working day since January
+#' 1975, or the average of each month. The Monetary Policy Committee has set it since
+#' June 1997. The database joins it to the official rates that came before, under
+#' other names.
 #'
 #' @param from,to First and last date, as a `Date` or as text with the year first
 #'   (`"2020-01-31"`).
@@ -56,7 +57,8 @@ boe_bank_rate <- function(from = "1975-01-02", to = Sys.Date(),
 #'
 #' The Sterling Overnight Index Average: what banks pay to borrow pounds
 #' overnight, and the benchmark for most sterling loans and swaps. It starts in
-#' January 1997.
+#' January 1997. On 23 April 2018 the Bank took over its calculation and widened the
+#' market it covers, so it is not quite the same rate before and after.
 #'
 #' @param frequency `"daily"`, or `"monthly"` or `"annual"` for averages.
 #' @inheritParams boe_bank_rate
@@ -88,8 +90,8 @@ boe_sonia <- function(from = "1997-01-02", to = Sys.Date(),
 #' The Bank publishes the Czech koruna, Hungarian forint, Israeli shekel and
 #' Brazilian real against the US dollar only. For these, the rate is multiplied by
 #' that day's dollars per pound. This agrees with the Bank's own daily rates page to
-#' the last decimal place or one unit of it (the page leaves out the real). Days
-#' without a dollar rate are left out.
+#' within 0.01 per cent (the page leaves out the real). Days without a dollar rate are
+#' left out.
 #'
 #' @param currency One or more three-letter codes, such as `"USD"` or
 #'   `c("EUR", "JPY")`. `"ERI"` is the sterling effective exchange rate index.
@@ -134,10 +136,18 @@ boe_exchange_rate <- function(currency = "USD", from = "1975-01-02", to = Sys.Da
 #' yields are continuously compounded. Par yields are for bonds that pay interest
 #' twice a year.
 #'
-#' On eleven days the database repeats zero-coupon yields of an earlier day, for some or
-#' all maturities. Ten are from April to June 2019. The other is 28 November 2022, when
-#' its real yields are more than one percentage point too high. The Bank's curve files,
-#' which [boe_curve()] reads, are right on those days.
+#' @section Days that are wrong in the database:
+#' On some days the database repeats all the yields of an earlier day, to the fourth
+#' decimal place. For par yields that is 29 days since 2006, up to December 2026: on 19
+#' June 2026 they had in fact risen by 0.10 percentage points. For zero-coupon yields it
+#' is ten days from April to June 2019 and, for real ones, 28 November 2022, when they
+#' are more than one percentage point too high. If you ask for all three maturities, a
+#' message says how many such days there are.
+#'
+#' Single yields are out on other days, most of them in 2006 to 2009, 2012 and 2013,
+#' and usually by less than 0.05 points. The five-year zero-coupon yield for 12 September 2003 is 0.42 points too high.
+#' The Bank's curve files, which [boe_curve()] reads, have none of this. Use them for
+#' anything that depends on changes from day to day.
 #'
 #' @param maturity One or more of `"5yr"`, `"10yr"` and `"20yr"`.
 #' @param type `"nominal"`, or `"real"` for index-linked gilts.
@@ -173,7 +183,25 @@ boe_yield_curve <- function(from = "2000-01-01", to = Sys.Date(),
   out$maturity <- sub(".* ", "", out$maturity)
   out <- out[order(out$date, match(out$maturity, maturity)), ]
   rownames(out) <- NULL
+  if (length(maturity) == 3L) say_repeated_days(out)
   out
+}
+
+# Three yields that all equal those of an earlier day, to four decimal places, are the
+# database's mistake and not chance. Copies seen so far are of a day up to 44 before.
+repeated_days <- function(x) {
+  key <- tapply(sprintf("%.4f", x$yield_pct), x$date, paste, collapse = " ")
+  key <- key[tabulate(match(x$date, unique(x$date))) == 3L]
+  same <- vapply(seq_along(key), function(i) key[[i]] %in% key[seq(max(1L, i - 60L), length.out = min(i - 1L, 60L))], NA)
+  as.Date(names(key)[same])
+}
+
+say_repeated_days <- function(x) {
+  days <- repeated_days(x)
+  if (length(days) > 0L) {
+    cli::cli_inform(c("!" = "On {length(days)} of these days, the last {format(max(days))}, the Bank's database repeats all the yields of an earlier day.",
+                      "i" = "{.fn boe_curve} reads files that are right on those days."))
+  }
 }
 
 
@@ -241,7 +269,8 @@ boe_mortgage_approvals <- function(from = "1993-04-01", to = Sys.Date(),
 #'
 #' How much money households and businesses hold, in notes and coins and in bank
 #' and building society accounts. Businesses include financial ones, other than banks
-#' and building societies. The amount outstanding at the end of each month, from June
+#' and building societies. The Bank's monthly Money and Credit release quotes a narrower
+#' measure, M4ex, which leaves out some financial firms, so the two do not match. The amount outstanding at the end of each month, from June
 #' 1982.
 #'
 #' @inheritParams boe_mortgage_approvals

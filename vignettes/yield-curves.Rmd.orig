@@ -107,9 +107,11 @@ plot(ahead$date, ahead$rate, type = "l", lwd = 2, col = "#c0504d",
 title("RPI inflation that markets price in, five to ten years ahead", adj = 0, font.main = 1)
 ```
 
-Two cautions. This is RPI inflation, which has usually been higher than CPI
-inflation, so don't hold it against the Bank's 2 per cent target. And it is not a
-pure forecast: investors may pay more for protection against inflation.
+Three cautions. This is RPI inflation, which has usually been higher than CPI
+inflation, so don't hold it against the Bank's 2 per cent target. In February 2030 the
+RPI is due to take on the methods and data of the CPIH, and the newest figures here are
+about the years after that, so the gap of the past no longer applies to them. And it is
+not a pure forecast: investors may pay more for protection against inflation.
 
 Use spot rates in this sum. The forward curve gives the rate at one point in time,
 not an average over five years.
