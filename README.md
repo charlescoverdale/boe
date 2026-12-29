@@ -45,7 +45,9 @@ raw$DATE <- as.Date(raw$DATE, format = "%d %b %Y")    # fails if R is not in Eng
 fixed <- boe_mortgage_rates("2yr_fixed", from = "2015-01-01")
 ```
 
-[bbk](https://CRAN.R-project.org/package=bbk) by Maximilian Mücke reads the databases of more than twenty central banks, and [pdfetch](https://CRAN.R-project.org/package=pdfetch) by Abiel Reinhart covers eleven sources, from the US Federal Reserve to Eurostat. Both can fetch a Bank of England series if you know its code. Use them to compare countries. `boe` covers one central bank in more depth: common series by name, and the full yield curves, votes and forecasts, which are not in the database.
+[bbk](https://CRAN.R-project.org/package=bbk) by Maximilian Mücke reads the databases of more than twenty central banks, and [pdfetch](https://CRAN.R-project.org/package=pdfetch) by Abiel Reinhart covers eleven sources, from the US Federal Reserve to Eurostat. Both can fetch a Bank of England series if you know its code. Use them to compare countries.
+
+We built `boe` to cover one central bank in more depth. It has the common series by name, and also the full yield curves, the votes and the forecasts, which are not in the database.
 
 ## Installation
 
