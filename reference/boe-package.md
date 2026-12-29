@@ -1,11 +1,14 @@
-# boe: Download Data from the 'Bank of England' Statistical Database
+# boe: Download 'Bank of England' Data
 
-Provides functions to download and tidy statistical data published by
-the 'Bank of England' <https://www.bankofengland.co.uk>. Covers Bank
-Rate, 'SONIA', gilt yields, exchange rates, mortgage rates, mortgage
-approvals, consumer credit, and money supply. Series are fetched from
-the 'Bank of England Interactive Statistical Database' using its CSV
-endpoint. Data is cached locally between sessions.
+Downloads data published by the 'Bank of England'
+<https://www.bankofengland.co.uk> as data frames. Covers Bank Rate and
+'SONIA', exchange rates, gilt yields, mortgage rates and approvals,
+consumer credit and the money supply, and any other series in the Bank's
+database by its code. Also reads the fitted yield curves of Anderson and
+Sleath (2001)
+<https://www.bankofengland.co.uk/working-paper/2001/new-estimates-of-the-uk-real-and-nominal-yield-curves>,
+the votes of the Monetary Policy Committee, and the projections in the
+Monetary Policy Report. Downloads are saved and used again.
 
 ## See also
 

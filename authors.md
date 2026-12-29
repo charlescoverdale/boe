@@ -10,11 +10,11 @@
 Source:
 [`inst/CITATION`](https://github.com/charlescoverdale/boe/blob/main/inst/CITATION)
 
-Coverdale C (2026). *boe: Access Bank of England Data*. R package
+Coverdale C (2026). *boe: Download Bank of England Data*. R package
 version 0.4.1.9000, <https://github.com/charlescoverdale/boe>.
 
     @Manual{,
-      title = {boe: Access Bank of England Data},
+      title = {boe: Download Bank of England Data},
       author = {Charles Coverdale},
       year = {2026},
       note = {R package version 0.4.1.9000},

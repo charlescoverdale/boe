@@ -4,12 +4,12 @@
 <meta charset="UTF-8">
 <meta http-equiv="X-UA-Compatible" content="IE=edge">
 <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
-<title>Anderson-Sleath yield curves: latest and historical • boe</title>
+<title>UK yield curves, today and since 1970 • boe</title>
 <script src="../deps/jquery-3.6.0/jquery-3.6.0.min.js"></script><meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
 <link href="../deps/bootstrap-5.3.8/bootstrap.min.css" rel="stylesheet">
 <script src="../deps/bootstrap-5.3.8/bootstrap.bundle.min.js"></script><link href="../deps/font-awesome-6.5.2/css/all.min.css" rel="stylesheet">
 <link href="../deps/font-awesome-6.5.2/css/v4-shims.min.css" rel="stylesheet">
-<script src="../deps/headroom-0.11.0/headroom.min.js"></script><script src="../deps/headroom-0.11.0/jQuery.headroom.min.js"></script><script src="../deps/bootstrap-toc-1.0.1/bootstrap-toc.min.js"></script><script src="../deps/clipboard.js-2.0.11/clipboard.min.js"></script><script src="../deps/search-1.0.0/autocomplete.jquery.min.js"></script><script src="../deps/search-1.0.0/fuse.min.js"></script><script src="../deps/search-1.0.0/mark.min.js"></script><!-- pkgdown --><script src="../pkgdown.js"></script><meta property="og:title" content="Anderson-Sleath yield curves: latest and historical">
+<script src="../deps/headroom-0.11.0/headroom.min.js"></script><script src="../deps/headroom-0.11.0/jQuery.headroom.min.js"></script><script src="../deps/bootstrap-toc-1.0.1/bootstrap-toc.min.js"></script><script src="../deps/clipboard.js-2.0.11/clipboard.min.js"></script><script src="../deps/search-1.0.0/autocomplete.jquery.min.js"></script><script src="../deps/search-1.0.0/fuse.min.js"></script><script src="../deps/search-1.0.0/mark.min.js"></script><!-- pkgdown --><script src="../pkgdown.js"></script><meta property="og:title" content="UK yield curves, today and since 1970">
 </head>
 <body>
     <a href="#main" class="visually-hidden-focusable">Skip to contents</a>
@@ -28,13 +28,12 @@
 
     <div id="navbar" class="collapse navbar-collapse ms-3">
       <ul class="navbar-nav me-auto">
-<li class="nav-item"><a class="nav-link" href="../articles/boe.html">Get started</a></li>
 <li class="nav-item"><a class="nav-link" href="../reference/index.html">Reference</a></li>
 <li class="active nav-item dropdown">
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-articles" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Articles</button>
   <ul class="dropdown-menu" aria-labelledby="dropdown-articles">
-<li><hr class="dropdown-divider"></li>
-    <li><a class="dropdown-item" href="../articles/index.html">More articles...</a></li>
+<li><a class="dropdown-item" href="../articles/yield-curves.html">UK yield curves, today and since 1970</a></li>
+    <li><a class="dropdown-item" href="../articles/uk-rates.html">UK interest rates in five charts</a></li>
   </ul>
 </li>
 <li class="nav-item"><a class="nav-link" href="../news/index.html">Changelog</a></li>
@@ -57,7 +56,7 @@
 <div class="row">
   <main id="main" class="col-md-9"><div class="page-header">
 
-      <h1>Anderson-Sleath yield curves: latest and historical</h1>
+      <h1>UK yield curves, today and since 1970</h1>
             
       
       <small class="dont-index">Source: <a href="https://github.com/charlescoverdale/boe/blob/main/vignettes/yield-curves.Rmd" class="external-link"><code>vignettes/yield-curves.Rmd</code></a></small>
@@ -66,221 +65,173 @@
 
     
     
-<p>The Bank of England publishes daily fitted yield curves at all
-maturities using the Anderson and Sleath (2001) smoothing methodology.
-Five curves are produced: nominal gilt, real (index-linked) gilt,
-implied inflation, overnight index swap (OIS), and the commercial bank
-liability curve (BLC). Each is available in spot and
-instantaneous-forward form, and in two segments: the <em>standard</em>
-curve (half-year maturity steps out to 25 or 40 years) and the
-separately fitted <em>short end</em> (monthly steps out to five years),
-selected with <code>segment = "short"</code>.</p>
-<p>By default <code><a href="../reference/boe_curve.html">boe_curve()</a></code> returns the latest published
-month. With <code>from</code>, <code>to</code> or
-<code>frequency = "monthly"</code> it reads the Bank’s archive, which
-goes back to 1979 for nominal gilts. The results on this page were
-downloaded on 26 December 2026.</p>
+<p>A yield curve shows what it costs to borrow for one year, for five,
+for twenty. Every working day the Bank of England fits curves to the
+prices of government bonds and interest rate swaps, with the method of
+Anderson and Sleath (2001). <code><a href="../reference/boe_curve.html">boe_curve()</a></code> reads them.</p>
+<p>There are five curves: <code>"nominal"</code> and <code>"real"</code>
+for the two kinds of government bond, <code>"inflation"</code> for the
+gap between them, <code>"ois"</code> for overnight index swaps, and
+<code>"blc"</code> for the borrowing of commercial banks, which ended in
+2021. The results on this page were downloaded on 28 December 2026.</p>
 <div class="section level2">
-<h2 id="latest-published-month">Latest published month<a class="anchor" aria-label="anchor" href="#latest-published-month"></a>
+<h2 id="the-curve-on-one-day">The curve on one day<a class="anchor" aria-label="anchor" href="#the-curve-on-one-day"></a>
 </h2>
+<p>With no dates you get the current month so far, which is a small
+download.</p>
 <div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://charlescoverdale.github.io/boe/">boe</a></span><span class="op">)</span></span>
-<span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://ggplot2.tidyverse.org" class="external-link">ggplot2</a></span><span class="op">)</span></span>
 <span></span>
-<span><span class="va">latest</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/boe_curve.html">boe_curve</a></span><span class="op">(</span>curve <span class="op">=</span> <span class="st">"nominal"</span>, measure <span class="op">=</span> <span class="st">"spot"</span><span class="op">)</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/base/range.html" class="external-link">range</a></span><span class="op">(</span><span class="va">latest</span><span class="op">$</span><span class="va">date</span><span class="op">)</span></span>
-<span><span class="co">#&gt; [1] "2026-12-01" "2026-12-17"</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/base/range.html" class="external-link">range</a></span><span class="op">(</span><span class="va">latest</span><span class="op">$</span><span class="va">maturity_years</span><span class="op">)</span></span>
-<span><span class="co">#&gt; [1]  0.5 40.0</span></span></code></pre></div>
-<p><code><a href="../reference/boe_curve.html">boe_curve()</a></code> returns a long-format <code>boe_tbl</code>
-with one row per (date, maturity) pair. Provenance is attached as an
-attribute:</p>
+<span><span class="va">nominal</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/boe_curve.html">boe_curve</a></span><span class="op">(</span><span class="st">"nominal"</span><span class="op">)</span></span>
+<span><span class="va">real</span>    <span class="op">&lt;-</span> <span class="fu"><a href="../reference/boe_curve.html">boe_curve</a></span><span class="op">(</span><span class="st">"real"</span><span class="op">)</span></span>
+<span></span>
+<span><span class="va">today</span>  <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">max</a></span><span class="op">(</span><span class="va">nominal</span><span class="op">$</span><span class="va">date</span><span class="op">)</span></span>
+<span><span class="va">curves</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/merge.html" class="external-link">merge</a></span><span class="op">(</span><span class="va">nominal</span><span class="op">[</span><span class="va">nominal</span><span class="op">$</span><span class="va">date</span> <span class="op">==</span> <span class="va">today</span>, <span class="op">]</span>, <span class="va">real</span><span class="op">[</span><span class="va">real</span><span class="op">$</span><span class="va">date</span> <span class="op">==</span> <span class="va">today</span>, <span class="op">]</span>,</span>
+<span>                by <span class="op">=</span> <span class="st">"maturity_years"</span>, suffixes <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"_nominal"</span>, <span class="st">"_real"</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/subset.html" class="external-link">subset</a></span><span class="op">(</span><span class="va">curves</span>, <span class="va">maturity_years</span> <span class="op"><a href="https://rdrr.io/r/base/match.html" class="external-link">%in%</a></span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">5</span>, <span class="fl">10</span>, <span class="fl">20</span>, <span class="fl">30</span>, <span class="fl">40</span><span class="op">)</span>,</span>
+<span>       <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="va">maturity_years</span>, <span class="va">rate_pct_nominal</span>, <span class="va">rate_pct_real</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="co">#&gt;    maturity_years rate_pct_nominal rate_pct_real</span></span>
+<span><span class="co">#&gt; 6               5         4.650610      1.380755</span></span>
+<span><span class="co">#&gt; 16             10         5.040204      1.928035</span></span>
+<span><span class="co">#&gt; 36             20         5.608817      2.416379</span></span>
+<span><span class="co">#&gt; 56             30         5.647980      2.385744</span></span>
+<span><span class="co">#&gt; 76             40         5.309720      2.074792</span></span></code></pre></div>
 <div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/attr.html" class="external-link">attr</a></span><span class="op">(</span><span class="va">latest</span>, <span class="st">"boe_query"</span><span class="op">)</span><span class="op">$</span><span class="va">source</span></span>
-<span><span class="co">#&gt; [1] "latest"</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/base/attr.html" class="external-link">attr</a></span><span class="op">(</span><span class="va">latest</span>, <span class="st">"boe_query"</span><span class="op">)</span><span class="op">$</span><span class="va">series_codes</span></span>
-<span><span class="co">#&gt; [1] "AS_NOMINAL_SPOT"</span></span></code></pre></div>
+<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/graphics/par.html" class="external-link">par</a></span><span class="op">(</span>mar <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">4</span>, <span class="fl">4</span>, <span class="fl">2.5</span>, <span class="fl">5</span><span class="op">)</span>, las <span class="op">=</span> <span class="fl">1</span>, bty <span class="op">=</span> <span class="st">"l"</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/graphics/matplot.html" class="external-link">matplot</a></span><span class="op">(</span><span class="va">curves</span><span class="op">$</span><span class="va">maturity_years</span>, <span class="va">curves</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"rate_pct_nominal"</span>, <span class="st">"rate_pct_real"</span><span class="op">)</span><span class="op">]</span>,</span>
+<span>        type <span class="op">=</span> <span class="st">"l"</span>, lty <span class="op">=</span> <span class="fl">1</span>, lwd <span class="op">=</span> <span class="fl">2</span>, col <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"#1f4e79"</span>, <span class="st">"#c0504d"</span><span class="op">)</span>,</span>
+<span>        xlim <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">40</span><span class="op">)</span>, ylim <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">ceiling</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">max</a></span><span class="op">(</span><span class="va">curves</span><span class="op">$</span><span class="va">rate_pct_nominal</span><span class="op">)</span><span class="op">)</span><span class="op">)</span>,</span>
+<span>        xaxs <span class="op">=</span> <span class="st">"i"</span>, yaxs <span class="op">=</span> <span class="st">"i"</span>, xlab <span class="op">=</span> <span class="st">"Maturity in years"</span>, ylab <span class="op">=</span> <span class="st">"Per cent"</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/graphics/mtext.html" class="external-link">mtext</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"Nominal"</span>, <span class="st">"Real"</span><span class="op">)</span>, side <span class="op">=</span> <span class="fl">4</span>, line <span class="op">=</span> <span class="fl">0.4</span>, col <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"#1f4e79"</span>, <span class="st">"#c0504d"</span><span class="op">)</span>,</span>
+<span>      at <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/unlist.html" class="external-link">unlist</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">tail</a></span><span class="op">(</span><span class="va">curves</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"rate_pct_nominal"</span>, <span class="st">"rate_pct_real"</span><span class="op">)</span><span class="op">]</span>, <span class="fl">1</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/graphics/title.html" class="external-link">title</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/paste.html" class="external-link">paste</a></span><span class="op">(</span><span class="st">"Government bond yields on"</span>, <span class="fu">day</span><span class="op">(</span><span class="va">today</span><span class="op">)</span><span class="op">)</span>, adj <span class="op">=</span> <span class="fl">0</span>, font.main <span class="op">=</span> <span class="fl">1</span><span class="op">)</span></span></code></pre></div>
+<p><img src="figure-yield-curves-latest-plot-1.png" alt="Nominal and real gilt yields by maturity on 17 December 2026. At ten years the nominal yield was 5.0 per cent and the real yield 1.9." width="100%"></p>
+<p>These are spot rates: the average yearly return from today to that
+maturity. The real curve is the return above inflation as measured by
+the Retail Prices Index.</p>
 </div>
 <div class="section level2">
-<h2 id="historical-10-year-nominal-spot-rate-since-2000">Historical: 10-year nominal spot rate since 2000<a class="anchor" aria-label="anchor" href="#historical-10-year-nominal-spot-rate-since-2000"></a>
+<h2 id="one-maturity-over-time">One maturity over time<a class="anchor" aria-label="anchor" href="#one-maturity-over-time"></a>
 </h2>
-<p>For time-series work, <code><a href="../reference/boe_curve_panel.html">boe_curve_panel()</a></code> reshapes the
-long format into a wide panel with one column per pillar maturity.
-End-of-month frequency is plenty for multi-decade work and keeps the
-download small.</p>
+<p>Give <code>from</code>, <code>to</code> or
+<code>frequency = "monthly"</code> and you get the history. Month-ends
+are enough for a long chart, and a much smaller download than every
+day.</p>
 <div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">panel</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/boe_curve_panel.html">boe_curve_panel</a></span><span class="op">(</span></span>
-<span>  curve     <span class="op">=</span> <span class="st">"nominal"</span>,</span>
-<span>  measure   <span class="op">=</span> <span class="st">"spot"</span>,</span>
-<span>  frequency <span class="op">=</span> <span class="st">"monthly"</span>,</span>
-<span>  from      <span class="op">=</span> <span class="st">"2000-01-01"</span>,</span>
-<span>  maturities <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">2</span>, <span class="fl">5</span>, <span class="fl">10</span>, <span class="fl">20</span><span class="op">)</span></span>
-<span><span class="op">)</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="va">panel</span><span class="op">)</span></span>
-<span><span class="co">#&gt; # BoE [boe_curve_panel]: 1 series [AS_NOMINAL_SPOT] · 6 obs · 2000-01-31 to 2026-11-30 · freq=monthly</span></span>
-<span><span class="co">#&gt;         date       m2       m5      m10      m20</span></span>
-<span><span class="co">#&gt; 1 2000-01-31 6.474909 6.286147 5.613887 4.478985</span></span>
-<span><span class="co">#&gt; 2 2000-02-29 6.302563 6.010255 5.334982 4.363222</span></span>
-<span><span class="co">#&gt; 3 2000-03-31 6.273430 5.857503 5.147789 4.349529</span></span>
-<span><span class="co">#&gt; 4 2000-04-30 6.069206 5.704744 5.097727 4.262276</span></span>
-<span><span class="co">#&gt; 5 2000-05-31 6.136496 5.695847 5.051332 4.304463</span></span>
-<span><span class="co">#&gt; 6 2000-06-30 5.942865 5.594983 5.073053 4.379719</span></span></code></pre></div>
+<code class="sourceCode R"><span><span class="va">history</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/boe_curve.html">boe_curve</a></span><span class="op">(</span><span class="st">"nominal"</span>, frequency <span class="op">=</span> <span class="st">"monthly"</span><span class="op">)</span></span>
+<span><span class="va">ten</span>     <span class="op">&lt;-</span> <span class="va">history</span><span class="op">[</span><span class="va">history</span><span class="op">$</span><span class="va">maturity_years</span> <span class="op">==</span> <span class="fl">10</span>, <span class="op">]</span></span>
+<span><span class="va">ten</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1</span>, <span class="fu"><a href="https://rdrr.io/r/base/which.min.html" class="external-link">which.max</a></span><span class="op">(</span><span class="va">ten</span><span class="op">$</span><span class="va">rate_pct</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/which.min.html" class="external-link">which.min</a></span><span class="op">(</span><span class="va">ten</span><span class="op">$</span><span class="va">rate_pct</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/nrow.html" class="external-link">nrow</a></span><span class="op">(</span><span class="va">ten</span><span class="op">)</span><span class="op">)</span>, <span class="op">]</span></span>
+<span><span class="co">#&gt; # BoE [boe_curve]: 1 series [AS_NOMINAL_SPOT] · 4 obs · 1970-01-31 to 2026-11-30 · freq=monthly</span></span>
+<span><span class="co">#&gt;             date maturity_years   rate_pct</span></span>
+<span><span class="co">#&gt; 19    1970-01-31             10  8.2796911</span></span>
+<span><span class="co">#&gt; 2922  1974-12-31             10 15.9307162</span></span>
+<span><span class="co">#&gt; 29696 2020-07-31             10  0.1252194</span></span>
+<span><span class="co">#&gt; 35757 2026-11-30             10  5.1686075</span></span></code></pre></div>
 <div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggplot.html" class="external-link">ggplot</a></span><span class="op">(</span><span class="va">panel</span>, <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/aes.html" class="external-link">aes</a></span><span class="op">(</span><span class="va">date</span>, <span class="va">m10</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
-<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/geom_path.html" class="external-link">geom_line</a></span><span class="op">(</span>colour <span class="op">=</span> <span class="st">"#1f77b4"</span><span class="op">)</span> <span class="op">+</span></span>
-<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/labs.html" class="external-link">labs</a></span><span class="op">(</span></span>
-<span>    title    <span class="op">=</span> <span class="st">"UK 10-year nominal spot rate"</span>,</span>
-<span>    subtitle <span class="op">=</span> <span class="st">"End of month, Anderson-Sleath fitted"</span>,</span>
-<span>    x <span class="op">=</span> <span class="cn">NULL</span>, y <span class="op">=</span> <span class="st">"Per cent"</span></span>
-<span>  <span class="op">)</span> <span class="op">+</span></span>
-<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggtheme.html" class="external-link">theme_minimal</a></span><span class="op">(</span><span class="op">)</span></span></code></pre></div>
-<p><img src="figure-yield-curves-hist-10y-plot-1.png" alt="UK 10-year nominal spot rate at each month-end since 2000. It fell from 5.6 per cent in January 2000 to a low of 0.13 in July 2020, and was 5.2 in November 2026." width="100%"></p>
-</div>
-<div class="section level2">
-<h2 id="y5y-forward-implied-inflation">5y5y forward implied inflation<a class="anchor" aria-label="anchor" href="#y5y-forward-implied-inflation"></a>
-</h2>
-<p>The 5y5y forward inflation rate is the average implied inflation rate
-over five years, starting five years from now. It is a common measure of
-medium-term inflation expectations. The curves are continuously
-compounded, so it follows from the five- and ten-year <em>spot</em>
-rates: ten years of the ten-year rate, less five years of the five-year
-rate, spread over the five years between. (The <em>forward</em> curve
-gives the rate at a single horizon, not an average, so it does not go
-into this formula.)</p>
-<p>UK index-linked gilts pay the Retail Prices Index. This is implied
-RPI inflation, which has usually run above CPI inflation, so it should
-not be read against the Bank’s 2% CPI target.</p>
+<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/graphics/par.html" class="external-link">par</a></span><span class="op">(</span>mar <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">2.5</span>, <span class="fl">4</span>, <span class="fl">2.5</span>, <span class="fl">1</span><span class="op">)</span>, las <span class="op">=</span> <span class="fl">1</span>, bty <span class="op">=</span> <span class="st">"l"</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">ten</span><span class="op">$</span><span class="va">date</span>, <span class="va">ten</span><span class="op">$</span><span class="va">rate_pct</span>, type <span class="op">=</span> <span class="st">"l"</span>, lwd <span class="op">=</span> <span class="fl">2</span>, col <span class="op">=</span> <span class="st">"#1f4e79"</span>,</span>
+<span>     ylim <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">16</span><span class="op">)</span>, yaxs <span class="op">=</span> <span class="st">"i"</span>, xlab <span class="op">=</span> <span class="st">""</span>, ylab <span class="op">=</span> <span class="st">"Per cent"</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/graphics/title.html" class="external-link">title</a></span><span class="op">(</span><span class="st">"Ten-year government bond yield, month-end"</span>, adj <span class="op">=</span> <span class="fl">0</span>, font.main <span class="op">=</span> <span class="fl">1</span><span class="op">)</span></span></code></pre></div>
+<p><img src="figure-yield-curves-history-plot-1.png" alt="The ten-year nominal spot rate at each month-end from January 1970 to November 2026. It was highest, at 15.9 per cent, in December 1974 and lowest, at 0.1 per cent, in July 2020." width="100%"></p>
+<p>For a table with one column for each maturity, use
+<code><a href="https://rdrr.io/r/stats/reshape.html" class="external-link">reshape()</a></code>:</p>
 <div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">implied</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/boe_curve_panel.html">boe_curve_panel</a></span><span class="op">(</span></span>
-<span>  curve     <span class="op">=</span> <span class="st">"inflation"</span>,</span>
-<span>  measure   <span class="op">=</span> <span class="st">"spot"</span>,</span>
-<span>  frequency <span class="op">=</span> <span class="st">"monthly"</span>,</span>
-<span>  from      <span class="op">=</span> <span class="st">"2010-01-01"</span>,</span>
-<span>  maturities <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">5</span>, <span class="fl">10</span><span class="op">)</span></span>
-<span><span class="op">)</span></span>
-<span></span>
-<span><span class="va">implied</span><span class="op">$</span><span class="va">five_y_five_y</span> <span class="op">&lt;-</span> <span class="op">(</span><span class="fl">10</span> <span class="op">*</span> <span class="va">implied</span><span class="op">$</span><span class="va">m10</span> <span class="op">-</span> <span class="fl">5</span> <span class="op">*</span> <span class="va">implied</span><span class="op">$</span><span class="va">m5</span><span class="op">)</span> <span class="op">/</span> <span class="fl">5</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">tail</a></span><span class="op">(</span><span class="va">implied</span><span class="op">[</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"date"</span>, <span class="st">"m5"</span>, <span class="st">"m10"</span>, <span class="st">"five_y_five_y"</span><span class="op">)</span><span class="op">]</span><span class="op">)</span></span>
-<span><span class="co">#&gt; # BoE: 6 obs</span></span>
-<span><span class="co">#&gt;           date       m5      m10 five_y_five_y</span></span>
-<span><span class="co">#&gt; 198 2026-06-30 3.266072 3.105611      2.945150</span></span>
-<span><span class="co">#&gt; 199 2026-07-31 3.442347 3.222756      3.003165</span></span>
-<span><span class="co">#&gt; 200 2026-08-28 3.545150 3.303055      3.060960</span></span>
-<span><span class="co">#&gt; 201 2026-09-30 3.701406 3.406359      3.111312</span></span>
-<span><span class="co">#&gt; 202 2026-10-30 3.606488 3.323015      3.039542</span></span>
-<span><span class="co">#&gt; 203 2026-11-30 3.212211 3.041948      2.871685</span></span></code></pre></div>
+<code class="sourceCode R"><span><span class="va">some</span> <span class="op">&lt;-</span> <span class="va">history</span><span class="op">[</span><span class="va">history</span><span class="op">$</span><span class="va">maturity_years</span> <span class="op"><a href="https://rdrr.io/r/base/match.html" class="external-link">%in%</a></span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">2</span>, <span class="fl">5</span>, <span class="fl">10</span><span class="op">)</span> <span class="op">&amp;</span> <span class="va">history</span><span class="op">$</span><span class="va">date</span> <span class="op">&gt;=</span> <span class="st">"2026-01-01"</span>, <span class="op">]</span></span>
+<span><span class="va">wide</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/reshape.html" class="external-link">reshape</a></span><span class="op">(</span><span class="va">some</span>, direction <span class="op">=</span> <span class="st">"wide"</span>, idvar <span class="op">=</span> <span class="st">"date"</span>, timevar <span class="op">=</span> <span class="st">"maturity_years"</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">tail</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/as.data.frame.html" class="external-link">as.data.frame</a></span><span class="op">(</span><span class="va">wide</span><span class="op">)</span>, <span class="fl">3</span><span class="op">)</span></span>
+<span><span class="co">#&gt;             date rate_pct.2 rate_pct.5 rate_pct.10</span></span>
+<span><span class="co">#&gt; 35581 2026-09-30   4.662461   4.941457    5.402808</span></span>
+<span><span class="co">#&gt; 35661 2026-10-30   4.677534   4.896066    5.276725</span></span>
+<span><span class="co">#&gt; 35741 2026-11-30   4.677299   4.835011    5.168608</span></span></code></pre></div>
+</div>
+<div class="section level2">
+<h2 id="what-inflation-do-markets-price-in">What inflation do markets price in?<a class="anchor" aria-label="anchor" href="#what-inflation-do-markets-price-in"></a>
+</h2>
+<p>Markets watch the “5y5y” rate: average inflation over five years,
+starting five years from now. It looks past whatever is happening to
+prices this year. Rates are continuously compounded, so it is ten years
+of the ten-year rate, less five years of the five-year rate, spread over
+the five years between.</p>
 <div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggplot.html" class="external-link">ggplot</a></span><span class="op">(</span><span class="va">implied</span>, <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/aes.html" class="external-link">aes</a></span><span class="op">(</span><span class="va">date</span>, <span class="va">five_y_five_y</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
-<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/geom_path.html" class="external-link">geom_line</a></span><span class="op">(</span>colour <span class="op">=</span> <span class="st">"#d62728"</span><span class="op">)</span> <span class="op">+</span></span>
-<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/labs.html" class="external-link">labs</a></span><span class="op">(</span></span>
-<span>    title    <span class="op">=</span> <span class="st">"UK 5y5y forward implied RPI inflation"</span>,</span>
-<span>    subtitle <span class="op">=</span> <span class="st">"End of month, from the BoE implied-inflation spot curve"</span>,</span>
-<span>    x <span class="op">=</span> <span class="cn">NULL</span>, y <span class="op">=</span> <span class="st">"Per cent per annum"</span></span>
-<span>  <span class="op">)</span> <span class="op">+</span></span>
-<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggtheme.html" class="external-link">theme_minimal</a></span><span class="op">(</span><span class="op">)</span></span></code></pre></div>
-<p><img src="figure-yield-curves-five-five-plot-1.png" alt="UK 5y5y forward implied RPI inflation at each month-end since 2010, between 2.5 and 4.0 per cent. It was 2.9 in November 2026." width="100%"></p>
-</div>
-<div class="section level2">
-<h2 id="ois-curve-evolution-across-the-rate-cycle">OIS curve evolution across the rate cycle<a class="anchor" aria-label="anchor" href="#ois-curve-evolution-across-the-rate-cycle"></a>
-</h2>
-<p>The OIS curve gives a market-implied path for Bank Rate. Setting
-month-end OIS spot pillars beside Bank Rate on the same day shows how
-expectations moved through the rise that began in December 2021 and the
-cuts since August 2024.</p>
+<code class="sourceCode R"><span><span class="va">infl</span>  <span class="op">&lt;-</span> <span class="fu"><a href="../reference/boe_curve.html">boe_curve</a></span><span class="op">(</span><span class="st">"inflation"</span>, frequency <span class="op">=</span> <span class="st">"monthly"</span>, from <span class="op">=</span> <span class="st">"2010-01-01"</span><span class="op">)</span></span>
+<span><span class="va">five</span>  <span class="op">&lt;-</span> <span class="va">infl</span><span class="op">[</span><span class="va">infl</span><span class="op">$</span><span class="va">maturity_years</span> <span class="op">==</span> <span class="fl">5</span>, <span class="op">]</span></span>
+<span><span class="va">ten_i</span> <span class="op">&lt;-</span> <span class="va">infl</span><span class="op">[</span><span class="va">infl</span><span class="op">$</span><span class="va">maturity_years</span> <span class="op">==</span> <span class="fl">10</span>, <span class="op">]</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/stopifnot.html" class="external-link">stopifnot</a></span><span class="op">(</span><span class="va">five</span><span class="op">$</span><span class="va">date</span> <span class="op">==</span> <span class="va">ten_i</span><span class="op">$</span><span class="va">date</span><span class="op">)</span></span>
+<span></span>
+<span><span class="va">ahead</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span>date <span class="op">=</span> <span class="va">five</span><span class="op">$</span><span class="va">date</span>,</span>
+<span>                    rate <span class="op">=</span> <span class="op">(</span><span class="fl">10</span> <span class="op">*</span> <span class="va">ten_i</span><span class="op">$</span><span class="va">rate_pct</span> <span class="op">-</span> <span class="fl">5</span> <span class="op">*</span> <span class="va">five</span><span class="op">$</span><span class="va">rate_pct</span><span class="op">)</span> <span class="op">/</span> <span class="fl">5</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">tail</a></span><span class="op">(</span><span class="va">ahead</span>, <span class="fl">3</span><span class="op">)</span></span>
+<span><span class="co">#&gt;           date     rate</span></span>
+<span><span class="co">#&gt; 201 2026-09-30 3.111311</span></span>
+<span><span class="co">#&gt; 202 2026-10-30 3.039542</span></span>
+<span><span class="co">#&gt; 203 2026-11-30 2.871685</span></span></code></pre></div>
 <div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">ois</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/boe_curve_panel.html">boe_curve_panel</a></span><span class="op">(</span></span>
-<span>  curve     <span class="op">=</span> <span class="st">"ois"</span>,</span>
-<span>  measure   <span class="op">=</span> <span class="st">"spot"</span>,</span>
-<span>  frequency <span class="op">=</span> <span class="st">"monthly"</span>,</span>
-<span>  from      <span class="op">=</span> <span class="st">"2020-01-01"</span>,</span>
-<span>  maturities <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0.5</span>, <span class="fl">1</span>, <span class="fl">2</span>, <span class="fl">5</span><span class="op">)</span></span>
-<span><span class="op">)</span></span>
-<span></span>
-<span><span class="va">bank_rate</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/boe_bank_rate.html">boe_bank_rate</a></span><span class="op">(</span>from <span class="op">=</span> <span class="st">"2019-12-01"</span><span class="op">)</span></span>
-<span></span>
-<span><span class="co"># Bank Rate in force on each month-end: the last daily value up to that day.</span></span>
-<span><span class="va">merged</span> <span class="op">&lt;-</span> <span class="va">ois</span></span>
-<span><span class="va">merged</span><span class="op">$</span><span class="va">bank_rate</span> <span class="op">&lt;-</span> <span class="va">bank_rate</span><span class="op">$</span><span class="va">rate_pct</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/findInterval.html" class="external-link">findInterval</a></span><span class="op">(</span><span class="va">ois</span><span class="op">$</span><span class="va">date</span>, <span class="va">bank_rate</span><span class="op">$</span><span class="va">date</span><span class="op">)</span><span class="op">]</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">tail</a></span><span class="op">(</span><span class="va">merged</span><span class="op">)</span></span>
-<span><span class="co">#&gt; # BoE [boe_curve_panel]: 1 series [AS_OIS_SPOT] · 6 obs · 2020-01-31 to 2026-11-30 · freq=monthly</span></span>
-<span><span class="co">#&gt;          date     m0.5       m1       m2       m5 bank_rate</span></span>
-<span><span class="co">#&gt; 78 2026-06-30 3.810490 3.909603 3.983603 4.027876      3.75</span></span>
-<span><span class="co">#&gt; 79 2026-07-31 3.877098 4.065922 4.231619 4.339930      3.75</span></span>
-<span><span class="co">#&gt; 80 2026-08-28 3.901343 4.099172 4.271078 4.378089      3.75</span></span>
-<span><span class="co">#&gt; 81 2026-09-30 4.069870 4.376078 4.648013 4.735639      3.75</span></span>
-<span><span class="co">#&gt; 82 2026-10-30 4.163216 4.424215 4.638946 4.668383      3.75</span></span>
-<span><span class="co">#&gt; 83 2026-11-30 4.357510 4.568368 4.684874 4.592997      4.00</span></span></code></pre></div>
-<div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">long</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span></span>
-<span>  date  <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/rep.html" class="external-link">rep</a></span><span class="op">(</span><span class="va">merged</span><span class="op">$</span><span class="va">date</span>, <span class="fl">5</span><span class="op">)</span>,</span>
-<span>  pillar <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/rep.html" class="external-link">rep</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"Bank Rate"</span>, <span class="st">"6m OIS"</span>, <span class="st">"1y OIS"</span>, <span class="st">"2y OIS"</span>, <span class="st">"5y OIS"</span><span class="op">)</span>,</span>
-<span>               each <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/nrow.html" class="external-link">nrow</a></span><span class="op">(</span><span class="va">merged</span><span class="op">)</span><span class="op">)</span>,</span>
-<span>  rate  <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="va">merged</span><span class="op">$</span><span class="va">bank_rate</span>, <span class="va">merged</span><span class="op">$</span><span class="va">m0.5</span>, <span class="va">merged</span><span class="op">$</span><span class="va">m1</span>, <span class="va">merged</span><span class="op">$</span><span class="va">m2</span>, <span class="va">merged</span><span class="op">$</span><span class="va">m5</span><span class="op">)</span></span>
-<span><span class="op">)</span></span>
-<span><span class="va">long</span><span class="op">$</span><span class="va">pillar</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/factor.html" class="external-link">factor</a></span><span class="op">(</span><span class="va">long</span><span class="op">$</span><span class="va">pillar</span>,</span>
-<span>                      levels <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"Bank Rate"</span>, <span class="st">"6m OIS"</span>, <span class="st">"1y OIS"</span>,</span>
-<span>                                 <span class="st">"2y OIS"</span>, <span class="st">"5y OIS"</span><span class="op">)</span><span class="op">)</span></span>
-<span></span>
-<span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggplot.html" class="external-link">ggplot</a></span><span class="op">(</span><span class="va">long</span>, <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/aes.html" class="external-link">aes</a></span><span class="op">(</span><span class="va">date</span>, <span class="va">rate</span>, colour <span class="op">=</span> <span class="va">pillar</span>, linewidth <span class="op">=</span> <span class="va">pillar</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
-<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/geom_path.html" class="external-link">geom_line</a></span><span class="op">(</span><span class="op">)</span> <span class="op">+</span></span>
-<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/scale_manual.html" class="external-link">scale_colour_manual</a></span><span class="op">(</span>values <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"black"</span>, <span class="st">"#9ecae1"</span>, <span class="st">"#6baed6"</span>, <span class="st">"#3182bd"</span>, <span class="st">"#08519c"</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
-<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/scale_manual.html" class="external-link">scale_linewidth_manual</a></span><span class="op">(</span>values <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1.1</span>, <span class="fl">0.6</span>, <span class="fl">0.6</span>, <span class="fl">0.6</span>, <span class="fl">0.6</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
-<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/labs.html" class="external-link">labs</a></span><span class="op">(</span></span>
-<span>    title    <span class="op">=</span> <span class="st">"UK OIS spot pillars and Bank Rate, 2020 to present"</span>,</span>
-<span>    subtitle <span class="op">=</span> <span class="st">"End of month"</span>,</span>
-<span>    x <span class="op">=</span> <span class="cn">NULL</span>, y <span class="op">=</span> <span class="st">"Per cent"</span>, colour <span class="op">=</span> <span class="cn">NULL</span>, linewidth <span class="op">=</span> <span class="cn">NULL</span></span>
-<span>  <span class="op">)</span> <span class="op">+</span></span>
-<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggtheme.html" class="external-link">theme_minimal</a></span><span class="op">(</span><span class="op">)</span> <span class="op">+</span></span>
-<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/theme.html" class="external-link">theme</a></span><span class="op">(</span>legend.position <span class="op">=</span> <span class="st">"bottom"</span><span class="op">)</span></span></code></pre></div>
-<p><img src="figure-yield-curves-ois-cycle-plot-1.png" alt="Bank Rate and OIS spot rates at six months and one, two and five years, month-end since 2020. In 2022 the OIS rates rose well ahead of Bank Rate, and from late 2023 they fell below it before the first cut." width="100%"></p>
+<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/graphics/par.html" class="external-link">par</a></span><span class="op">(</span>mar <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">2.5</span>, <span class="fl">4</span>, <span class="fl">2.5</span>, <span class="fl">1</span><span class="op">)</span>, las <span class="op">=</span> <span class="fl">1</span>, bty <span class="op">=</span> <span class="st">"l"</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">ahead</span><span class="op">$</span><span class="va">date</span>, <span class="va">ahead</span><span class="op">$</span><span class="va">rate</span>, type <span class="op">=</span> <span class="st">"l"</span>, lwd <span class="op">=</span> <span class="fl">2</span>, col <span class="op">=</span> <span class="st">"#c0504d"</span>,</span>
+<span>     ylim <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">5</span><span class="op">)</span>, yaxs <span class="op">=</span> <span class="st">"i"</span>, xlab <span class="op">=</span> <span class="st">""</span>, ylab <span class="op">=</span> <span class="st">"Per cent a year"</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/graphics/title.html" class="external-link">title</a></span><span class="op">(</span><span class="st">"RPI inflation that markets price in, five to ten years ahead"</span>, adj <span class="op">=</span> <span class="fl">0</span>, font.main <span class="op">=</span> <span class="fl">1</span><span class="op">)</span></span></code></pre></div>
+<p><img src="figure-yield-curves-five-five-plot-1.png" alt="Implied RPI inflation over five years, starting in five years, at each month-end since January 2010. It was between 2.5 and 4.0 per cent, and 2.9 in November 2026." width="100%"></p>
+<p>Two cautions. This is RPI inflation, which has usually been higher
+than CPI inflation, so don’t hold it against the Bank’s 2 per cent
+target. And it is not a pure forecast: investors may pay more for
+protection against inflation.</p>
+<p>Use spot rates in this sum. The forward curve gives the rate at one
+point in time, not an average over five years.</p>
 </div>
 <div class="section level2">
-<h2 id="the-short-end-of-the-curve">The short end of the curve<a class="anchor" aria-label="anchor" href="#the-short-end-of-the-curve"></a>
+<h2 id="where-do-markets-think-bank-rate-is-going">Where do markets think Bank Rate is going?<a class="anchor" aria-label="anchor" href="#where-do-markets-think-bank-rate-is-going"></a>
 </h2>
-<p>The standard curves step in half-years from 0.5 years out. For
-near-term policy and money-market work the Bank fits a separate
-<em>short end</em> at monthly maturities out to five years. It starts at
-one month for OIS, at one to four months for nominal gilts depending on
-the year, and usually at two years and one month for real yields and
-inflation. Pass <code>segment = "short"</code> to
-<code><a href="../reference/boe_curve.html">boe_curve()</a></code> or <code><a href="../reference/boe_curve_panel.html">boe_curve_panel()</a></code> to reach
-it.</p>
-<div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">short</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/boe_curve.html">boe_curve</a></span><span class="op">(</span>curve <span class="op">=</span> <span class="st">"nominal"</span>, measure <span class="op">=</span> <span class="st">"spot"</span>, segment <span class="op">=</span> <span class="st">"short"</span><span class="op">)</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/base/range.html" class="external-link">range</a></span><span class="op">(</span><span class="va">short</span><span class="op">$</span><span class="va">maturity_years</span><span class="op">)</span></span>
-<span><span class="co">#&gt; [1] 0.25 5.00</span></span></code></pre></div>
-<p>The short end of the OIS <em>forward</em> curve is the cleanest
-market-implied path for Bank Rate: the instantaneous forward rate at
-each horizon, at monthly resolution. Here it is on the most recent
-published date.</p>
-<div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">ois_short</span>  <span class="op">&lt;-</span> <span class="fu"><a href="../reference/boe_curve.html">boe_curve</a></span><span class="op">(</span>curve <span class="op">=</span> <span class="st">"ois"</span>, measure <span class="op">=</span> <span class="st">"forward"</span>, segment <span class="op">=</span> <span class="st">"short"</span><span class="op">)</span></span>
-<span><span class="va">latest_day</span> <span class="op">&lt;-</span> <span class="va">ois_short</span><span class="op">[</span><span class="va">ois_short</span><span class="op">$</span><span class="va">date</span> <span class="op">==</span> <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">max</a></span><span class="op">(</span><span class="va">ois_short</span><span class="op">$</span><span class="va">date</span><span class="op">)</span>, <span class="op">]</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="va">latest_day</span><span class="op">)</span></span>
-<span><span class="co">#&gt; # BoE [boe_curve]: 1 series [AS_OIS_FORWARD_SHORT] · 6 obs · 2026-12-01 to 2026-12-17 · freq=daily</span></span>
+<p>The swap curve is the cleanest guide, and the Bank fits its short end
+separately, in steps of one month. Ask for it with
+<code>segment = "short"</code>.</p>
+<div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">path</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/boe_curve.html">boe_curve</a></span><span class="op">(</span><span class="st">"ois"</span>, <span class="st">"forward"</span>, <span class="st">"short"</span><span class="op">)</span></span>
+<span><span class="va">path</span> <span class="op">&lt;-</span> <span class="va">path</span><span class="op">[</span><span class="va">path</span><span class="op">$</span><span class="va">date</span> <span class="op">==</span> <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">max</a></span><span class="op">(</span><span class="va">path</span><span class="op">$</span><span class="va">date</span><span class="op">)</span>, <span class="op">]</span></span>
+<span><span class="va">bank_rate</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">tail</a></span><span class="op">(</span><span class="fu"><a href="../reference/boe_bank_rate.html">boe_bank_rate</a></span><span class="op">(</span>from <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Sys.time.html" class="external-link">Sys.Date</a></span><span class="op">(</span><span class="op">)</span> <span class="op">-</span> <span class="fl">30</span><span class="op">)</span>, <span class="fl">1</span><span class="op">)</span><span class="op">$</span><span class="va">rate_pct</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/subset.html" class="external-link">subset</a></span><span class="op">(</span><span class="va">path</span>, <span class="va">maturity_years</span> <span class="op"><a href="https://rdrr.io/r/base/match.html" class="external-link">%in%</a></span> <span class="fl">1</span><span class="op">:</span><span class="fl">5</span><span class="op">)</span></span>
 <span><span class="co">#&gt;           date maturity_years rate_pct</span></span>
-<span><span class="co">#&gt; 721 2026-12-17     0.08333333 4.013413</span></span>
-<span><span class="co">#&gt; 722 2026-12-17     0.16666667 4.131508</span></span>
-<span><span class="co">#&gt; 723 2026-12-17     0.25000000 4.234419</span></span>
-<span><span class="co">#&gt; 724 2026-12-17     0.33333333 4.319423</span></span>
-<span><span class="co">#&gt; 725 2026-12-17     0.41666667 4.388220</span></span>
-<span><span class="co">#&gt; 726 2026-12-17     0.50000000 4.445133</span></span></code></pre></div>
-<div class="sourceCode" id="cb11"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggplot.html" class="external-link">ggplot</a></span><span class="op">(</span><span class="va">latest_day</span>, <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/aes.html" class="external-link">aes</a></span><span class="op">(</span><span class="va">maturity_years</span>, <span class="va">rate_pct</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
-<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/geom_path.html" class="external-link">geom_line</a></span><span class="op">(</span>colour <span class="op">=</span> <span class="st">"#1f77b4"</span><span class="op">)</span> <span class="op">+</span></span>
-<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/geom_point.html" class="external-link">geom_point</a></span><span class="op">(</span>size <span class="op">=</span> <span class="fl">0.8</span>, colour <span class="op">=</span> <span class="st">"#1f77b4"</span><span class="op">)</span> <span class="op">+</span></span>
-<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/labs.html" class="external-link">labs</a></span><span class="op">(</span></span>
-<span>    title    <span class="op">=</span> <span class="st">"UK OIS instantaneous forward curve, short end"</span>,</span>
-<span>    subtitle <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/paste.html" class="external-link">paste</a></span><span class="op">(</span><span class="st">"Market-implied Bank Rate path on"</span>,</span>
-<span>                     <span class="fu"><a href="https://rdrr.io/r/base/trimws.html" class="external-link">trimws</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/format.html" class="external-link">format</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">max</a></span><span class="op">(</span><span class="va">ois_short</span><span class="op">$</span><span class="va">date</span><span class="op">)</span>, <span class="st">"%e %B %Y"</span><span class="op">)</span><span class="op">)</span><span class="op">)</span>,</span>
-<span>    x <span class="op">=</span> <span class="st">"Horizon (years)"</span>, y <span class="op">=</span> <span class="st">"Per cent"</span></span>
-<span>  <span class="op">)</span> <span class="op">+</span></span>
-<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggtheme.html" class="external-link">theme_minimal</a></span><span class="op">(</span><span class="op">)</span></span></code></pre></div>
-<p><img src="figure-yield-curves-short-ois-plot-1.png" alt="Instantaneous forward OIS rates on 17 December 2026, from 4.01 per cent at the shortest horizon to 4.41 at five years." width="100%"></p>
-<p>Short-end history goes back as far as the Bank published it: to 1979
-for nominal gilts and 2009 for OIS. The OIS curve stopped at five years
-until the end of 2015, so longer OIS maturities are missing before
-then.</p>
+<span><span class="co">#&gt; 732 2026-12-17              1 4.635423</span></span>
+<span><span class="co">#&gt; 744 2026-12-17              2 4.503712</span></span>
+<span><span class="co">#&gt; 756 2026-12-17              3 4.346096</span></span>
+<span><span class="co">#&gt; 768 2026-12-17              4 4.339928</span></span>
+<span><span class="co">#&gt; 780 2026-12-17              5 4.409822</span></span></code></pre></div>
+<div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/graphics/par.html" class="external-link">par</a></span><span class="op">(</span>mar <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">4</span>, <span class="fl">4</span>, <span class="fl">2.5</span>, <span class="fl">1</span><span class="op">)</span>, las <span class="op">=</span> <span class="fl">1</span>, bty <span class="op">=</span> <span class="st">"l"</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">path</span><span class="op">$</span><span class="va">maturity_years</span>, <span class="va">path</span><span class="op">$</span><span class="va">rate_pct</span>, type <span class="op">=</span> <span class="st">"l"</span>, lwd <span class="op">=</span> <span class="fl">2</span>, col <span class="op">=</span> <span class="st">"#1f4e79"</span>,</span>
+<span>     xlim <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">5</span><span class="op">)</span>, xaxs <span class="op">=</span> <span class="st">"i"</span>, ylim <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/range.html" class="external-link">range</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/pretty.html" class="external-link">pretty</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="va">path</span><span class="op">$</span><span class="va">rate_pct</span>, <span class="va">bank_rate</span><span class="op">)</span><span class="op">)</span><span class="op">)</span>,</span>
+<span>     xlab <span class="op">=</span> <span class="st">"Years from now"</span>, ylab <span class="op">=</span> <span class="st">"Per cent"</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/graphics/abline.html" class="external-link">abline</a></span><span class="op">(</span>h <span class="op">=</span> <span class="va">bank_rate</span>, lty <span class="op">=</span> <span class="fl">2</span>, col <span class="op">=</span> <span class="st">"grey40"</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/graphics/text.html" class="external-link">text</a></span><span class="op">(</span><span class="fl">5</span>, <span class="va">bank_rate</span>, <span class="st">"Bank Rate now"</span>, adj <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1</span>, <span class="op">-</span><span class="fl">0.5</span><span class="op">)</span>, col <span class="op">=</span> <span class="st">"grey40"</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/graphics/title.html" class="external-link">title</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/paste.html" class="external-link">paste</a></span><span class="op">(</span><span class="st">"Overnight rate priced in on"</span>, <span class="fu">day</span><span class="op">(</span><span class="va">path</span><span class="op">$</span><span class="va">date</span><span class="op">[</span><span class="fl">1</span><span class="op">]</span><span class="op">)</span><span class="op">)</span>, adj <span class="op">=</span> <span class="fl">0</span>, font.main <span class="op">=</span> <span class="fl">1</span><span class="op">)</span></span></code></pre></div>
+<p><img src="figure-yield-curves-short-plot-1.png" alt="The overnight rate that markets priced in on 17 December 2026, by month for five years. It starts at 4.01 per cent and is 4.41 at five years. Bank Rate was 4.00." width="100%"></p>
+<p>A forward rate is the rate at that point in time, so this line can be
+read as a path. SONIA, the rate behind it, usually sits a little below
+Bank Rate.</p>
+</div>
+<div class="section level2">
+<h2 id="good-to-know">Good to know<a class="anchor" aria-label="anchor" href="#good-to-know"></a>
+</h2>
+<ul>
+<li>Month-ends of the nominal curve start in 1970 and its daily data in
+1979. Real and inflation start in 1985 and swaps in 2009. Commercial
+banks run from 1990 to 2021. Before 2016 the swap curve stops at five
+years.</li>
+<li>From the curve for 18 December 2026 the Bank uses prices from other
+suppliers. In its own tests the nominal and swap curves moved by 0.5 to
+2 basis points on average.</li>
+<li>The Bank publishes no curves over Christmas and New Year, and adds
+the missing days in January.</li>
+<li>The history is replaced early in each month.
+<code><a href="../reference/boe_curve.html">boe_curve()</a></code> joins it to the current month, and warns if
+there is a gap between them.</li>
+</ul>
+</div>
+<div class="section level2">
+<h2 id="reference">Reference<a class="anchor" aria-label="anchor" href="#reference"></a>
+</h2>
+<p>Anderson, N. and Sleath, J. (2001). <a href="https://www.bankofengland.co.uk/working-paper/2001/new-estimates-of-the-uk-real-and-nominal-yield-curves" class="external-link">New
+estimates of the UK real and nominal yield curves</a>. Bank of England
+Working Paper 126.</p>
 </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>
     </nav></aside>

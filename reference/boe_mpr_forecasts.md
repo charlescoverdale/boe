@@ -1,10 +1,8 @@
-# Monetary Policy Report forecast data
+# The forecasts in the Monetary Policy Report
 
-Downloads the Bank of England's Monetary Policy Report (MPR) and parses
-headline projections from the Projections Databank workbook. Returns a
-long-format data frame where each row is one (publication date, forecast
-horizon, series) triple, for the report asked for and every report
-before it.
+What the Bank expected for inflation, growth and unemployment, and the
+path of Bank Rate that it assumed, in every report since February 2004.
+Also the scenarios it has published since April 2026.
 
 ## Usage
 
@@ -19,156 +17,125 @@ boe_mpr_forecasts(
 
 ## Source
 
-<https://www.bankofengland.co.uk/monetary-policy>
+<https://www.bankofengland.co.uk/monetary-policy-report/monetary-policy-report>
 
 ## Arguments
 
 - series:
 
-  Character vector of series to return. The five traditional series are
-  the default: `"cpi_inflation"`, `"gdp_growth"`, `"gdp_level"`,
-  `"unemployment"`, and `"bank_rate"`. From the April 2026 report the
-  Bank also publishes scenario paths for `"output_gap"`,
-  `"energy_prices"`, `"average_earnings"`, and `"world_export_prices"`,
-  which can be requested explicitly. Series not published in a given
-  release are skipped with a warning: the scenario-only series are
-  absent from classic releases (February 2026 and earlier), and the
-  April 2026 scenario-format release drops `"gdp_level"` and
-  `"bank_rate"`. Hybrid releases (July 2026 onward) publish all nine.
+  One or more of `"cpi_inflation"`, `"gdp_growth"`, `"gdp_level"`,
+  `"unemployment"` and `"bank_rate"`, which are the default, and the
+  four scenario series.
 
-- month:
+- month, year:
 
-  Character. Publication month of the report, e.g. `"february"` or
-  `"may"`. The report is published roughly quarterly, but the exact
-  month drifts between years (for example, the second 2026 report
-  appeared in April, not May), so any month name is accepted and its
-  existence is verified against the Bank's website. Supply with `year`.
-  If both are `NULL`, the most recent compatible release is selected
-  automatically.
-
-- year:
-
-  Integer. MPR year, 2004 or later. Supply with `month`. If both are
-  `NULL`, the most recent compatible release is selected automatically.
+  The report, such as `month = "february", year = 2026`. The default is
+  the latest. Reports come out four times a year, not always in the same
+  months.
 
 - cache:
 
-  Logical. Use cached download if available (default `TRUE`). Archives
-  from this year and last are refreshed after 24 hours; older ones do
-  not change, so the cached copy is kept.
+  `TRUE` uses a saved copy if it is less than a day old. `FALSE`
+  downloads again (about 10 MB).
 
 ## Value
 
-A `boe_tbl` data frame with columns:
+A data frame with one row for each report, quarter, series and scenario:
 
 - date:
 
-  Date. First day of the month the report came out.
+  First day of the month of the report.
 
 - horizon:
 
-  Character. Quarter label (e.g. `"2026 Q1"`).
+  The quarter, such as `"2026 Q1"`.
 
 - horizon_date:
 
-  Date. Start of the quarter.
+  First day of the quarter.
 
 - series:
 
-  Character. Series identifier (e.g. `"cpi_inflation"`).
+  The series.
 
 - scenario:
 
-  Character. Scenario or vintage label in the scenario-based format
-  (e.g. `"April 2026 Scenario A"`); `NA` in the classic format, which
-  carries a single central projection.
+  Name of the scenario, or `NA` for the central projection.
 
 - value:
 
-  Numeric. Percent for rates and growth; an index for `gdp_level` (2008
-  = 100 in recent reports). Quarters before the report are data, not
-  forecasts: see `projection`.
+  Per cent, except that `gdp_level` is an index (2008 = 100) and
+  `energy_prices` is the percentage points that energy adds to CPI
+  inflation. Inflation, growth, earnings and export prices are changes
+  on a year earlier. `output_gap` is per cent of potential GDP, and
+  negative when output is below it.
 
 - projection:
 
-  Logical. `TRUE` if the quarter was a projection when the report came
-  out, `FALSE` if it was past data.
+  `TRUE` for a projection, `FALSE` for past data.
+
+There is a warning if the report does not have one of the series.
 
 ## Details
 
-CPI inflation goes back to the February 2004 report, Bank Rate to
-November 2004, GDP to August 2007 and unemployment to August 2013. The
-report was called the Inflation Report until August 2019.
+You get the projections of the report you ask for and of every report
+before it. The central projections start in February 2004 for CPI
+inflation, November 2004 for Bank Rate, August 2007 for GDP and August
+2013 for unemployment.
 
-Requires the readxl package. The MPR is published as a zip archive
-containing a projections databank workbook plus chart data and slides;
-this function reads only the projection sheets.
+`"bank_rate"` is not the Bank's forecast of its own decisions. It is the
+path implied by market interest rates in the days before the report,
+which the projections take as given. August 2013 is an exception: that
+report assumed that Bank Rate would stay at 0.5 per cent, but the Bank's
+workbook, and so this function, has the market path. For May 2013, three
+quarters differ by 0.1 from the table in the report.
 
-The Bank has put the databank in the report's archive since November
-2025. For an earlier report the function reads the newest databank,
-which keeps every past report's projections as they stood, and returns
-the reports up to the one asked for.
+Four series come as scenarios only: `"output_gap"`, `"energy_prices"`,
+`"average_earnings"` and `"world_export_prices"`. Scenarios come from
+the report you ask for, not from earlier ones. The April 2026 report had
+scenarios and no central projection, so asking for it gives its
+scenarios alone.
 
-Each path in the databank starts with years of past data and ends with
-the projection. In the reports whose projections the Bank shades grey,
-the shading starts in the quarter of publication for CPI inflation, and
-one quarter earlier for GDP and unemployment, whose data come out later.
-`projection` follows that rule for every report. The other series follow
-the CPI rule. Drop the past data with `subset(x, projection)`.
+Each path starts with years of past data. `projection` tells them apart:
+it is `TRUE` from the quarter of the report on, or from one quarter
+earlier for GDP and unemployment, whose data come out later. That is how
+the Bank shades its workbook.
 
-In the classic format (up to February 2026) each row of a projection
-sheet is one MPR publication and the columns are forecast quarters, so
-the function returns one row per publication and horizon with a single
-central projection (`scenario` is `NA`). In the scenario-based format
-(April 2026) each sheet holds one series with the quarters down the rows
-and one column per scenario, so the function returns the full quarterly
-path (history and projection) for every scenario, tagged in the
-`scenario` column. Hybrid releases (July 2026 onward) carry both:
-central projections for all publications (`scenario` is `NA`) plus the
-current report's scenario paths (labelled, e.g. `"Adverse Scenario"`),
-in one output.
-
-## Release format
-
-Following the Bernanke review of forecasting, the Bank replaced the
-single central projection of the classic "Projections Databank" with a
-scenario-based "Scenario Projections Databank" in the April 2026 report,
-then merged the two from the July 2026 report into one hybrid workbook
-holding both the classic central-projection sheets (GDP level and Bank
-Rate restored) and a "Quarterly scenarios" section. All three layouts
-are parsed and share the same output columns; the format is detected
-automatically from the release. The April 2026 release alone lacks a GDP
-level and Bank Rate sheet (Bank Rate was published as a conditioning
-assumption), so those two series are skipped with a warning for that
-release.
+Reports before November 2025 have no databank of their own. Their
+projections are read from the newest one, which keeps those of every
+past report as they were.
 
 ## See also
 
-[`boe_mpc_decisions()`](https://charlescoverdale.github.io/boe/reference/boe_mpc_decisions.md),
-[`boe_mpc_votes()`](https://charlescoverdale.github.io/boe/reference/boe_mpc_votes.md)
-
 Other monetary policy:
-[`boe_mpc_decisions()`](https://charlescoverdale.github.io/boe/reference/boe_mpc_decisions.md),
 [`boe_mpc_votes()`](https://charlescoverdale.github.io/boe/reference/boe_mpc_votes.md)
 
 ## Examples
 
 ``` r
 # \donttest{
-if (requireNamespace("readxl", quietly = TRUE)) {
-  op <- options(boe.cache_dir = tempdir())
-
-  # Latest CPI inflation projections. In the scenario-based format
-  # this returns one path per scenario (see the `scenario` column).
-  try({
-    cpi <- boe_mpr_forecasts(series = "cpi_inflation")
-    head(cpi)
-  })
-
-  options(op)
-}
-#> ℹ Downloading November 2026 MPR archive
-#> ✔ Downloading November 2026 MPR archive [295ms]
-#> 
+op <- options(boe.cache_dir = tempdir())
+# What the Bank expected for inflation in its latest report
+try({
+  cpi <- boe_mpr_forecasts("cpi_inflation")
+  subset(cpi, date == max(date) & projection & is.na(scenario))
+})
+#> Downloading from the Bank of England.
+#> Downloading from the Bank of England.
+#>            date horizon horizon_date        series scenario value projection
+#> 5616 2026-11-01 2026 Q4   2026-10-01 cpi_inflation     <NA>   3.8       TRUE
+#> 5620 2026-11-01 2027 Q1   2027-01-01 cpi_inflation     <NA>   4.4       TRUE
+#> 5624 2026-11-01 2027 Q2   2027-04-01 cpi_inflation     <NA>   4.9       TRUE
+#> 5628 2026-11-01 2027 Q3   2027-07-01 cpi_inflation     <NA>   4.8       TRUE
+#> 5632 2026-11-01 2027 Q4   2027-10-01 cpi_inflation     <NA>   4.0       TRUE
+#> 5636 2026-11-01 2028 Q1   2028-01-01 cpi_inflation     <NA>   3.1       TRUE
+#> 5640 2026-11-01 2028 Q2   2028-04-01 cpi_inflation     <NA>   2.5       TRUE
+#> 5644 2026-11-01 2028 Q3   2028-07-01 cpi_inflation     <NA>   2.0       TRUE
+#> 5648 2026-11-01 2028 Q4   2028-10-01 cpi_inflation     <NA>   2.0       TRUE
+#> 5652 2026-11-01 2029 Q1   2029-01-01 cpi_inflation     <NA>   1.9       TRUE
+#> 5656 2026-11-01 2029 Q2   2029-04-01 cpi_inflation     <NA>   1.9       TRUE
+#> 5660 2026-11-01 2029 Q3   2029-07-01 cpi_inflation     <NA>   1.9       TRUE
+#> 5664 2026-11-01 2029 Q4   2029-10-01 cpi_inflation     <NA>   1.8       TRUE
+options(op)
 # }
 ```

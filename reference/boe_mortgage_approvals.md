@@ -1,8 +1,8 @@
-# Download mortgage approvals for house purchase
+# Mortgage approvals
 
-Downloads the monthly count of mortgage approvals for house purchase, a
-widely watched leading indicator of housing market activity. Available
-from April 1993.
+The number of mortgages approved each month for buying a home, from
+April 1993. Approvals come before sales, so they show early where the
+housing market is going.
 
 ## Usage
 
@@ -21,40 +21,30 @@ boe_mortgage_approvals(
 
 ## Arguments
 
-- from:
+- from, to:
 
-  Date or character (YYYY-MM-DD). Start date. Defaults to
-  `"1993-04-01"`.
-
-- to:
-
-  Date or character (YYYY-MM-DD). End date. Defaults to today.
+  First and last date, as a `Date` or as text with the year first
+  (`"2020-01-31"`).
 
 - seasonally_adjusted:
 
-  Logical. Return seasonally adjusted series (default `TRUE`) or
-  non-seasonally adjusted (`FALSE`).
+  `TRUE` takes out the usual pattern of the year. `FALSE` gives the raw
+  figures.
 
 - cache:
 
-  Logical. Use cached data if available (default `TRUE`).
+  `TRUE` uses a saved copy if there is a recent one. `FALSE` downloads
+  again.
 
 ## Value
 
-A data frame with columns:
-
-- date:
-
-  Date. End of month.
-
-- approvals:
-
-  Numeric. Number of mortgage approvals.
+A data frame with the columns `date` (end of the month) and `approvals`.
 
 ## See also
 
-Other credit and housing:
+Other credit and money:
 [`boe_consumer_credit()`](https://charlescoverdale.github.io/boe/reference/boe_consumer_credit.md),
+[`boe_money_supply()`](https://charlescoverdale.github.io/boe/reference/boe_money_supply.md),
 [`boe_mortgage_rates()`](https://charlescoverdale.github.io/boe/reference/boe_mortgage_rates.md)
 
 ## Examples
@@ -62,154 +52,16 @@ Other credit and housing:
 ``` r
 # \donttest{
 op <- options(boe.cache_dir = tempdir())
-try(boe_mortgage_approvals(from = "2015-01-01"))
-#> ℹ Downloading from Bank of England
-#> ✔ Downloading from Bank of England [515ms]
-#> 
-#> # BoE [boe_mortgage_approvals]: 1 series [LPMVTVX] · 142 obs · 2015-01-01 to 2026-12-27 · freq=monthly
-#>           date approvals
-#> 1   2015-01-31     58906
-#> 2   2015-02-28     61434
-#> 3   2015-03-31     62818
-#> 4   2015-04-30     68962
-#> 5   2015-05-31     65313
-#> 6   2015-06-30     68150
-#> 7   2015-07-31     70789
-#> 8   2015-08-31     72201
-#> 9   2015-09-30     71224
-#> 10  2015-10-31     70112
-#> 11  2015-11-30     70473
-#> 12  2015-12-31     71306
-#> 13  2016-01-31     72450
-#> 14  2016-02-29     71851
-#> 15  2016-03-31     70709
-#> 16  2016-04-30     68747
-#> 17  2016-05-31     67780
-#> 18  2016-06-30     65564
-#> 19  2016-07-31     62688
-#> 20  2016-08-31     61419
-#> 21  2016-09-30     64248
-#> 22  2016-10-31     67917
-#> 23  2016-11-30     68458
-#> 24  2016-12-31     68378
-#> 25  2017-01-31     68009
-#> 26  2017-02-28     68146
-#> 27  2017-03-31     68007
-#> 28  2017-04-30     67044
-#> 29  2017-05-31     65944
-#> 30  2017-06-30     65410
-#> 31  2017-07-31     68539
-#> 32  2017-08-31     66871
-#> 33  2017-09-30     66379
-#> 34  2017-10-31     65265
-#> 35  2017-11-30     65649
-#> 36  2017-12-31     62336
-#> 37  2018-01-31     65879
-#> 38  2018-02-28     63007
-#> 39  2018-03-31     63041
-#> 40  2018-04-30     63228
-#> 41  2018-05-31     65029
-#> 42  2018-06-30     65963
-#> 43  2018-07-31     64819
-#> 44  2018-08-31     66759
-#> 45  2018-09-30     66032
-#> 46  2018-10-31     68284
-#> 47  2018-11-30     64966
-#> 48  2018-12-31     64413
-#> 49  2019-01-31     65137
-#> 50  2019-02-28     64152
-#> 51  2019-03-31     62163
-#> 52  2019-04-30     65821
-#> 53  2019-05-31     65474
-#> 54  2019-06-30     66600
-#> 55  2019-07-31     67305
-#> 56  2019-08-31     66053
-#> 57  2019-09-30     66267
-#> 58  2019-10-31     66333
-#> 59  2019-11-30     66662
-#> 60  2019-12-31     67636
-#> 61  2020-01-31     69504
-#> 62  2020-02-29     71589
-#> 63  2020-03-31     56178
-#> 64  2020-04-30     15888
-#> 65  2020-05-31      9363
-#> 66  2020-06-30     40364
-#> 67  2020-07-31     66652
-#> 68  2020-08-31     85225
-#> 69  2020-09-30     92781
-#> 70  2020-10-31    100803
-#> 71  2020-11-30    107722
-#> 72  2020-12-31    103398
-#> 73  2021-01-31     97195
-#> 74  2021-02-28     84424
-#> 75  2021-03-31     80930
-#> 76  2021-04-30     85089
-#> 77  2021-05-31     86012
-#> 78  2021-06-30     79345
-#> 79  2021-07-31     72548
-#> 80  2021-08-31     71075
-#> 81  2021-09-30     70663
-#> 82  2021-10-31     68310
-#> 83  2021-11-30     69356
-#> 84  2021-12-31     72784
-#> 85  2022-01-31     73938
-#> 86  2022-02-28     68170
-#> 87  2022-03-31     68667
-#> 88  2022-04-30     65762
-#> 89  2022-05-31     66362
-#> 90  2022-06-30     62923
-#> 91  2022-07-31     62836
-#> 92  2022-08-31     72246
-#> 93  2022-09-30     65017
-#> 94  2022-10-31     57785
-#> 95  2022-11-30     46600
-#> 96  2022-12-31     41500
-#> 97  2023-01-31     39809
-#> 98  2023-02-28     42833
-#> 99  2023-03-31     50907
-#> 100 2023-04-30     48648
-#> 101 2023-05-31     50904
-#> 102 2023-06-30     54665
-#> 103 2023-07-31     49339
-#> 104 2023-08-31     45352
-#> 105 2023-09-30     44183
-#> 106 2023-10-31     48098
-#> 107 2023-11-30     50042
-#> 108 2023-12-31     52537
-#> 109 2024-01-31     56073
-#> 110 2024-02-29     59708
-#> 111 2024-03-31     61189
-#> 112 2024-04-30     61215
-#> 113 2024-05-31     60773
-#> 114 2024-06-30     61212
-#> 115 2024-07-31     62796
-#> 116 2024-08-31     65373
-#> 117 2024-09-30     65907
-#> 118 2024-10-31     67891
-#> 119 2024-11-30     65534
-#> 120 2024-12-31     66918
-#> 121 2025-01-31     66325
-#> 122 2025-02-28     64695
-#> 123 2025-03-31     63505
-#> 124 2025-04-30     59781
-#> 125 2025-05-31     62565
-#> 126 2025-06-30     64623
-#> 127 2025-07-31     65777
-#> 128 2025-08-31     65317
-#> 129 2025-09-30     66502
-#> 130 2025-10-31     64781
-#> 131 2025-11-30     64172
-#> 132 2025-12-31     61373
-#> 133 2026-01-31     60203
-#> 134 2026-02-28     62385
-#> 135 2026-03-31     63001
-#> 136 2026-04-30     65061
-#> 137 2026-05-31     56353
-#> 138 2026-06-30     58114
-#> 139 2026-07-31     55998
-#> 140 2026-08-31     54972
-#> 141 2026-09-30     53668
-#> 142 2026-10-31     54419
+try(boe_mortgage_approvals(from = "2024-01-01", to = "2024-06-30"))
+#> Downloading from the Bank of England.
+#> # BoE [boe_mortgage_approvals]: 1 series [LPMVTVX] · 6 obs · 2024-01-01 to 2024-06-30 · freq=monthly
+#>         date approvals
+#> 1 2024-01-31     56073
+#> 2 2024-02-29     59708
+#> 3 2024-03-31     61189
+#> 4 2024-04-30     61215
+#> 5 2024-05-31     60773
+#> 6 2024-06-30     61212
 options(op)
 # }
 ```

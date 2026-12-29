@@ -30,13 +30,12 @@
 
     <div id="navbar" class="collapse navbar-collapse ms-3">
       <ul class="navbar-nav me-auto">
-<li class="nav-item"><a class="nav-link" href="../articles/boe.html">Get started</a></li>
 <li class="nav-item"><a class="nav-link" href="../reference/index.html">Reference</a></li>
 <li class="active nav-item dropdown">
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-articles" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Articles</button>
   <ul class="dropdown-menu" aria-labelledby="dropdown-articles">
-<li><hr class="dropdown-divider"></li>
-    <li><a class="dropdown-item" href="../articles/index.html">More articles...</a></li>
+<li><a class="dropdown-item" href="../articles/yield-curves.html">UK yield curves, today and since 1970</a></li>
+    <li><a class="dropdown-item" href="../articles/uk-rates.html">UK interest rates in five charts</a></li>
   </ul>
 </li>
 <li class="nav-item"><a class="nav-link" href="../news/index.html">Changelog</a></li>
@@ -73,7 +72,7 @@ places: the Interactive Statistical Database (Bank Rate, quoted mortgage
 rates, credit and money), the fitted yield curves for gilts and
 index-linked gilts, and the Monetary Policy Report databank. boe reads
 all three into tidy data frames.</p>
-<p>This article tells five stories with them, using data as of 26
+<p>This article tells five stories with them, using data as of 28
 December 2026. Each starts from the boe calls that fetch its data. The
 chart styling is left out to keep the page readable; the <a href="https://github.com/charlescoverdale/boe/blob/main/vignettes/articles/uk-rates.Rmd.orig" class="external-link">full
 source</a> has every line.</p>
@@ -84,7 +83,8 @@ source</a> has every line.</p>
 </h2>
 <p><code><a href="../reference/boe_curve.html">boe_curve()</a></code> returns the Bank’s fitted curve for every
 maturity, and with <code>from</code> set it reads the full archive.
-Month-end nominal spot yields go back to January 1979.</p>
+Month-end nominal spot yields go back to January 1970. This chart starts
+in 1979, as the daily data do.</p>
 <div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">curve</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/boe_curve.html">boe_curve</a></span><span class="op">(</span><span class="st">"nominal"</span>, frequency <span class="op">=</span> <span class="st">"monthly"</span>, from <span class="op">=</span> <span class="st">"1979-01-01"</span><span class="op">)</span></span>
 <span><span class="va">curve</span> <span class="op">&lt;-</span> <span class="va">curve</span><span class="op">[</span><span class="va">curve</span><span class="op">$</span><span class="va">maturity_years</span> <span class="op">&lt;=</span> <span class="fl">25</span>, <span class="op">]</span></span>
@@ -95,16 +95,16 @@ Month-end nominal spot yields go back to January 1979.</p>
 <span><span class="co">#&gt;             date maturity_years   rate_pct</span></span>
 <span><span class="co">#&gt; 1253  1981-09-30             10 15.4421070</span></span>
 <span><span class="co">#&gt; 24673 2020-07-31             10  0.1252194</span></span></code></pre></div>
-<p><img src="figures/uk-rates-hero-chart-1.png" alt="Heat map of UK nominal gilt spot yields by maturity, from half a year to 25 years, month by month from January 1979 to November 2026. Yields are deep red at around 15 per cent in the early 1980s, fade through the 1990s and 2000s, are pale near zero from 2009 to 2021, and turn warm again from 2022. Ticks along the top mark months when the 10-year yield was below the 2-year, an inverted curve, most recently from 2022 to 2024. The 10-year yield peaked at 15.4 per cent in September 1981 and bottomed at 0.13 per cent in July 2020." width="100%"></p>
+<p><img src="figures/uk-rates-hero-chart-1.png" alt="Heat map of UK nominal gilt spot yields by maturity, from half a year to 25 years, month by month from January 1979 to November 2026. Yields are deep red at around 15 per cent in the early 1980s, fade through the 1990s and 2000s, are pale near zero from 2009 to 2021, and turn warm again from 2022. Ticks along the top mark months when the 10-year yield was below the 2-year, an inverted curve, most recently from 2022 to 2024. In this period the 10-year yield peaked at 15.4 per cent in September 1981 and bottomed at 0.13 per cent in July 2020." width="100%"></p>
 <p>The curve tells the story of UK monetary policy in one picture: the
 double digits of the early 1980s, the slow grind lower after inflation
-targeting began in 1992 and Bank independence in 1997, a decade pinned
-near zero after the financial crisis, and the return of yields above 4%
-since 2022. The ticks along the top mark an inverted curve, where
-markets expect Bank Rate to come down. It was common until the financial
-crisis and has been rare since: the latest spell ran from August 2022 to
-July 2024, inverted in 21 of those 24 month-ends, as Bank Rate climbed
-to levels markets did not expect to last.</p>
+targeting began in 1992 and Bank independence in 1997, a decade of short
+rates near zero after the financial crisis, and the return of yields
+above 4% since 2022. The ticks along the top mark an inverted curve,
+where markets expect Bank Rate to come down. It was common until the
+financial crisis and has been rare since: the latest spell ran from
+August 2022 to July 2024, inverted in 21 of those 24 month-ends, as Bank
+Rate climbed to levels markets did not expect to last.</p>
 </div>
 <div class="section level2">
 <h2 id="the-week-the-mini-budget-broke-the-linker-market">2. The week the mini-budget broke the linker market<a class="anchor" aria-label="anchor" href="#the-week-the-mini-budget-broke-the-linker-market"></a>
@@ -128,7 +128,7 @@ higher still.</p>
 <span><span class="co">#&gt;            date rate_pct.Nominal rate_pct.Index-linked (real)</span></span>
 <span><span class="co">#&gt; 2860 2022-09-21         3.542581                   0.04370391</span></span>
 <span><span class="co">#&gt; 2940 2022-09-22         3.722019                   0.23108828</span></span>
-<span><span class="co">#&gt; 3020 2022-09-23         3.945889                   0.47662138</span></span>
+<span><span class="co">#&gt; 3020 2022-09-23         3.945890                   0.47662138</span></span>
 <span><span class="co">#&gt; 3100 2022-09-26         4.353627                   1.04897252</span></span>
 <span><span class="co">#&gt; 3180 2022-09-27         4.850398                   1.76381429</span></span>
 <span><span class="co">#&gt; 3260 2022-09-28         3.722059                   0.78231579</span></span>
@@ -177,7 +177,7 @@ quoted rates.</p>
 <span></span>
 <span><span class="va">fixed</span> <span class="op">&lt;-</span> <span class="va">mort</span><span class="op">[</span><span class="va">mort</span><span class="op">$</span><span class="va">type</span> <span class="op">==</span> <span class="st">"2yr_fixed"</span>, <span class="op">]</span></span>
 <span><span class="va">fixed</span><span class="op">[</span><span class="va">fixed</span><span class="op">$</span><span class="va">date</span> <span class="op">&gt;=</span> <span class="fu"><a href="https://rdrr.io/r/base/as.Date.html" class="external-link">as.Date</a></span><span class="op">(</span><span class="st">"2022-08-01"</span><span class="op">)</span> <span class="op">&amp;</span> <span class="va">fixed</span><span class="op">$</span><span class="va">date</span> <span class="op">&lt;=</span> <span class="fu"><a href="https://rdrr.io/r/base/as.Date.html" class="external-link">as.Date</a></span><span class="op">(</span><span class="st">"2022-11-30"</span><span class="op">)</span>, <span class="op">]</span></span>
-<span><span class="co">#&gt; # BoE [boe_mortgage_rates]: 2 series [IUMBV34,IUMTLMV] · 4 obs · 2015-01-01 to 2026-12-26 · freq=monthly</span></span>
+<span><span class="co">#&gt; # BoE [boe_mortgage_rates]: 2 series [IUMBV34,IUMTLMV] · 4 obs · 2015-01-01 to 2026-12-28 · freq=monthly</span></span>
 <span><span class="co">#&gt;          date      type rate_pct</span></span>
 <span><span class="co">#&gt; 92 2022-08-31 2yr_fixed     3.60</span></span>
 <span><span class="co">#&gt; 93 2022-09-30 2yr_fixed     4.17</span></span>
@@ -210,7 +210,6 @@ can be laid over what happened.</p>
 <span><span class="va">latest</span>  <span class="op">&lt;-</span> <span class="va">mpr</span><span class="op">[</span><span class="va">mpr</span><span class="op">$</span><span class="va">scenario</span> <span class="op"><a href="https://rdrr.io/r/base/match.html" class="external-link">%in%</a></span> <span class="st">"Memo: central projection"</span>, <span class="op">]</span></span>
 <span><span class="va">outturn</span> <span class="op">&lt;-</span> <span class="va">latest</span><span class="op">[</span><span class="op">!</span><span class="va">latest</span><span class="op">$</span><span class="va">projection</span>, <span class="op">]</span></span>
 <span><span class="va">outturn</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/which.min.html" class="external-link">which.max</a></span><span class="op">(</span><span class="va">outturn</span><span class="op">$</span><span class="va">value</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"horizon"</span>, <span class="st">"value"</span><span class="op">)</span><span class="op">]</span></span>
-<span><span class="co">#&gt; # BoE: 1 obs</span></span>
 <span><span class="co">#&gt;      horizon value</span></span>
 <span><span class="co">#&gt; 5550 2022 Q4  10.7</span></span></code></pre></div>
 <p><img src="figures/uk-rates-mpr-chart-1.png" alt="CPI inflation outturns and the Bank of England's quarterly projections from 2016 to 2026. Each thin line is one Monetary Policy Report's projection. Inflation peaked at 10.7 per cent in 2022 Q4; the August 2021 report had projected a peak of 4.0 per cent. No projection made in 2020 or 2021 went above 4.8 per cent." width="100%"></p>

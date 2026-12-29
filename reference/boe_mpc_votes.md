@@ -1,9 +1,7 @@
-# Monetary Policy Committee voting history
+# How each member of the Monetary Policy Committee voted
 
-Downloads the Bank of England's published MPC voting record and returns
-it in long format. Each row is one (meeting, member) pair showing the
-rate the member voted for, whether that was a vote to raise, hold or
-cut, and whether it was a dissent from the committee's decision.
+Every vote on Bank Rate since the Committee's first meeting in June
+1997.
 
 ## Usage
 
@@ -19,81 +17,68 @@ boe_mpc_votes(cache = TRUE)
 
 - cache:
 
-  Logical. Use cached download if less than 24 hours old (default
-  `TRUE`). The voting workbook is small (~110 KB).
+  `TRUE` uses a saved copy if it is less than a day old. `FALSE`
+  downloads again.
 
 ## Value
 
-A `boe_tbl` data frame with columns:
+A data frame with one row for each meeting and member:
 
 - date:
 
-  Date. Meeting date.
+  Date of the meeting.
 
 - member:
 
-  Character. MPC member name.
+  Name.
 
 - member_vote_pct:
 
-  Numeric. The Bank Rate the member voted for (percent). `NA` for 23
-  votes in 1998, see Details.
+  The Bank Rate the member voted for (per cent).
 
 - vote:
 
-  Character. `"increase"`, `"maintain"` or `"decrease"`, relative to
-  Bank Rate before the meeting.
+  `"increase"`, `"maintain"` or `"decrease"`, compared with Bank Rate
+  before the meeting.
 
 - decision_pct:
 
-  Numeric. The committee's decision (percent).
+  The Bank Rate the Committee set (per cent).
 
 - dissent:
 
-  Logical. `TRUE` if the member's vote differed from the committee
-  decision.
+  `TRUE` if the member voted for something else.
 
 ## Details
 
-Coverage runs from the first MPC meeting in June 1997 through the most
-recent published minutes. Both current and past committee members are
-included.
-
-Requires the readxl package.
-
-For 23 votes between January and October 1998 the Bank records only that
-the member wanted an increase or a decrease, not the rate. These rows
-have `member_vote_pct = NA`. All count as dissents. Two of them, by
-Willem Buiter and DeAnne Julius on 8 October 1998, were for a decrease
-at a meeting that did cut the rate by 0.25 percentage points: they
-wanted a larger cut.
+For 23 votes in 1998 the Bank recorded only that the member wanted an
+increase or a decrease, not the rate. For these `member_vote_pct` is
+`NA`. All of them were against the decision. On 8 October 1998 the
+Committee cut the rate, and two members recorded as `"decrease"` wanted
+a larger cut.
 
 ## See also
 
-[`boe_mpc_decisions()`](https://charlescoverdale.github.io/boe/reference/boe_mpc_decisions.md)
-
 Other monetary policy:
-[`boe_mpc_decisions()`](https://charlescoverdale.github.io/boe/reference/boe_mpc_decisions.md),
 [`boe_mpr_forecasts()`](https://charlescoverdale.github.io/boe/reference/boe_mpr_forecasts.md)
 
 ## Examples
 
 ``` r
 # \donttest{
-if (requireNamespace("readxl", quietly = TRUE)) {
-  op <- options(boe.cache_dir = tempdir())
-  try({
-    votes <- boe_mpc_votes()
-
-    # Recent dissents
-    recent <- subset(votes, dissent & date >= as.Date("2024-01-01"))
-    head(recent)
-  })
-
-  options(op)
-}
-#> ℹ Downloading MPC voting record from Bank of England
-#> ✔ Downloading MPC voting record from Bank of England [481ms]
-#> 
+op <- options(boe.cache_dir = tempdir())
+# The latest votes against the decision
+try(tail(subset(boe_mpc_votes(), dissent)))
+#> Downloading from the Bank of England.
+#> Waiting 2s for throttling delay ■■■■■■■■■■■■■■■                 
+#> Waiting 2s for throttling delay ■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■  
+#>            date            member member_vote_pct     vote decision_pct dissent
+#> 2795 2026-09-17      Megan Greene            4.00 increase         3.75    TRUE
+#> 2800 2026-11-05  Catherine L Mann            4.25 increase         4.00    TRUE
+#> 2809 2026-12-17  Catherine L Mann            4.25 increase         4.00    TRUE
+#> 2810 2026-12-17 Clare Lombardelli            4.25 increase         4.00    TRUE
+#> 2812 2026-12-17          Huw Pill            4.25 increase         4.00    TRUE
+#> 2813 2026-12-17      Megan Greene            4.25 increase         4.00    TRUE
+options(op)
 # }
 ```

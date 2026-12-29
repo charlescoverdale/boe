@@ -15,12 +15,11 @@
     </button>
 
     <div id="navbar" class="collapse navbar-collapse ms-3">
-      <ul class="navbar-nav me-auto"><li class="nav-item"><a class="nav-link" href="../articles/boe.html">Get started</a></li>
-<li class="nav-item"><a class="nav-link" href="../reference/index.html">Reference</a></li>
+      <ul class="navbar-nav me-auto"><li class="nav-item"><a class="nav-link" href="../reference/index.html">Reference</a></li>
 <li class="nav-item dropdown">
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-articles" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Articles</button>
-  <ul class="dropdown-menu" aria-labelledby="dropdown-articles"><li><hr class="dropdown-divider"></li>
-    <li><a class="dropdown-item" href="../articles/index.html">More articles...</a></li>
+  <ul class="dropdown-menu" aria-labelledby="dropdown-articles"><li><a class="dropdown-item" href="../articles/yield-curves.html">UK yield curves, today and since 1970</a></li>
+    <li><a class="dropdown-item" href="../articles/uk-rates.html">UK interest rates in five charts</a></li>
   </ul></li>
 <li class="active nav-item"><a class="nav-link" href="../news/index.html">Changelog</a></li>
       </ul><ul class="navbar-nav"><li class="nav-item"><form class="form-inline" role="search">
@@ -40,38 +39,80 @@
 
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="development version" id="boe-development-version">boe (development version)<a class="anchor" aria-label="anchor" href="#boe-development-version"></a></h2>
-<p>An audit of every function against the Bank of England’s own files found the faults below. The first five changed numbers in ordinary use, so results from earlier versions should be rerun.</p>
 <div class="section level3">
-<h3 id="bug-fixes-that-change-results-development-version">Bug fixes that change results<a class="anchor" aria-label="anchor" href="#bug-fixes-that-change-results-development-version"></a></h3>
-<ul><li><p><code>boe_exchange_rate("USD")</code>, the default, returned pounds per dollar instead of dollars per pound: 0.7851 where the Bank gives 1.2737 on 23 December 2026. It read <code>XUDLGBD</code> and now reads <code>XUDLUSS</code>. The Czech koruna, Hungarian forint, Israeli shekel and Brazilian real came back per US dollar, which is how the Bank publishes them. They are now converted to rates per pound, and match the Bank’s daily rates page.</p></li>
-<li><p>Two different requests could share a cache file, so the second returned the first one’s data. <code>boe_sonia("2010-01-01", "2015-12-31", "monthly")</code> followed by the same call for 2001 to 2024 returned 2010 to 2015 again. Cache files are now named by the MD5 of the whole address. Files under the old names are not read again, and <code><a href="../reference/clear_cache.html">clear_cache()</a></code> removes them.</p></li>
-<li><p><code><a href="../reference/boe_mpc_votes.html">boe_mpc_votes()</a></code> left out 23 votes from 1998, all of them dissents, because the Bank recorded a direction and not a rate. They are now included, with <code>member_vote_pct = NA</code>. A new <code>vote</code> column gives the direction of every vote. Five names no longer carry a line break (“Andrew Haldane”).</p></li>
-<li><p><code><a href="../reference/boe_mpc_decisions.html">boe_mpc_decisions()</a></code> left out a change on the first day of the range. With its default dates it missed the MPC’s first decision, on 6 June 1997.</p></li>
-<li><p><code>boe_curve(curve = "ois")</code> for 2009 to 2015 returned monthly steps for the standard segment and nothing for the short one. Both segments are now right. The standard curve stops at five years in that period, as the Bank’s does.</p></li>
-<li><p><code><a href="../reference/boe_curve.html">boe_curve()</a></code> with a <code>from</code> date stopped at the last month-end. It now runs to the latest day published, and refreshes a cached archive that has fallen a month behind.</p></li>
-<li><p><code>boe_curve(segment = "short")</code> returned maturities such as 4.9999998. They are now whole months, so <code>maturity_years == 5</code> works.</p></li>
-<li><p><code><a href="../reference/boe_mpr_forecasts.html">boe_mpr_forecasts()</a></code> failed for every report before November 2025. It now reads them from the newest databank, which goes back to February 2004. A new <code>projection</code> column separates projections from the past data that each path starts with, following the shading in the Bank’s workbook. The July 2026 report’s central projections are dated July, like its scenarios, not August.</p></li>
+<h3 id="cut-to-fourteen-functions-development-version">Cut to fourteen functions<a class="anchor" aria-label="anchor" href="#cut-to-fourteen-functions-development-version"></a></h3>
+<p>The package had 19 functions. The five that went were short combinations of others, or lists. What stays covers the same data, with less than half the code, so that it is quicker to repair when the Bank of England changes a file.</p>
+<table class="table"><colgroup><col width="50%"><col width="50%"></colgroup><thead><tr><th>Removed</th>
+<th>Use instead</th>
+</tr></thead><tbody><tr><td><code>boe_curve_panel()</code></td>
+<td>
+<code><a href="../reference/boe_curve.html">boe_curve()</a></code> and <code><a href="https://rdrr.io/r/stats/reshape.html" class="external-link">reshape()</a></code>, as below</td>
+</tr><tr><td><code>boe_mpc_decisions()</code></td>
+<td>
+<code><a href="../reference/boe_bank_rate.html">boe_bank_rate()</a></code> and <code><a href="https://rdrr.io/r/base/diff.html" class="external-link">diff()</a></code>, as below</td>
+</tr><tr><td><code>list_exchange_rates()</code></td>
+<td><code>boe_search(category = "exchange_rates")</code></td>
+</tr><tr><td><code>boe_browse()</code></td>
+<td>
+<code><a href="../reference/boe_search.html">boe_search()</a></code>, which takes the same <code>category</code> and <code>frequency</code>
+</td>
+</tr><tr><td><code>boe_cache_info()</code></td>
+<td><code>list.files(tools::R_user_dir("boe", "cache"))</code></td>
+</tr></tbody></table><p>One column for each maturity:</p>
+<div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">x</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/boe_curve.html">boe_curve</a></span><span class="op">(</span><span class="st">"nominal"</span>, frequency <span class="op">=</span> <span class="st">"monthly"</span>, from <span class="op">=</span> <span class="st">"2020-01-01"</span><span class="op">)</span></span>
+<span><span class="va">x</span> <span class="op">&lt;-</span> <span class="va">x</span><span class="op">[</span><span class="va">x</span><span class="op">$</span><span class="va">maturity_years</span> <span class="op"><a href="https://rdrr.io/r/base/match.html" class="external-link">%in%</a></span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">2</span>, <span class="fl">5</span>, <span class="fl">10</span><span class="op">)</span>, <span class="op">]</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/stats/reshape.html" class="external-link">reshape</a></span><span class="op">(</span><span class="va">x</span>, direction <span class="op">=</span> <span class="st">"wide"</span>, idvar <span class="op">=</span> <span class="st">"date"</span>, timevar <span class="op">=</span> <span class="st">"maturity_years"</span><span class="op">)</span></span></code></pre></div>
+<p>Every change in Bank Rate:</p>
+<div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">x</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/boe_bank_rate.html">boe_bank_rate</a></span><span class="op">(</span>from <span class="op">=</span> <span class="st">"1997-05-06"</span><span class="op">)</span></span>
+<span><span class="va">x</span><span class="op">$</span><span class="va">change</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="cn">NA</span>, <span class="fu"><a href="https://rdrr.io/r/base/diff.html" class="external-link">diff</a></span><span class="op">(</span><span class="va">x</span><span class="op">$</span><span class="va">rate_pct</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="va">x</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/which.html" class="external-link">which</a></span><span class="op">(</span><span class="va">x</span><span class="op">$</span><span class="va">change</span> <span class="op">!=</span> <span class="fl">0</span><span class="op">)</span>, <span class="op">]</span></span></code></pre></div>
+</div>
+<div class="section level3">
+<h3 id="if-you-used-a-removed-function-development-version">If you used a removed function<a class="anchor" aria-label="anchor" href="#if-you-used-a-removed-function-development-version"></a></h3>
+<p>These faults are in version 0.4.1:</p>
+<ul><li>
+<code>boe_mpc_decisions()</code> left out a change on the first day of the range. With its default dates it missed the Committee’s first decision, on 6 June 1997.</li>
+<li>
+<code>boe_curve_panel()</code> had the faults of <code><a href="../reference/boe_curve.html">boe_curve()</a></code> listed below.</li>
 </ul></div>
 <div class="section level3">
-<h3 id="other-bug-fixes-development-version">Other bug fixes<a class="anchor" aria-label="anchor" href="#other-bug-fixes-development-version"></a></h3>
-<ul><li><p>The examples no longer stop with an error when the Bank’s website is down or has changed. They run in CRAN’s extended checks, so one bad day there would have put the package in breach of CRAN’s policy on internet resources.</p></li>
-<li><p>If the Bank’s website asks for a wait of over 20 seconds, you get an error that says so. Before, R slept for as long as it asked, which could be an hour.</p></li>
-<li><p>Dates work in any locale. In Italian, eight months out of twelve were dropped without a message, and in German or French the call failed.</p></li>
-<li><p>Text dates must put the year first. <code>"01/02/2024"</code> was read as a date in the year 1 and returned data from 1975; it is now an error.</p></li>
-<li><p><code><a href="../reference/boe_get.html">boe_get()</a></code> failed with its own default start date, because the Bank refuses dates before 1963. The default is now 1963-01-01, and earlier dates are moved up to it with a message.</p></li>
-<li><p>A failed refresh no longer deletes the cached copy, and an error page sent in place of data is no longer cached.</p></li>
-<li><p>The Bank’s own error message is passed on. “Access denied” used to be reported as an invalid series code.</p></li>
-<li><p><code><a href="../reference/boe_mpr_forecasts.html">boe_mpr_forecasts()</a></code> no longer says that a report does not exist, or moves on to an older one, when the Bank’s website cannot be reached.</p></li>
-<li><p>A code with no data in the range, and values that are not numbers, now give a warning. <code><a href="../reference/boe_browse.html">boe_browse()</a></code> and <code><a href="../reference/boe_search.html">boe_search()</a></code> stop on an unknown category or frequency.</p></li>
-<li><p><code>boe_series</code> had the wrong start date for 16 exchange rates and six gilt yields. The dates are now read from the database: the euro starts in 1999, not 1975, and the 10-year zero-coupon yield in 1982, not 1985. It also shows which exchange rates the Bank publishes per US dollar. <code><a href="../reference/list_exchange_rates.html">list_exchange_rates()</a></code> has a new <code>quoted_per</code> column.</p></li>
-<li><p><code><a href="../reference/boe_consumer_credit.html">boe_consumer_credit()</a></code> starts in March 1993 by default. It left out the first month of credit card and other lending.</p></li>
-<li><p><code><a href="../reference/boe_yield_curve.html">boe_yield_curve()</a></code> returns maturities in order (5, 10, 20 years), not alphabetically, and its help gives the right start dates.</p></li>
-<li><p>Database requests are spaced out from the first one, at five in ten seconds. The first 30 used to go at once. An empty reply is reported as such. boe now needs httr2 1.2.2 or later.</p></li>
+<h3 id="corrections-results-change-development-version">Corrections: results change<a class="anchor" aria-label="anchor" href="#corrections-results-change-development-version"></a></h3>
+<p>Results from version 0.4.1 that use any of these should be run again.</p>
+<ul><li><p><strong><code>boe_exchange_rate("USD")</code>, the default, was upside down.</strong> It gave pounds per dollar, 0.7851, where the Bank gives 1.2737 dollars per pound on 23 December 2026. It read the series <code>XUDLGBD</code> and now reads <code>XUDLUSS</code>. The Czech koruna, Hungarian forint, Israeli shekel and Brazilian real came back per US dollar, which is how the Bank publishes them. They are now rates per pound. The first three match the Bank’s daily rates page to within one unit of the last decimal place. The page leaves out the real.</p></li>
+<li><p>Two different requests could share a saved file, so the second returned the data of the first. <code>boe_sonia("2010-01-01", "2015-12-31", "monthly")</code> followed by the same call for 2001 to 2024 returned 2010 to 2015 again.</p></li>
+<li><p><code><a href="../reference/boe_mpc_votes.html">boe_mpc_votes()</a></code> left out 23 votes from 1998, all of them against the decision, because the Bank recorded a direction and not a rate. They are now there, with <code>member_vote_pct = NA</code>. A new column <code>vote</code> gives the direction of every vote. Five names no longer have a line break in them (“Andrew Haldane”).</p></li>
+<li><p><code>boe_curve("ois")</code> for 2009 to 2015 returned monthly steps for the standard segment and nothing for the short one. Both are now right. The standard curve stops at five years in that period.</p></li>
+<li><p><code><a href="../reference/boe_curve.html">boe_curve()</a></code> with a <code>from</code> date stopped at the last month-end. It now runs to the latest day published.</p></li>
+<li><p><code><a href="../reference/boe_curve.html">boe_curve()</a></code> left out 31 January 2025 from month-end data, for all four curves that run to that date.</p></li>
+<li><p><code>boe_curve(segment = "short")</code> returned maturities such as 4.9999998. They are now whole months, so <code>maturity_years == 5</code> works.</p></li>
+<li><p><code><a href="../reference/boe_curve.html">boe_curve()</a></code> rounded its rates, by up to 0.0000005 percentage points. It now gives them as they are in the Bank’s file.</p></li>
+<li><p><code><a href="../reference/boe_mpr_forecasts.html">boe_mpr_forecasts()</a></code> failed for every report before November 2025. It now reads them from the newest workbook, which goes back to February 2004. A new column <code>projection</code> separates projections from the past data that each path starts with. The central projections of the July 2026 report are dated July, like its scenarios, not August.</p></li>
+<li><p><code><a href="../reference/boe_consumer_credit.html">boe_consumer_credit()</a></code> left out March 1993, the first month of credit cards and other loans.</p></li>
+<li><p><code>boe_series</code> had the wrong first date for 16 exchange rates and six gilt yields. The euro starts in 1999, not 1975. A new column <code>option</code> says what to ask the function for.</p></li>
+<li><p><code>boe_series</code> gave no seasonal adjustment for the four mortgage rates. The Bank says they are not adjusted, so it is now <code>"NSA"</code>.</p></li>
+<li><p>A request with no data in its range returns an empty table with a warning. It used to stop with an error.</p></li>
+</ul></div>
+<div class="section level3">
+<h3 id="fixes-development-version">Fixes<a class="anchor" aria-label="anchor" href="#fixes-development-version"></a></h3>
+<ul><li><p>When the Bank’s website is down or sends something else in place of a file, functions that download use the saved copy with a warning that gives its date. If there is none, they stop with one message that says what failed and where. A failed download no longer deletes the saved copy, and a web page sent in place of data is not saved.</p></li>
+<li><p>When the Bank changes the layout of a workbook, the error names the sheet or label that is missing. The names that the code looks for are in one table at the top of each file, so a repair is one edit.</p></li>
+<li><p>Every wrong argument stops at once with its name and what is allowed.</p></li>
+<li><p>Text dates must put the year first. <code>"01/02/2024"</code> was read as a date in the year 1, and returned data from 1975.</p></li>
+<li><p>Dates work in every language. In Italian, eight months out of twelve were dropped without a message, or the call failed. In German or French it always failed.</p></li>
+<li><p>The Bank’s own error message is passed on. “Access denied” used to be reported as a wrong series code.</p></li>
+<li><p><code><a href="../reference/boe_get.html">boe_get()</a></code> failed with its own default start date, because the Bank refuses dates before 1963.</p></li>
+<li><p><code><a href="../reference/boe_search.html">boe_search()</a></code> failed as <code><a href="../reference/boe_search.html">boe::boe_search()</a></code> if the package was not attached.</p></li>
+<li><p><code><a href="../reference/clear_cache.html">clear_cache()</a></code> deletes only files that boe saved. If <code>options(boe.cache_dir = )</code> pointed at a folder with your own work in it, it deleted every file there. The usual folder was never affected.</p></li>
+<li><p>If the website asks for a wait of over 20 seconds, you get an error that says so. R used to sleep for as long as it asked. Requests are spaced out, at five in ten seconds.</p></li>
+<li><p><code><a href="../reference/boe_yield_curve.html">boe_yield_curve()</a></code> returns maturities in order (5, 10, 20 years), not by alphabet.</p></li>
+<li><p>The help for <code><a href="../reference/boe_mpr_forecasts.html">boe_mpr_forecasts()</a></code> says that the path of Bank Rate comes from market interest rates and is not a forecast by the Bank, that the August 2013 report assumed another path (0.5 per cent throughout), and what unit each series is in.</p></li>
+<li><p>The help for <code><a href="../reference/boe_yield_curve.html">boe_yield_curve()</a></code> says when the Bank’s database repeats zero-coupon yields of an earlier day (eleven days, in 2019 and 2022).</p></li>
 <li><p><code>citation("boe")</code> gives the installed version. It said 0.1.0.</p></li>
-<li><p>Help: the commercial bank liability curve runs from 1990 to 2021, rates are continuously compounded, and the inflation curve is implied RPI inflation.</p></li>
-<li><p>The yield curve vignette worked out 5y5y inflation from forward rates with a formula for spot rates (3.30% where 2.95% was right on 17 December 2026), set RPI inflation against the CPI target, and drew no line for Bank Rate. The monetary policy vignette drew past data and scenarios as the forecast. The introduction shaded American recessions on charts of the UK. All three guides and the README are now made by running their code, so their output is the package’s own.</p></li>
-<li><p><code><a href="../reference/clear_cache.html">clear_cache()</a></code> deletes only files that boe downloaded. If you had pointed <code>options(boe.cache_dir = )</code> at a folder that held your own work, it deleted every file in it. The default cache folder was never affected. <code><a href="../reference/boe_cache_info.html">boe_cache_info()</a></code> counts the same files.</p></li>
-<li><p><code><a href="../reference/boe_curve.html">boe_curve()</a></code> and <code><a href="../reference/boe_curve_panel.html">boe_curve_panel()</a></code> no longer drop the first month-end of the Bank of England’s “2025 to present” monthly archive workbooks, so 31 January 2025 is back for every curve. The parser assumed a spacer row between the maturity grid and the first date, which the older workbooks have and the 2025 ones do not, and silently skipped the first data row. Daily archives and the latest-month download were not affected.</p></li>
+<li><p>Month-ends of the nominal yield curve start in January 1970. The help and the guides said 1979, which is when the daily data start.</p></li>
+<li><p>The guide to yield curves worked out inflation five to ten years ahead from forward rates with a formula for spot rates (3.30 per cent, where 2.95 was right on 17 December 2026), and set it against the target for CPI. It is rewritten. Two guides that the README now covers are gone.</p></li>
+<li><p>boe now needs httr2 1.2.2 or later, and rlang, which its error messages always used.</p></li>
 </ul></div>
 </div>
     <div class="section level2">
@@ -111,9 +152,9 @@
 <code><a href="../reference/boe_curve.html">boe_curve()</a></code> gains a fifth curve type, <code>"blc"</code> (commercial bank liability curve). BLC is only published in the historical archive zip, so requests for it always route through the archive path regardless of <code>from</code> / <code>to</code>.</li>
 <li>New <code>boe_curve_panel(curve, measure, frequency, from, to, maturities)</code>: wide-format wrapper that returns one row per date and one numeric column per pillar maturity. The default pillar set is <code>c(0.5, 1, 2, 5, 10, 20)</code>, which aligns exactly with the BoE half-year grid. Pillars outside a curve’s published range trigger a warning and are dropped.</li>
 <li>
-<code><a href="../reference/boe_curve.html">boe_curve()</a></code> and <code><a href="../reference/boe_curve_panel.html">boe_curve_panel()</a></code> gain a <code>segment</code> argument. <code>segment = "short"</code> returns the separately fitted short end of the curve (monthly maturity steps from one month out to five years) for every curve type; <code>segment = "standard"</code> (the default) is unchanged. Short-end history extends as far back as the Bank published it (to 1979 for nominal gilts, later for OIS); periods with no short-end sheet are skipped rather than erroring. The panel’s default pillars become <code>c(0.5, 1, 2, 3, 5)</code> when <code>segment = "short"</code>.</li>
+<code><a href="../reference/boe_curve.html">boe_curve()</a></code> and <code>boe_curve_panel()</code> gain a <code>segment</code> argument. <code>segment = "short"</code> returns the separately fitted short end of the curve (monthly maturity steps from one month out to five years) for every curve type; <code>segment = "standard"</code> (the default) is unchanged. Short-end history extends as far back as the Bank published it (to 1979 for nominal gilts, later for OIS); periods with no short-end sheet are skipped rather than erroring. The panel’s default pillars become <code>c(0.5, 1, 2, 3, 5)</code> when <code>segment = "short"</code>.</li>
 <li>
-<code><a href="../reference/boe_curve_panel.html">boe_curve_panel()</a></code> now keeps pillar column labels aligned with the maturities they match when an off-grid pillar is dropped; previously a dropped pillar could shift the labels so a surviving column carried the wrong name.</li>
+<code>boe_curve_panel()</code> now keeps pillar column labels aligned with the maturities they match when an off-grid pillar is dropped; previously a dropped pillar could shift the labels so a surviving column carried the wrong name.</li>
 <li>Provenance: <code>boe_tbl</code> queries from <code><a href="../reference/boe_curve.html">boe_curve()</a></code> now record <code>source = "latest"</code> or <code>"archive"</code> and the <code>source_url</code> so the data carries its own audit trail.</li>
 <li>Internal: archive zips cache for 30 days (vs. 24 hours for the latest-month zip); per-period workbooks within an archive are concatenated transparently, with content-based maturity-row detection for older layouts.</li>
 </ul></div>
@@ -146,12 +187,12 @@
 </ul></div>
 <div class="section level3">
 <h3 id="new-cache-helpers-0-2-0">New: cache helpers<a class="anchor" aria-label="anchor" href="#new-cache-helpers-0-2-0"></a></h3>
-<ul><li>New <code><a href="../reference/boe_cache_info.html">boe_cache_info()</a></code>: report cache directory, file count, total size, and modification timestamp range. Companion to <code><a href="../reference/clear_cache.html">clear_cache()</a></code>.</li>
+<ul><li>New <code>boe_cache_info()</code>: report cache directory, file count, total size, and modification timestamp range. Companion to <code><a href="../reference/clear_cache.html">clear_cache()</a></code>.</li>
 </ul></div>
 <div class="section level3">
 <h3 id="provenance-0-2-0">Provenance<a class="anchor" aria-label="anchor" href="#provenance-0-2-0"></a></h3>
 <ul><li>New <code>boe_tbl</code> S3 class. All <code>boe_*()</code> functions now return data frames carrying provenance metadata (series codes, date range, frequency, function called, fetch timestamp). Subclasses <code>data.frame</code> so downstream operations are unaffected.</li>
-<li>New <code><a href="../reference/print.boe_tbl.html">print.boe_tbl()</a></code> method shows a one-line provenance header above the data frame body, mirroring the <code>fred_tbl</code> pattern in the <code>fred</code> package.</li>
+<li>New <code>print.boe_tbl()</code> method shows a one-line provenance header above the data frame body, mirroring the <code>fred_tbl</code> pattern in the <code>fred</code> package.</li>
 </ul></div>
 </div>
     <div class="section level2">
@@ -177,7 +218,7 @@
 <li>
 <code><a href="../reference/boe_exchange_rate.html">boe_exchange_rate()</a></code>: daily sterling exchange rates for 27 currencies (from 1975).</li>
 <li>
-<code><a href="../reference/list_exchange_rates.html">list_exchange_rates()</a></code>: catalogue of available currency codes.</li>
+<code>list_exchange_rates()</code>: catalogue of available currency codes.</li>
 <li>
 <code><a href="../reference/boe_mortgage_rates.html">boe_mortgage_rates()</a></code>: quoted mortgage rates (2yr/3yr/5yr fixed, SVR, from 1995).</li>
 <li>
