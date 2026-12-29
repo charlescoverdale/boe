@@ -127,14 +127,10 @@ A data frame with one row for each date and maturity: `date`, `maturity_years` (
 **Example**
 
 ```r
-if (requireNamespace("readxl", quietly = TRUE)) withAutoprint({ # examplesIf
-
 op <- options(boe.cache_dir = tempdir())
 # The path of the overnight rate that markets price in, month by month
 try(head(boe_curve("ois", "forward", "short")))
 options(op)
-
-}) # examplesIf
 ```
 
 ---
@@ -356,14 +352,10 @@ A data frame with one row for each meeting and member:
 **Example**
 
 ```r
-if (requireNamespace("readxl", quietly = TRUE)) withAutoprint({ # examplesIf
-
 op <- options(boe.cache_dir = tempdir())
 # The latest votes against the decision
 try(tail(subset(boe_mpc_votes(), dissent)))
 options(op)
-
-}) # examplesIf
 ```
 
 ---
@@ -408,8 +400,6 @@ There is a warning if the report does not have one of the series.
 **Example**
 
 ```r
-if (requireNamespace("readxl", quietly = TRUE)) withAutoprint({ # examplesIf
-
 op <- options(boe.cache_dir = tempdir())
 # What the Bank expected for inflation in its latest report
 try({
@@ -417,8 +407,6 @@ try({
   subset(cpi, date == max(date) & projection & is.na(scenario))
 })
 options(op)
-
-}) # examplesIf
 ```
 
 ---

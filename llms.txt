@@ -26,6 +26,7 @@ Version: 0.4.1.9000. License: MIT.
 ## Guides
 
 - [UK yield curves, today and since 1970](https://charlescoverdale.github.io/boe/articles/yield-curves.html)
+- [UK interest rates in five charts](https://charlescoverdale.github.io/boe/articles/uk-rates.html)
 
 ## Documentation
 
