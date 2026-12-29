@@ -63,7 +63,8 @@ downloads again.</p></dd>
     <div class="section level2">
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
     <p>A data frame with one row for each meeting and member:</p><dl><dt>date</dt>
-<dd><p>Date of the announcement. The meeting usually ended the day before.</p></dd>
+<dd><p>Since August 2015, the day of the announcement. Before that, the last day
+of the meeting.</p></dd>
 
 <dt>member</dt>
 <dd><p>Name.</p></dd>
@@ -91,6 +92,17 @@ against the decision. On 8 October 1998 the Committee cut the rate, and two memb
 recorded as <code>"decrease"</code> wanted a larger cut.</p>
     </div>
     <div class="section level2">
+    <h2 id="dates">Dates<a class="anchor" aria-label="anchor" href="#dates"></a></h2>
+
+
+<p>The dates are those in the Bank's file. From August 2015 that is the day of the
+announcement, and the meeting usually ended the day before. Until July 2015 it is the
+last day of the meeting (for September 2013, the day after), when the decision was as
+a rule announced. Six since 2000 were announced later: those of 9 October 2013, 9
+April 2014, 8 October 2014, 3 June 2015 and 8 July 2015 on the next day, and that of 8
+May 2015 on 11 May.</p>
+    </div>
+    <div class="section level2">
     <h2 id="see-also">See also<a class="anchor" aria-label="anchor" href="#see-also"></a></h2>
     <div class="dont-index"><p>Other monetary policy:
 <code><a href="boe_mpr_forecasts.html">boe_mpr_forecasts()</a></code></p></div>
@@ -103,6 +115,8 @@ recorded as <code>"decrease"</code> wanted a larger cut.</p>
 <span class="r-in"><span><span class="co"># The latest votes against the decision</span></span></span>
 <span class="r-in"><span><span class="kw"><a href="https://rdrr.io/r/base/try.html" class="external-link">try</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">tail</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/subset.html" class="external-link">subset</a></span><span class="op">(</span><span class="fu">boe_mpc_votes</span><span class="op">(</span><span class="op">)</span>, <span class="va">dissent</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span></span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> Downloading from the Bank of England.</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> Waiting 2s for throttling delay <span style="color: #00BB00;">■■■■■■■■■■■■■■■                 </span></span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> Waiting 2s for throttling delay <span style="color: #00BB00;">■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■  </span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>            date            member member_vote_pct     vote decision_pct dissent</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 2795 2026-09-17      Megan Greene            4.00 increase         3.75    TRUE</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 2800 2026-11-05  Catherine L Mann            4.25 increase         4.00    TRUE</span>

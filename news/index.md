@@ -11,6 +11,9 @@
   since 2006, the last on 9 November 2026.
   [`boe_curve()`](https://charlescoverdale.github.io/boe/reference/boe_curve.md)
   reads other files, which are right on those days.
+  [`boe_yield_curve()`](https://charlescoverdale.github.io/boe/reference/boe_yield_curve.md)
+  also fetches the 90 days before the range, to find such a day at its
+  start.
 - [`boe_mpr_forecasts()`](https://charlescoverdale.github.io/boe/reference/boe_mpr_forecasts.md)
   said that the Bank had no projections of the output gap, energy prices
   or earnings for a past report. The Bank has them by year. The function
@@ -21,6 +24,12 @@
 - The help says that the RPI is due to take on the methods of the CPIH
   in February 2030, which matters for the real and inflation curves, and
   that M4 is not the measure in the Bank’s monthly release.
+- The help for
+  [`boe_mpc_votes()`](https://charlescoverdale.github.io/boe/reference/boe_mpc_votes.md)
+  called `date` the day of the meeting. Since August 2015 it is the day
+  of the announcement, usually the day after the meeting ended. Before
+  that it is the last day of the meeting, and six decisions were
+  announced later. The help lists them.
 
 ### Cut to fourteen functions
 

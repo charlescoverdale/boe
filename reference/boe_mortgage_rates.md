@@ -63,6 +63,8 @@ Other credit and money:
 op <- options(boe.cache_dir = tempdir())
 try(boe_mortgage_rates("2yr_fixed", from = "2022-06-01", to = "2022-12-31"))
 #> Downloading from the Bank of England.
+#> Waiting 2s for throttling delay ■■■■■■■■■■■■■■■                 
+#> Waiting 2s for throttling delay ■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■  
 #> # BoE [boe_mortgage_rates]: 1 series [IUMBV34] · 7 obs · 2022-06-01 to 2022-12-31 · freq=monthly
 #>         date      type rate_pct
 #> 1 2022-06-30 2yr_fixed     2.87

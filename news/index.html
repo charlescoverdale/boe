@@ -42,11 +42,12 @@
 <div class="section level3">
 <h3 id="days-on-which-the-banks-database-is-wrong-development-version">Days on which the Bank’s database is wrong<a class="anchor" aria-label="anchor" href="#days-on-which-the-banks-database-is-wrong-development-version"></a></h3>
 <ul><li>
-<code><a href="../reference/boe_yield_curve.html">boe_yield_curve()</a></code> says how many of the days asked for repeat all the yields of an earlier day, which is a fault in the Bank’s database. The help counted eleven, for zero-coupon yields only. The default, par yields, has 29 since 2006, the last on 9 November 2026. <code><a href="../reference/boe_curve.html">boe_curve()</a></code> reads other files, which are right on those days.</li>
+<code><a href="../reference/boe_yield_curve.html">boe_yield_curve()</a></code> says how many of the days asked for repeat all the yields of an earlier day, which is a fault in the Bank’s database. The help counted eleven, for zero-coupon yields only. The default, par yields, has 29 since 2006, the last on 9 November 2026. <code><a href="../reference/boe_curve.html">boe_curve()</a></code> reads other files, which are right on those days. <code><a href="../reference/boe_yield_curve.html">boe_yield_curve()</a></code> also fetches the 90 days before the range, to find such a day at its start.</li>
 <li>
 <code><a href="../reference/boe_mpr_forecasts.html">boe_mpr_forecasts()</a></code> said that the Bank had no projections of the output gap, energy prices or earnings for a past report. The Bank has them by year. The function reads quarters, and now says so. It also says where the path of Bank Rate in the April 2026 report is.</li>
 <li>The database now and then answers a good request with an error (HTTP 500). The package tries again.</li>
 <li>The help says that the RPI is due to take on the methods of the CPIH in February 2030, which matters for the real and inflation curves, and that M4 is not the measure in the Bank’s monthly release.</li>
+<li>The help for <code><a href="../reference/boe_mpc_votes.html">boe_mpc_votes()</a></code> called <code>date</code> the day of the meeting. Since August 2015 it is the day of the announcement, usually the day after the meeting ended. Before that it is the last day of the meeting, and six decisions were announced later. The help lists them.</li>
 </ul></div>
 <div class="section level3">
 <h3 id="cut-to-fourteen-functions-development-version">Cut to fourteen functions<a class="anchor" aria-label="anchor" href="#cut-to-fourteen-functions-development-version"></a></h3>

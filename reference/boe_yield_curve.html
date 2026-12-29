@@ -110,7 +110,8 @@ decimal place. For par yields that is 29 days since 2006, up to December 2026: o
 June 2026 they had in fact risen by 0.10 percentage points. For zero-coupon yields it
 is ten days from April to June 2019 and, for real ones, 28 November 2022, when they
 are more than one percentage point too high. If you ask for all three maturities, a
-message says how many such days there are.</p>
+message says how many such days there are. For that, the 90 days before <code>from</code> are
+fetched too.</p>
 <p>Single yields are out on other days, most of them in 2006 to 2009, 2012 and 2013,
 and usually by less than 0.05 points. The five-year zero-coupon yield for 12 September 2003 is 0.42 points too high.
 The Bank's curve files, which <code><a href="boe_curve.html">boe_curve()</a></code> reads, have none of this. Use them for
@@ -130,6 +131,7 @@ anything that depends on changes from day to day.</p>
 <span class="r-in"><span><span class="va">op</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/options.html" class="external-link">options</a></span><span class="op">(</span>boe.cache_dir <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/tempfile.html" class="external-link">tempdir</a></span><span class="op">(</span><span class="op">)</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="kw"><a href="https://rdrr.io/r/base/try.html" class="external-link">try</a></span><span class="op">(</span><span class="fu">boe_yield_curve</span><span class="op">(</span>from <span class="op">=</span> <span class="st">"2024-01-02"</span>, to <span class="op">=</span> <span class="st">"2024-01-05"</span><span class="op">)</span><span class="op">)</span></span></span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> Downloading from the Bank of England.</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> Waiting 2s for throttling delay <span style="color: #00BB00;">■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■  </span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> # BoE [boe_yield_curve]: 3 series [IUDSNPY,IUDMNPY,IUDLNPY] · 12 obs · 2024-01-02 to 2024-01-05 · freq=daily</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>          date maturity yield_pct</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 1  2024-01-02      5yr    3.4430</span>
