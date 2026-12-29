@@ -73,13 +73,32 @@ test_that("gilt yields come in order of date, then maturity", {
 
 test_that("days on which the database repeats an earlier day are reported", {
   local_cache()
+  head <- "DATE,IUDSNPY,IUDMNPY,IUDLNPY"
   rows <- c("02 Jan 2024,3.5512,3.7212,4.1912", "03 Jan 2024,3.5512,3.7234,4.1912",
             "04 Jan 2024,3.5600,3.7600,4.2300", "05 Jan 2024,3.5512,3.7234,4.1912", "08 Jan 2024,3.5,3.7,4.2")
-  local_bank(list(IUDSNPY = c("DATE,IUDSNPY,IUDMNPY,IUDLNPY", rows)))
+  local_bank(list("Datefrom=01/Jan/2024" = c(head, rows), "Datefrom=03/Oct/2023" = head,
+                  "Datefrom=05/Jan/2024" = c(head, rows[4:5]), "Datefrom=07/Oct/2023" = c(head, rows[1:3]),
+                  "Datefrom=08/Jan/2024" = c(head, rows[5]), "Datefrom=10/Oct/2023" = c(head, rows[1:4])))
   # 3 January has two of the figures of the 2nd, by chance. The 5th has all of the 3rd's
   expect_message(x <- boe_yield_curve("2024-01-01", "2024-01-08"), "On 1 of these days, the last 2024-01-05")
   expect_equal(repeated_days(x), as.Date("2024-01-05"))
   expect_equal(nrow(x), 15L)
+
+  # The day that is repeated can be before the range
+  expect_message(x <- boe_yield_curve("2024-01-05", "2024-01-08"), "On 1 of these days, the last 2024-01-05")
+  expect_equal(unique(x$date), as.Date(c("2024-01-05", "2024-01-08")))
+  expect_equal(attr(x, "boe_query")$from, as.Date("2024-01-05"))
+
+  # A wrong day before the range is not one of the days asked for
+  said <- testthat::capture_messages(boe_yield_curve("2024-01-08", "2024-01-08"))
+  expect_no_match(said, "repeat")
+})
+
+test_that("yields still come if the days before them cannot be fetched", {
+  local_cache()
+  local_bank(list("Datefrom=02/Jan/2024" = c("DATE,IUDSNPY,IUDMNPY,IUDLNPY", "02 Jan 2024,3.55,3.72,4.19")))
+  expect_message(x <- boe_yield_curve("2024-01-02", "2024-01-02"), "before 2024-01-02 could not be fetched")
+  expect_equal(x$yield_pct, c(3.55, 3.72, 4.19))
 })
 
 test_that("student loans are in the series only when asked for", {

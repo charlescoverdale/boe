@@ -52,7 +52,8 @@ decimal place. For par yields that is 29 days since 2006, up to December 2026: o
 June 2026 they had in fact risen by 0.10 percentage points. For zero-coupon yields it
 is ten days from April to June 2019 and, for real ones, 28 November 2022, when they
 are more than one percentage point too high. If you ask for all three maturities, a
-message says how many such days there are.
+message says how many such days there are. For that, the 90 days before \code{from} are
+fetched too.
 
 Single yields are out on other days, most of them in 2006 to 2009, 2012 and 2013,
 and usually by less than 0.05 points. The five-year zero-coupon yield for 12 September 2003 is 0.42 points too high.

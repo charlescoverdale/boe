@@ -22,12 +22,21 @@ MPC_LABELS <- c(
 #' against the decision. On 8 October 1998 the Committee cut the rate, and two members
 #' recorded as `"decrease"` wanted a larger cut.
 #'
+#' @section Dates:
+#' The dates are those in the Bank's file. From August 2015 that is the day of the
+#' announcement, and the meeting usually ended the day before. Until July 2015 it is the
+#' last day of the meeting (for September 2013, the day after), when the decision was as
+#' a rule announced. Six since 2000 were announced later: those of 9 October 2013, 9
+#' April 2014, 8 October 2014, 3 June 2015 and 8 July 2015 on the next day, and that of 8
+#' May 2015 on 11 May.
+#'
 #' @param cache `TRUE` uses a saved copy if it is less than a day old. `FALSE`
 #'   downloads again.
 #'
 #' @return A data frame with one row for each meeting and member:
 #'   \describe{
-#'     \item{date}{Date of the announcement. The meeting usually ended the day before.}
+#'     \item{date}{Since August 2015, the day of the announcement. Before that, the last day
+#'       of the meeting.}
 #'     \item{member}{Name.}
 #'     \item{member_vote_pct}{The Bank Rate the member voted for (per cent).}
 #'     \item{vote}{`"increase"`, `"maintain"` or `"decrease"`, compared with Bank Rate

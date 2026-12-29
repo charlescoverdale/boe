@@ -142,7 +142,8 @@ boe_exchange_rate <- function(currency = "USD", from = "1975-01-02", to = Sys.Da
 #' June 2026 they had in fact risen by 0.10 percentage points. For zero-coupon yields it
 #' is ten days from April to June 2019 and, for real ones, 28 November 2022, when they
 #' are more than one percentage point too high. If you ask for all three maturities, a
-#' message says how many such days there are.
+#' message says how many such days there are. For that, the 90 days before `from` are
+#' fetched too.
 #'
 #' Single yields are out on other days, most of them in 2006 to 2009, 2012 and 2013,
 #' and usually by less than 0.05 points. The five-year zero-coupon yield for 12 September 2003 is 0.42 points too high.
@@ -178,12 +179,26 @@ boe_yield_curve <- function(from = "2000-01-01", to = Sys.Date(),
     cli::cli_abort("The Bank has no real par yields. Use {.code measure = \"zero_coupon\"} with {.code type = \"real\"}.",
                    call = NULL)
   }
-  out <- shortcut("boe_yield_curve", paste(type, measure, maturity), "yield_pct",
+  yields <- function(from, to) {
+    x <- shortcut("boe_yield_curve", paste(type, measure, maturity), "yield_pct",
                   from, to, cache, label = "maturity")
-  out$maturity <- sub(".* ", "", out$maturity)
-  out <- out[order(out$date, match(out$maturity, maturity)), ]
-  rownames(out) <- NULL
-  if (length(maturity) == 3L) say_repeated_days(out)
+    x$maturity <- sub(".* ", "", x$maturity)
+    x <- x[order(x$date, match(x$maturity, maturity)), ]
+    rownames(x) <- NULL
+    x
+  }
+  out <- yields(from, to)
+  if (length(maturity) == 3L) {
+    # The first days asked for may repeat a day before them, so look at those too.
+    from <- check_date(from, "from")
+    before <- if (from > BOE_FIRST_DATE) {
+      tryCatch(suppressMessages(suppressWarnings(yields(from - 90, from - 1))), error = function(e) {
+        cli::cli_inform("The Bank's figures for the days before {from} could not be fetched. The first days may repeat them.")
+      })
+    }
+    days <- repeated_days(rbind(before, out))
+    say_repeated_days(days[days >= from])
+  }
   out
 }
 
@@ -196,8 +211,7 @@ repeated_days <- function(x) {
   as.Date(names(key)[same])
 }
 
-say_repeated_days <- function(x) {
-  days <- repeated_days(x)
+say_repeated_days <- function(days) {
   if (length(days) > 0L) {
     cli::cli_inform(c("!" = "On {length(days)} of these days, the last {format(max(days))}, the Bank's database repeats all the yields of an earlier day.",
                       "i" = "{.fn boe_curve} reads files that are right on those days."))

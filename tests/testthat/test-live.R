@@ -66,6 +66,8 @@ test_that("boe_mpc_votes(): the votes add up to the Bank's own count for each me
   v <- quiet(boe_mpc_votes())
   expect_lt(days_old(v$date), 75)
   expect_equal(sum(is.na(v$member_vote_pct)), 23L)
+  # The dates that the help says are the day of the meeting, not of the announcement
+  expect_in(as.Date(c("2013-10-09", "2014-04-09", "2014-10-08", "2015-05-08", "2015-06-03", "2015-07-08")), v$date)
   x <- read_sheet(file.path(dir, "mpcvoting.xlsx"), MPC_SHEET)
   names <- x[which(x == MPC_LABELS[["members"]], arr.ind = TRUE)[1L], ]
   for (vote in c("increase", "maintain", "decrease")) {
