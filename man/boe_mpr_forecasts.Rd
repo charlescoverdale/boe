@@ -2,9 +2,9 @@
 % Please edit documentation in R/boe_mpr_forecasts.R
 \name{boe_mpr_forecasts}
 \alias{boe_mpr_forecasts}
-\title{Monetary Policy Report forecast data}
+\title{The forecasts in the Monetary Policy Report}
 \source{
-\url{https://www.bankofengland.co.uk/monetary-policy}
+\url{https://www.bankofengland.co.uk/monetary-policy-report/monetary-policy-report}
 }
 \usage{
 boe_mpr_forecasts(
@@ -15,128 +15,75 @@ boe_mpr_forecasts(
 )
 }
 \arguments{
-\item{series}{Character vector of series to return. The five
-traditional series are the default: \code{"cpi_inflation"},
-\code{"gdp_growth"}, \code{"gdp_level"}, \code{"unemployment"}, and \code{"bank_rate"}.
-From the April 2026 report the Bank also publishes scenario paths
-for \code{"output_gap"}, \code{"energy_prices"}, \code{"average_earnings"}, and
-\code{"world_export_prices"}, which can be requested explicitly. Series
-not published in a given release are skipped with a warning: the
-scenario-only series are absent from classic releases (February
-2026 and earlier), and the April 2026 scenario-format release drops
-\code{"gdp_level"} and \code{"bank_rate"}. Hybrid releases (July 2026 onward)
-publish all nine.}
+\item{series}{One or more of \code{"cpi_inflation"}, \code{"gdp_growth"}, \code{"gdp_level"},
+\code{"unemployment"} and \code{"bank_rate"}, which are the default, and the four scenario
+series.}
 
-\item{month}{Character. Publication month of the report, e.g.
-\code{"february"} or \code{"may"}. The report is published roughly quarterly,
-but the exact month drifts between years (for example, the second
-2026 report appeared in April, not May), so any month name is
-accepted and its existence is verified against the Bank's website.
-Supply with \code{year}. If both are \code{NULL}, the most recent compatible
-release is selected automatically.}
+\item{month, year}{The report, such as \verb{month = "february", year = 2026}. The default
+is the latest. Reports come out four times a year, not always in the same months.}
 
-\item{year}{Integer. MPR year, 2004 or later. Supply with \code{month}.
-If both are \code{NULL}, the most recent compatible release is selected
-automatically.}
-
-\item{cache}{Logical. Use cached download if available (default
-\code{TRUE}). Archives from this year and last are refreshed after 24
-hours; older ones do not change, so the cached copy is kept.}
+\item{cache}{\code{TRUE} uses a saved copy if it is less than a day old. \code{FALSE} downloads
+again (about 10 MB).}
 }
 \value{
-A \code{boe_tbl} data frame with columns:
+A data frame with one row for each report, quarter, series and scenario:
 \describe{
-\item{date}{Date. First day of the month the report came out.}
-\item{horizon}{Character. Quarter label (e.g. \code{"2026 Q1"}).}
-\item{horizon_date}{Date. Start of the quarter.}
-\item{series}{Character. Series identifier (e.g. \code{"cpi_inflation"}).}
-\item{scenario}{Character. Scenario or vintage label in the
-scenario-based format (e.g. \code{"April 2026 Scenario A"}); \code{NA} in
-the classic format, which carries a single central projection.}
-\item{value}{Numeric. Percent for rates and growth; an index for
-\code{gdp_level} (2008 = 100 in recent reports). Quarters before the
-report are data, not forecasts: see \code{projection}.}
-\item{projection}{Logical. \code{TRUE} if the quarter was a projection
-when the report came out, \code{FALSE} if it was past data.}
+\item{date}{First day of the month of the report.}
+\item{horizon}{The quarter, such as \code{"2026 Q1"}.}
+\item{horizon_date}{First day of the quarter.}
+\item{series}{The series.}
+\item{scenario}{Name of the scenario, or \code{NA} for the central projection.}
+\item{value}{Per cent, except that \code{gdp_level} is an index (2008 = 100) and
+\code{energy_prices} is the percentage points that energy adds to CPI inflation.
+Inflation, growth, earnings and export prices are changes on a year earlier.
+\code{output_gap} is per cent of potential GDP, and negative when output is below it.}
+\item{projection}{\code{TRUE} for a projection, \code{FALSE} for past data.}
 }
+There is a warning if the report does not have one of the series.
 }
 \description{
-Downloads the Bank of England's Monetary Policy Report (MPR) and
-parses headline projections from the Projections Databank workbook.
-Returns a long-format data frame where each row is one (publication
-date, forecast horizon, series) triple, for the report asked for and
-every report before it.
+What the Bank expected for inflation, growth and unemployment, and the path of Bank
+Rate that it assumed, in every report since February 2004. Also the scenarios it has
+published since April 2026.
 }
 \details{
-CPI inflation goes back to the February 2004 report, Bank Rate to
-November 2004, GDP to August 2007 and unemployment to August 2013. The
-report was called the Inflation Report until August 2019.
+You get the projections of the report you ask for and of every report before it. The
+central projections start in February 2004 for CPI inflation, November 2004 for Bank
+Rate, August 2007 for GDP and August 2013 for unemployment.
 
-Requires the \pkg{readxl} package. The MPR is published as a zip
-archive containing a projections databank workbook plus chart data
-and slides; this function reads only the projection sheets.
+\code{"bank_rate"} is not the Bank's forecast of its own decisions. It is the path
+implied by market interest rates in the days before the report, which the projections
+take as given. August 2013 is an exception: that report assumed that Bank Rate would
+stay at 0.5 per cent, but the Bank's workbook, and so this function, has the market
+path. For May 2013, three quarters differ by 0.1 from the table in the report.
 
-The Bank has put the databank in the report's archive since November
-2025. For an earlier report the function reads the newest databank, which
-keeps every past report's projections as they stood, and returns the
-reports up to the one asked for.
+Four series come as scenarios only: \code{"output_gap"}, \code{"energy_prices"},
+\code{"average_earnings"} and \code{"world_export_prices"}. Scenarios come from the report you
+ask for, not from earlier ones. The April 2026 report had scenarios and no central
+projection, so asking for it gives its scenarios alone.
 
-Each path in the databank starts with years of past data and ends with
-the projection. In the reports whose projections the Bank shades grey,
-the shading starts in the quarter of publication for CPI inflation, and
-one quarter earlier for GDP and unemployment, whose data come out later.
-\code{projection} follows that rule for every report. The other series follow
-the CPI rule. Drop the past data with \code{subset(x, projection)}.
+Each path starts with years of past data. \code{projection} tells them apart: it is
+\code{TRUE} from the quarter of the report on, or from one quarter earlier for GDP and
+unemployment, whose data come out later. That is how the Bank shades its workbook.
 
-In the classic format (up to February 2026) each row of a projection
-sheet is one MPR publication and the columns are forecast quarters,
-so the function returns one row per publication and horizon with a
-single central projection (\code{scenario} is \code{NA}). In the scenario-based
-format (April 2026) each sheet holds one series with the quarters
-down the rows and one column per scenario, so the function returns
-the full quarterly path (history and projection) for every scenario,
-tagged in the \code{scenario} column. Hybrid releases (July 2026 onward)
-carry both: central projections for all publications (\code{scenario} is
-\code{NA}) plus the current report's scenario paths (labelled, e.g.
-\code{"Adverse Scenario"}), in one output.
+Reports before November 2025 have no databank of their own. Their projections are
+read from the newest one, which keeps those of every past report as they were.
 }
-\section{Release format}{
-
-Following the Bernanke review of forecasting, the Bank replaced the
-single central projection of the classic "Projections Databank" with
-a scenario-based "Scenario Projections Databank" in the April 2026
-report, then merged the two from the July 2026 report into one
-hybrid workbook holding both the classic central-projection sheets
-(GDP level and Bank Rate restored) and a "Quarterly scenarios"
-section. All three layouts are parsed and share the same output
-columns; the format is detected automatically from the release. The
-April 2026 release alone lacks a GDP level and Bank Rate sheet (Bank
-Rate was published as a conditioning assumption), so those two
-series are skipped with a warning for that release.
-}
-
 \examples{
+\dontshow{if (requireNamespace("readxl", quietly = TRUE)) withAutoprint(\{ # examplesIf}
 \donttest{
-if (requireNamespace("readxl", quietly = TRUE)) {
-  op <- options(boe.cache_dir = tempdir())
-
-  # Latest CPI inflation projections. In the scenario-based format
-  # this returns one path per scenario (see the `scenario` column).
-  try({
-    cpi <- boe_mpr_forecasts(series = "cpi_inflation")
-    head(cpi)
-  })
-
-  options(op)
+op <- options(boe.cache_dir = tempdir())
+# What the Bank expected for inflation in its latest report
+try({
+  cpi <- boe_mpr_forecasts("cpi_inflation")
+  subset(cpi, date == max(date) & projection & is.na(scenario))
+})
+options(op)
 }
-}
-
+\dontshow{\}) # examplesIf}
 }
 \seealso{
-\code{\link[=boe_mpc_decisions]{boe_mpc_decisions()}}, \code{\link[=boe_mpc_votes]{boe_mpc_votes()}}
-
 Other monetary policy:
-\code{\link[=boe_mpc_decisions]{boe_mpc_decisions()}},
 \code{\link[=boe_mpc_votes]{boe_mpc_votes()}}
 }
 \concept{monetary policy}

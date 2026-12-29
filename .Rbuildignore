@@ -8,7 +8,6 @@
 ^_pkgdown\.yml$
 ^docs$
 ^pkgdown$
-^data-raw$
 ^llms\.txt$
 ^llms-full\.txt$
 ^\.[^/]+$

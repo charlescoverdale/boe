@@ -2,7 +2,7 @@
 % Please edit documentation in R/boe_curve.R
 \name{boe_curve}
 \alias{boe_curve}
-\title{Download BoE Anderson-Sleath fitted yield curves}
+\title{The Bank of England's yield curves}
 \source{
 \url{https://www.bankofengland.co.uk/statistics/yield-curves}
 }
@@ -19,126 +19,85 @@ boe_curve(
 )
 }
 \arguments{
-\item{curve}{Character. Which curve to fetch. One of \code{"nominal"},
-\code{"real"}, \code{"inflation"}, \code{"ois"}, or \code{"blc"}. Defaults to
-\code{"nominal"}. The commercial bank liability curve (\code{"blc"}) is only
-published in the historical archive zip, so requests for it always
-route through the archive path regardless of \code{from} / \code{to}.}
+\item{curve}{One of the names in the table.}
 
-\item{measure}{Character. \code{"spot"} (default) or \code{"forward"}.}
+\item{measure}{\code{"spot"} or \code{"forward"}.}
 
-\item{segment}{Character. \code{"standard"} (default) for the full maturity
-spectrum in half-year steps, or \code{"short"} for the separately fitted
-short end in monthly steps out to five years.}
+\item{segment}{\code{"standard"} or \code{"short"}.}
 
-\item{frequency}{Character. \code{"daily"} (default) or \code{"monthly"}. Monthly
-archives are end-of-month observations and are much smaller files.}
+\item{frequency}{\code{"daily"}, or \code{"monthly"} for the end of each month.}
 
-\item{from, to}{Date or character ("YYYY-MM-DD"). Optional inclusive
-bounds. When either is set, the function uses the BoE archive zip
-(multi-decade history) and filters by date.}
+\item{from, to}{First and last date, as a \code{Date} or as text with the year first
+(\code{"2020-01-31"}), or \code{NULL}.}
 
-\item{cache}{Logical. Use cached download if available and within the
-TTL window (default \code{TRUE}).}
+\item{cache}{\code{TRUE} uses a saved copy if there is a recent one. \code{FALSE} downloads
+again.}
 
-\item{cache_ttl_h}{Numeric. Cache time-to-live in hours. When \code{NULL}
-(default) the TTL is 24 hours for the latest-month zip and 720 hours
-(30 days) for archive zips.}
+\item{cache_ttl_h}{How many hours a saved copy counts as recent. \code{NULL} means 24
+for the current month and 720 (30 days) for the history.}
 }
 \value{
-A \code{boe_tbl} data frame with columns:
-\describe{
-\item{date}{Date. Observation date.}
-\item{maturity_years}{Numeric. Maturity in years, as an exact
-number of months divided by 12.}
-\item{rate_pct}{Numeric. Yield or implied rate (percent).}
-}
+A data frame with one row for each date and maturity: \code{date},
+\code{maturity_years} (a whole number of months divided by 12) and \code{rate_pct} (per
+cent). It has no rows, and there is a warning, if there is no curve in the range.
 }
 \description{
-Downloads the Bank of England's published fitted yield curves at all
-maturities (typically 0.5 to 25 or 40 years) using the Anderson and
-Sleath (2001) smoothing methodology. Five curves are supported:
-nominal gilt, real (index-linked) gilt, implied inflation, overnight
-index swap (OIS), and the commercial bank liability curve (BLC).
+Interest rates at every maturity, from the curves the Bank fits each working day
+to the prices of government bonds and interest rate swaps, with the method of
+Anderson and Sleath (2001).
 }
 \details{
-Each curve is published in two segments. The default
-\code{segment = "standard"} returns the full maturity spectrum in half-year
-steps (0.5 years out to 25 or 40). \code{segment = "short"} returns the
-short end of the curve in monthly steps, which the Bank fits separately
-and which is the segment most relevant to near-term policy-rate and
-money-market analysis. It runs to five years, from one month for the OIS and
-BLC curves, from one to four months for the nominal curve depending on the
-year, and usually from two years and one month for the real and inflation
-curves. Periods without a short end are skipped.
+With no dates you get the current month so far, which is a small download. With
+\code{from}, \code{to} or \code{frequency = "monthly"} you get the whole history, which for daily
+data is up to 40 MB to download the first time.\tabular{lll}{
+   \code{curve} \tab What it is \tab From \cr
+   \code{"nominal"} \tab Government bonds (gilts) \tab 1979, or 1970 for month-ends \cr
+   \code{"real"} \tab Index-linked gilts: the return above inflation \tab 1985 \cr
+   \code{"inflation"} \tab The gap between the two: the inflation that markets price in \tab 1985 \cr
+   \code{"ois"} \tab Overnight index swaps: the path of SONIA that markets price in \tab 2009 \cr
+   \code{"blc"} \tab Borrowing by commercial banks \tab 1990 to 2021 \cr
+}
 
-For 2009 to 2015 the Bank published the OIS curve in monthly steps out to
-five years and nothing longer. \code{segment = "short"} returns all of it and
-\code{segment = "standard"} its half-year steps, so the OIS standard curve
-stops at five years before 2016 and at 25 years after.
 
-By default (\code{from = NULL}, \code{to = NULL}, \code{frequency = "daily"}) returns
-the latest published month of daily data. Setting \code{from}, \code{to}, or
-\code{frequency} switches to the BoE's full archive, which goes back to 1979
-for nominal gilts, 1985 for real and inflation, 1990 for BLC and 2009 for
-OIS. The archive ends at the last month-end, so daily requests that run
-past it also use the latest month's file. The Bank stopped publishing the
-BLC curve on 31 December 2021.
+The Bank fits the short end of each curve separately. \code{segment = "short"} gives
+it in steps of one month up to five years. For \code{"ois"} it starts at one month, and
+for \code{"blc"} nearly always at one or two. For bonds the start changes from day to day,
+with the shortest bond that has a price: from one month to 14 for \code{"nominal"}, and
+from two years to a little over four for \code{"real"} and \code{"inflation"}.
+\code{segment = "standard"} has steps of half a year, up to 25 or 40 years. For \code{"ois"} it
+stops at five years before 2016.
 
-Requires the \pkg{readxl} package. Data is published as Excel workbooks
-inside zip archives at
-\url{https://www.bankofengland.co.uk/statistics/yield-curves}. Each
-archive zip contains multiple per-period workbooks; this function
-concatenates them transparently.
+Rates are continuously compounded. A spot rate is the average from today to that
+maturity, and a forward rate is the rate at that point. So the average rate
+between years \code{a} and \code{b} is \code{(b * spot_b - a * spot_a) / (b - a)}, from spot
+rates.
 
-Rates are continuously compounded. A spot rate is the average of the
-forward rates up to that maturity, so the average forward rate between
-years \code{a} and \code{b} is \code{(b * spot_b - a * spot_a) / (b - a)}. The forward
-curve is the rate at a single horizon, not an average.
+From the curve for 18 December 2026 the Bank uses prices from other suppliers. The
+method is the same, and in its tests the nominal and OIS curves moved by 0.5 to 2
+basis points on average. It publishes no curves over Christmas and New Year, and
+adds the missing days in January.
 
-Index-linked gilts pay the Retail Prices Index, so \code{"real"} is real in RPI
-terms and \code{"inflation"} is implied RPI inflation, not CPI.
+Index-linked gilts pay the Retail Prices Index, so \code{"real"} and \code{"inflation"} are
+about RPI inflation, not CPI.
 }
 \examples{
+\dontshow{if (requireNamespace("readxl", quietly = TRUE)) withAutoprint(\{ # examplesIf}
 \donttest{
-if (requireNamespace("readxl", quietly = TRUE)) {
-  op <- options(boe.cache_dir = tempdir())
-  # Latest nominal spot curve at all maturities (default behaviour)
-  try({
-    curve <- boe_curve(curve = "nominal", measure = "spot")
-    head(curve)
-  })
-
-  # Short end of the nominal forward curve (monthly steps to 5 years)
-  try({
-    se <- boe_curve(curve = "nominal", measure = "forward",
-                    segment = "short")
-    range(se$maturity_years)
-  })
-  options(op)
+op <- options(boe.cache_dir = tempdir())
+# The path of the overnight rate that markets price in, month by month
+try(head(boe_curve("ois", "forward", "short")))
+options(op)
 }
-}
-
-\dontrun{
-# Historical archive: multi-decade downloads, so not run automatically.
-# 10-year nominal spot back to 2010:
-long <- boe_curve(curve = "nominal", from = "2010-01-01")
-
-# End-of-month real curve since 1990:
-real_m <- boe_curve(curve = "real", frequency = "monthly",
-                    from = "1990-01-01")
-}
-
+\dontshow{\}) # examplesIf}
 }
 \references{
-Anderson, N. and Sleath, J. (2001). New estimates of the UK real
-and nominal yield curves. \emph{Bank of England Working Paper No.
-126.} \url{https://www.bankofengland.co.uk/working-paper/2001/new-estimates-of-the-uk-real-and-nominal-yield-curves}
+Anderson, N. and Sleath, J. (2001). New estimates of the UK real and nominal yield
+curves. Bank of England Working Paper 126.
+\url{https://www.bankofengland.co.uk/working-paper/2001/new-estimates-of-the-uk-real-and-nominal-yield-curves}
 }
 \seealso{
 Other interest rates:
 \code{\link[=boe_bank_rate]{boe_bank_rate()}},
-\code{\link[=boe_curve_panel]{boe_curve_panel()}},
 \code{\link[=boe_sonia]{boe_sonia()}},
 \code{\link[=boe_yield_curve]{boe_yield_curve()}}
 }

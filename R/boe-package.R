@@ -7,5 +7,8 @@
 #' @concept exchange rates
 #' @concept mortgage rates
 #' @concept money supply
-#' @concept UK central bank
 "_PACKAGE"
+
+# cli's cli_abort(), cli_warn() and cli_inform() call rlang, which cli only suggests
+#' @importFrom rlang abort
+NULL

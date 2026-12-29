@@ -2,46 +2,30 @@
 % Please edit documentation in R/boe_search.R
 \name{boe_search}
 \alias{boe_search}
-\title{Search the BoE series catalogue}
+\title{Find a series in the catalogue}
 \usage{
 boe_search(query = NULL, category = NULL, frequency = NULL)
 }
 \arguments{
-\item{query}{Character. Keyword(s) to match against the \code{title} and
-\code{code} columns. Case-insensitive substring match. If \code{NULL},
-returns all rows (subject to other filters).}
+\item{query}{Text to look for in the title and the code. Capitals do not matter.}
 
-\item{category}{Character. Optional filter on the \code{category} column,
-one or more of \code{"interest_rates"}, \code{"exchange_rates"},
-\code{"mortgage_market"}, \code{"consumer_credit"}, \code{"monetary_aggregates"}.}
+\item{category}{One or more of \code{"interest_rates"}, \code{"exchange_rates"},
+\code{"mortgage_market"}, \code{"consumer_credit"} and \code{"monetary_aggregates"}.}
 
-\item{frequency}{Character. Optional filter on the \code{frequency}
-column, one or more of \code{"daily"}, \code{"monthly"}, \code{"annual"}.}
+\item{frequency}{One or more of \code{"daily"}, \code{"monthly"} and \code{"annual"}.}
 }
 \value{
-A data frame with the same columns as \link{boe_series},
-restricted to matching rows.
+The rows of \link{boe_series} that match. With no arguments, all of them.
 }
 \description{
-Filters the \link{boe_series} catalogue by keyword and optional category
-and frequency. Useful for finding a series code without leaving R.
-Equivalent to a \code{grepl} against the title and code columns.
+Looks through \link{boe_series}, the series that have their own function in this
+package. The Bank's database holds thousands more: look for those at the
+\href{https://www.bankofengland.co.uk/boeapps/database/}{Interactive Statistical Database}
+and fetch them with \code{\link[=boe_get]{boe_get()}}.
 }
 \examples{
-# Find mortgage-related series
-boe_search("mortgage")
+boe_search("mortgage")[c("code", "title", "start_date")]
 
-# All daily interest-rate series
-boe_search(category = "interest_rates", frequency = "daily")
-
-# Locate the Bank Rate code
-boe_search("bank rate")
-
+# The currencies that boe_exchange_rate() takes
+boe_search(category = "exchange_rates")$option
 }
-\seealso{
-\code{\link[=boe_browse]{boe_browse()}}, \link{boe_series}
-
-Other discovery:
-\code{\link[=boe_browse]{boe_browse()}}
-}
-\concept{discovery}

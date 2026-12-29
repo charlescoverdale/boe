@@ -91,7 +91,7 @@ library(boe)
 
 `boe_curve()` returns the Bank's fitted curve for every maturity, and with
 `from` set it reads the full archive. Month-end nominal spot yields go back
-to January 1979.
+to January 1970. This chart starts in 1979, as the daily data do.
 
 ```{r hero-data}
 curve <- boe_curve("nominal", frequency = "monthly", from = "1979-01-01")
@@ -118,7 +118,7 @@ fall_years <- floor(as.numeric(lo$date - hi$date) / 365.25)
 
 ```
 
-```{r hero-chart, echo = FALSE, fig.height = 5.6, fig.alt = sprintf("Heat map of UK nominal gilt spot yields by maturity, from half a year to 25 years, month by month from January 1979 to %s. Yields are deep red at around 15 per cent in the early 1980s, fade through the 1990s and 2000s, are pale near zero from 2009 to 2021, and turn warm again from 2022. Ticks along the top mark months when the 10-year yield was below the 2-year, an inverted curve, most recently from 2022 to 2024. The 10-year yield peaked at %.1f per cent in %s and bottomed at %.2f per cent in %s.", format(now$date, '%B %Y'), hi$rate_pct, format(hi$date, '%B %Y'), lo$rate_pct, format(lo$date, '%B %Y'))}
+```{r hero-chart, echo = FALSE, fig.height = 5.6, fig.alt = sprintf("Heat map of UK nominal gilt spot yields by maturity, from half a year to 25 years, month by month from January 1979 to %s. Yields are deep red at around 15 per cent in the early 1980s, fade through the 1990s and 2000s, are pale near zero from 2009 to 2021, and turn warm again from 2022. Ticks along the top mark months when the 10-year yield was below the 2-year, an inverted curve, most recently from 2022 to 2024. In this period the 10-year yield peaked at %.1f per cent in %s and bottomed at %.2f per cent in %s.", format(now$date, '%B %Y'), hi$rate_pct, format(hi$date, '%B %Y'), lo$rate_pct, format(lo$date, '%B %Y'))}
 ggplot(curve, aes(date, maturity_years, fill = rate_pct)) +
   annotate("rect", xmin = min(curve$date) - 31, xmax = max(curve$date),
            ymin = 0.25, ymax = 25.25, fill = "#d9dde2") +
@@ -154,9 +154,9 @@ ggplot(curve, aes(date, maturity_years, fill = rate_pct)) +
                        fall_years, format(before, "%Y")),
        subtitle = wrap(sprintf(paste0(
          "Bank of England fitted nominal gilt curve, month-end spot yields ",
-         "from half a year to 25 years. The 10-year yield peaked at %.1f%% in ",
-         "%s and bottomed at %.2f%% in %s. By %s it was %.1f%%, higher than ",
-         "at any month-end since %s."),
+         "from half a year to 25 years. Since 1979 the 10-year yield peaked at %.1f%% in ",
+         "%s and bottomed at %.2f%% in %s. By %s it was %.1f%%. Before 2022 it ",
+         "was last that high at the end of %s."),
          hi$rate_pct, format(hi$date, "%B %Y"), lo$rate_pct,
          format(lo$date, "%B %Y"), format(now$date, "%B %Y"), now$rate_pct,
          format(before, "%B %Y"))),
@@ -168,8 +168,8 @@ ggplot(curve, aes(date, maturity_years, fill = rate_pct)) +
 
 The curve tells the story of UK monetary policy in one picture: the double
 digits of the early 1980s, the slow grind lower after inflation targeting
-began in 1992 and Bank independence in 1997, a decade pinned near zero after
-the financial crisis, and the return of yields above 4% since 2022. The
+began in 1992 and Bank independence in 1997, a decade of
+short rates near zero after the financial crisis, and the return of yields above 4% since 2022. The
 ticks along the top mark an inverted curve, where markets expect Bank Rate
 to come down. It was common until the financial crisis and has been rare
 since: the latest spell ran from
@@ -399,7 +399,7 @@ ggplot() +
        title = "Fixed mortgage rates move before Bank Rate does",
        subtitle = wrap(sprintf(paste0(
          "Monthly quoted household mortgage rates and Bank Rate. Fixed rates ",
-         "follow gilt yields, which price in where Bank Rate is heading: they ",
+         "follow market rates, which price in where Bank Rate is heading: they ",
          "jumped after the mini-budget before the Bank had moved, sat below ",
          "Bank Rate for %d months from %s as markets priced in cuts, and ",
          "climbed again in 2026 ahead of the rise in Bank Rate in %s."),

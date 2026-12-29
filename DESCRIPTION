@@ -1,16 +1,19 @@
 Package: boe
-Title: Download Data from the 'Bank of England' Statistical Database
+Title: Download 'Bank of England' Data
 Version: 0.4.1.9000
 Authors@R:
     person("Charles", "Coverdale", , "charlesfcoverdale@gmail.com",
            role = c("aut", "cre"),
            comment = c(ORCID = "0009-0005-0405-6153"))
-Description: Provides functions to download and tidy statistical data
-    published by the 'Bank of England' <https://www.bankofengland.co.uk>.
-    Covers Bank Rate, 'SONIA', gilt yields, exchange rates, mortgage rates,
-    mortgage approvals, consumer credit, and money supply. Series are
-    fetched from the 'Bank of England Interactive Statistical Database'
-    using its CSV endpoint. Data is cached locally between sessions.
+Description: Downloads data published by the 'Bank of England'
+    <https://www.bankofengland.co.uk> as data frames. Covers Bank Rate and
+    'SONIA', exchange rates, gilt yields, mortgage rates and approvals,
+    consumer credit and the money supply, and any other series in the Bank's
+    database by its code. Also reads the fitted yield curves of Anderson and
+    Sleath (2001)
+    <https://www.bankofengland.co.uk/working-paper/2001/new-estimates-of-the-uk-real-and-nominal-yield-curves>,
+    the votes of the Monetary Policy Committee, and the projections in the
+    Monetary Policy Report. Downloads are saved and used again.
 License: MIT + file LICENSE
 Encoding: UTF-8
 Language: en-GB
@@ -18,11 +21,11 @@ Roxygen: list(markdown = TRUE)
 Imports:
     cli (>= 3.6.0),
     httr2 (>= 1.2.2),
-    tools
+    rlang (>= 1.1.0),
+    tools,
+    utils
 Suggests:
     testthat (>= 3.0.0),
-    ggplot2,
-    scales,
     readxl (>= 1.4.0),
     knitr,
     rmarkdown,

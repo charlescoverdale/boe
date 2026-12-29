@@ -2,7 +2,7 @@ published <- meta[["Date/Publication"]]
 
 bibentry(
   bibtype = "Manual",
-  title   = "boe: Access Bank of England Data",
+  title   = "boe: Download Bank of England Data",
   author  = person("Charles", "Coverdale"),
   year    = substr(if (is.null(published)) Sys.Date() else published, 1L, 4L),
   note    = paste("R package version", meta$Version),

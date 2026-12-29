@@ -1,489 +1,201 @@
-#' Download BoE Anderson-Sleath fitted yield curves
+# Where the yield curves are ---------------------------------------------------
+#
+# https://www.bankofengland.co.uk/statistics/yield-curves
+#
+# Each curve has one zip of daily and one of month-end data, with a workbook for
+# each period. They are replaced early in each month. YIELD_LATEST has the
+# current month of every curve but blc, and is replaced each working day.
+#
+# If the live test for boe_curve() fails, open the page above and compare the
+# addresses of the zips, then the names of the workbooks and sheets, with what
+# follows. All the names the code looks for are here.
+
+YIELD_FOLDER <- "https://www.bankofengland.co.uk/-/media/boe/files/statistics/yield-curves/"
+YIELD_LATEST <- "latest-yield-curve-data.zip"
+YIELD_FILES  <- utils::read.csv(row.names = 1, strip.white = TRUE, text = "
+curve,     workbook,      daily,                   monthly
+nominal,   GLC Nominal,   glcnominalddata.zip,     glcnominalmonthedata.zip
+real,      GLC Real,      glcrealddata.zip,        glcrealmonthedata.zip
+inflation, GLC Inflation, glcinflationddata.zip,   glcinflationmonthedata.zip
+ois,       OIS,           oisddata.zip,            oismonthedata.zip
+blc,       BLC Nominal,   blcnomddata.zip,         blcnominalmonthedata.zip
+")
+
+# How the names of the sheets end. Early workbooks put the curve in front:
+# "4. nominal spot curve".
+YIELD_SHEETS <- c(
+  "spot standard"    = "spot curve", "spot short"    = "spot, short end",
+  "forward standard" = "fwd curve",  "forward short" = "fwds, short end"
+)
+YIELD_HEADER <- "years:"  # starts the row of maturities, with the dates below it
+
+# This workbook has two sheets, not four. They have the standard names and hold
+# the short end: monthly steps to five years, and nothing longer.
+YIELD_OIS_EARLY <- "2009 to 2015"
+
+
+#' The Bank of England's yield curves
 #'
-#' Downloads the Bank of England's published fitted yield curves at all
-#' maturities (typically 0.5 to 25 or 40 years) using the Anderson and
-#' Sleath (2001) smoothing methodology. Five curves are supported:
-#' nominal gilt, real (index-linked) gilt, implied inflation, overnight
-#' index swap (OIS), and the commercial bank liability curve (BLC).
+#' Interest rates at every maturity, from the curves the Bank fits each working day
+#' to the prices of government bonds and interest rate swaps, with the method of
+#' Anderson and Sleath (2001).
 #'
-#' Each curve is published in two segments. The default
-#' `segment = "standard"` returns the full maturity spectrum in half-year
-#' steps (0.5 years out to 25 or 40). `segment = "short"` returns the
-#' short end of the curve in monthly steps, which the Bank fits separately
-#' and which is the segment most relevant to near-term policy-rate and
-#' money-market analysis. It runs to five years, from one month for the OIS and
-#' BLC curves, from one to four months for the nominal curve depending on the
-#' year, and usually from two years and one month for the real and inflation
-#' curves. Periods without a short end are skipped.
+#' With no dates you get the current month so far, which is a small download. With
+#' `from`, `to` or `frequency = "monthly"` you get the whole history, which for daily
+#' data is up to 40 MB to download the first time.
 #'
-#' For 2009 to 2015 the Bank published the OIS curve in monthly steps out to
-#' five years and nothing longer. `segment = "short"` returns all of it and
-#' `segment = "standard"` its half-year steps, so the OIS standard curve
-#' stops at five years before 2016 and at 25 years after.
+#' | `curve` | What it is | From |
+#' |---|---|---|
+#' | `"nominal"` | Government bonds (gilts) | 1979, or 1970 for month-ends |
+#' | `"real"` | Index-linked gilts: the return above inflation | 1985 |
+#' | `"inflation"` | The gap between the two: the inflation that markets price in | 1985 |
+#' | `"ois"` | Overnight index swaps: the path of SONIA that markets price in | 2009 |
+#' | `"blc"` | Borrowing by commercial banks | 1990 to 2021 |
 #'
-#' By default (`from = NULL`, `to = NULL`, `frequency = "daily"`) returns
-#' the latest published month of daily data. Setting `from`, `to`, or
-#' `frequency` switches to the BoE's full archive, which goes back to 1979
-#' for nominal gilts, 1985 for real and inflation, 1990 for BLC and 2009 for
-#' OIS. The archive ends at the last month-end, so daily requests that run
-#' past it also use the latest month's file. The Bank stopped publishing the
-#' BLC curve on 31 December 2021.
+#' The Bank fits the short end of each curve separately. `segment = "short"` gives
+#' it in steps of one month up to five years. For `"ois"` it starts at one month, and
+#' for `"blc"` nearly always at one or two. For bonds the start changes from day to day,
+#' with the shortest bond that has a price: from one month to 14 for `"nominal"`, and
+#' from two years to a little over four for `"real"` and `"inflation"`.
+#' `segment = "standard"` has steps of half a year, up to 25 or 40 years. For `"ois"` it
+#' stops at five years before 2016.
 #'
-#' @param curve Character. Which curve to fetch. One of `"nominal"`,
-#'   `"real"`, `"inflation"`, `"ois"`, or `"blc"`. Defaults to
-#'   `"nominal"`. The commercial bank liability curve (`"blc"`) is only
-#'   published in the historical archive zip, so requests for it always
-#'   route through the archive path regardless of `from` / `to`.
-#' @param measure Character. `"spot"` (default) or `"forward"`.
-#' @param segment Character. `"standard"` (default) for the full maturity
-#'   spectrum in half-year steps, or `"short"` for the separately fitted
-#'   short end in monthly steps out to five years.
-#' @param frequency Character. `"daily"` (default) or `"monthly"`. Monthly
-#'   archives are end-of-month observations and are much smaller files.
-#' @param from,to Date or character ("YYYY-MM-DD"). Optional inclusive
-#'   bounds. When either is set, the function uses the BoE archive zip
-#'   (multi-decade history) and filters by date.
-#' @param cache Logical. Use cached download if available and within the
-#'   TTL window (default `TRUE`).
-#' @param cache_ttl_h Numeric. Cache time-to-live in hours. When `NULL`
-#'   (default) the TTL is 24 hours for the latest-month zip and 720 hours
-#'   (30 days) for archive zips.
+#' Rates are continuously compounded. A spot rate is the average from today to that
+#' maturity, and a forward rate is the rate at that point. So the average rate
+#' between years `a` and `b` is `(b * spot_b - a * spot_a) / (b - a)`, from spot
+#' rates.
 #'
-#' @return A `boe_tbl` data frame with columns:
-#'   \describe{
-#'     \item{date}{Date. Observation date.}
-#'     \item{maturity_years}{Numeric. Maturity in years, as an exact
-#'       number of months divided by 12.}
-#'     \item{rate_pct}{Numeric. Yield or implied rate (percent).}
-#'   }
+#' From the curve for 18 December 2026 the Bank uses prices from other suppliers. The
+#' method is the same, and in its tests the nominal and OIS curves moved by 0.5 to 2
+#' basis points on average. It publishes no curves over Christmas and New Year, and
+#' adds the missing days in January.
 #'
-#' @details
-#' Requires the \pkg{readxl} package. Data is published as Excel workbooks
-#' inside zip archives at
-#' \url{https://www.bankofengland.co.uk/statistics/yield-curves}. Each
-#' archive zip contains multiple per-period workbooks; this function
-#' concatenates them transparently.
+#' Index-linked gilts pay the Retail Prices Index, so `"real"` and `"inflation"` are
+#' about RPI inflation, not CPI.
 #'
-#' Rates are continuously compounded. A spot rate is the average of the
-#' forward rates up to that maturity, so the average forward rate between
-#' years `a` and `b` is `(b * spot_b - a * spot_a) / (b - a)`. The forward
-#' curve is the rate at a single horizon, not an average.
+#' @param curve One of the names in the table.
+#' @param measure `"spot"` or `"forward"`.
+#' @param segment `"standard"` or `"short"`.
+#' @param frequency `"daily"`, or `"monthly"` for the end of each month.
+#' @param from,to First and last date, as a `Date` or as text with the year first
+#'   (`"2020-01-31"`), or `NULL`.
+#' @param cache `TRUE` uses a saved copy if there is a recent one. `FALSE` downloads
+#'   again.
+#' @param cache_ttl_h How many hours a saved copy counts as recent. `NULL` means 24
+#'   for the current month and 720 (30 days) for the history.
 #'
-#' Index-linked gilts pay the Retail Prices Index, so `"real"` is real in RPI
-#' terms and `"inflation"` is implied RPI inflation, not CPI.
+#' @return A data frame with one row for each date and maturity: `date`,
+#'   `maturity_years` (a whole number of months divided by 12) and `rate_pct` (per
+#'   cent). It has no rows, and there is a warning, if there is no curve in the range.
 #'
 #' @references
-#' Anderson, N. and Sleath, J. (2001). New estimates of the UK real
-#' and nominal yield curves. \emph{Bank of England Working Paper No.
-#' 126.} \url{https://www.bankofengland.co.uk/working-paper/2001/new-estimates-of-the-uk-real-and-nominal-yield-curves}
+#' Anderson, N. and Sleath, J. (2001). New estimates of the UK real and nominal yield
+#' curves. Bank of England Working Paper 126.
+#' <https://www.bankofengland.co.uk/working-paper/2001/new-estimates-of-the-uk-real-and-nominal-yield-curves>
 #'
 #' @source <https://www.bankofengland.co.uk/statistics/yield-curves>
 #'
-#' @examples
+#' @examplesIf requireNamespace("readxl", quietly = TRUE)
 #' \donttest{
-#' if (requireNamespace("readxl", quietly = TRUE)) {
-#'   op <- options(boe.cache_dir = tempdir())
-#'   # Latest nominal spot curve at all maturities (default behaviour)
-#'   try({
-#'     curve <- boe_curve(curve = "nominal", measure = "spot")
-#'     head(curve)
-#'   })
-#'
-#'   # Short end of the nominal forward curve (monthly steps to 5 years)
-#'   try({
-#'     se <- boe_curve(curve = "nominal", measure = "forward",
-#'                     segment = "short")
-#'     range(se$maturity_years)
-#'   })
-#'   options(op)
+#' op <- options(boe.cache_dir = tempdir())
+#' # The path of the overnight rate that markets price in, month by month
+#' try(head(boe_curve("ois", "forward", "short")))
+#' options(op)
 #' }
-#' }
-#'
-#' \dontrun{
-#' # Historical archive: multi-decade downloads, so not run automatically.
-#' # 10-year nominal spot back to 2010:
-#' long <- boe_curve(curve = "nominal", from = "2010-01-01")
-#'
-#' # End-of-month real curve since 1990:
-#' real_m <- boe_curve(curve = "real", frequency = "monthly",
-#'                     from = "1990-01-01")
-#' }
-#'
 #' @family interest rates
 #' @export
-boe_curve <- function(curve       = c("nominal", "real", "inflation", "ois", "blc"),
-                      measure     = c("spot", "forward"),
-                      segment     = c("standard", "short"),
-                      frequency   = c("daily", "monthly"),
-                      from        = NULL,
-                      to          = NULL,
-                      cache       = TRUE,
-                      cache_ttl_h = NULL) {
+boe_curve <- function(curve = c("nominal", "real", "inflation", "ois", "blc"),
+                      measure = c("spot", "forward"),
+                      segment = c("standard", "short"),
+                      frequency = c("daily", "monthly"),
+                      from = NULL, to = NULL, cache = TRUE, cache_ttl_h = NULL) {
+  curve     <- check_choice(curve, c("nominal", "real", "inflation", "ois", "blc"), "curve")
+  measure   <- check_choice(measure, c("spot", "forward"), "measure")
+  segment   <- check_choice(segment, c("standard", "short"), "segment")
+  frequency <- check_choice(frequency, c("daily", "monthly"), "frequency")
+  if (!is.null(from)) from <- check_date(from, "from")
+  if (!is.null(to))   to   <- check_date(to, "to")
+  if (!is.null(from) && !is.null(to)) check_order(from, to)
+  check_flag(cache, "cache")
+  if (!is.null(cache_ttl_h)) check_number(cache_ttl_h, "cache_ttl_h")
+  check_readxl()
 
-  curve     <- match.arg(curve)
-  measure   <- match.arg(measure)
-  segment   <- match.arg(segment)
-  frequency <- match.arg(frequency)
-
-  if (!requireNamespace("readxl", quietly = TRUE)) {
-    cli::cli_abort(c(
-      "Package {.pkg readxl} is required to parse BoE yield curve data.",
-      "i" = "Install it with {.code install.packages(\"readxl\")}."
-    ))
+  paths <- urls <- character()
+  read <- function(file, name, max_age_h) {
+    url    <- paste0(YIELD_FOLDER, file)
+    path   <- boe_download(url, name, max_age_h, cache, check_zip)
+    urls  <<- union(urls, url)
+    paths <<- union(paths, path)
+    read_curve(path, YIELD_FILES[curve, "workbook"], measure, segment)
+  }
+  history <- function(max_age_h) {
+    read(YIELD_FILES[curve, frequency], sprintf("yield-archive-%s-%s.zip", curve, frequency), max_age_h)
+  }
+  current <- function() {
+    read(YIELD_LATEST, "yield-curve-latest.zip", if (is.null(cache_ttl_h)) 24 else cache_ttl_h)
   }
 
-  from_d <- parse_date_arg(from, "from", null_ok = TRUE)
-  to_d   <- parse_date_arg(to,   "to",   null_ok = TRUE)
-  if (!is.null(from_d) && !is.null(to_d) && from_d > to_d) {
-    cli::cli_abort("{.arg from} ({.val {from_d}}) must be before {.arg to} ({.val {to_d}}).")
-  }
-
-  # BLC is only published in the archive zips, not in latest-yield-curve-data.zip,
-  # so always route BLC through the archive path.
-  use_archive <- curve == "blc" ||
-                 !is.null(from_d) || !is.null(to_d) ||
-                 frequency != "daily"
-
-  read_latest <- function() {
-    ttl <- cache_ttl_h %||% 24
-    zip_path <- download_yield_zip(cache = cache, cache_ttl_h = ttl)
-    parse_yield_workbooks(extract_yield_excel(zip_path, curve),
-                          measure = measure, curve = curve, segment = segment)
-  }
-  read_archive <- function(cache) {
-    ttl <- cache_ttl_h %||% 720
-    arc <- download_yield_archive(curve, frequency,
-                                  cache = cache, cache_ttl_h = ttl)
-    parse_yield_workbooks(extract_archive_excels(arc$path, curve, frequency),
-                          measure = measure, curve = curve, segment = segment)
-  }
-
-  if (use_archive) {
-    out <- read_archive(cache)
-    source_url   <- yield_archive_url(curve, frequency)
-    source_label <- "archive"
-    last <- max(out$date)
-    # The archive stops at a month-end. The days since are in the latest
-    # month's file, which has every curve but BLC and daily data only.
-    if (frequency == "daily" && curve != "blc" &&
-        (to_d %||% Sys.Date()) > last) {
-      recent <- read_latest()
-      if (min(recent$date) > last + 7) {
-        # A month has ended since the archive was cached.
-        out  <- read_archive(cache = FALSE)
-        last <- max(out$date)
-      }
-      if (min(recent$date) > last + 7) {
-        cli::cli_warn(c(
-          "The Bank of England has no {curve} curve between {.val {last}} and {.val {min(recent$date)}}.",
-          "i" = "Its archive has not caught up with the latest month yet."
-        ))
-      }
-      out <- rbind(out, recent[recent$date > last, , drop = FALSE])
-      source_url   <- c(source_url, yield_zip_url())
-      source_label <- "archive and latest"
-    }
+  if (curve != "blc" && frequency == "daily" && is.null(from) && is.null(to)) {
+    out <- current()
   } else {
-    out <- read_latest()
-    source_url   <- yield_zip_url()
-    source_label <- "latest"
+    out <- history(if (is.null(cache_ttl_h)) 720 else cache_ttl_h)
+    # The history stops at a month-end. The days since are in the current month.
+    if (curve != "blc" && frequency == "daily" && (is.null(to) || to > max(out$date))) {
+      recent <- current()
+      behind <- function() min(recent$date) - max(out$date) > 7
+      if (behind() && cache) out <- history(0)  # saved before the last month ended
+      if (behind()) {
+        cli::cli_warn("The Bank has not published the {curve} curve between {max(out$date)} and {min(recent$date)} yet.")
+      }
+      out <- rbind(out, recent[recent$date > max(out$date), ])
+    }
   }
 
   span <- range(out$date)
-  if (!is.null(from_d)) out <- out[out$date >= from_d, , drop = FALSE]
-  if (!is.null(to_d))   out <- out[out$date <= to_d,   , drop = FALSE]
-  rownames(out) <- NULL
-
+  if (!is.null(from)) out <- out[out$date >= from, ]
+  if (!is.null(to))   out <- out[out$date <= to, ]
   if (nrow(out) == 0L) {
-    cli::cli_warn(c(
-      "No {curve} curve in the dates asked for.",
-      "i" = "The Bank's {frequency} data run from {.val {span[[1L]]}} to {.val {span[[2L]]}}."
-    ))
+    cli::cli_warn("There is no {curve} curve in these dates. The Bank's {frequency} data run from {span[1]} to {span[2]}.")
+  } else {
+    from <- min(out$date)
+    to   <- max(out$date)
   }
-
-  query <- list(
-    series_codes  = sprintf("AS_%s_%s%s", toupper(curve), toupper(measure),
-                            if (segment == "short") "_SHORT" else ""),
-    from          = if (nrow(out)) min(out$date) else from_d,
-    to            = if (nrow(out)) max(out$date) else to_d,
-    frequency     = frequency,
-    segment       = segment,
-    function_name = "boe_curve",
-    source_url    = source_url,
-    source        = source_label
-  )
-
-  cli::cli_progress_done()
-  new_boe_tbl(out, query = query)
+  new_boe_tbl(out, paths, function_name = "boe_curve",
+              series_codes = toupper(paste0("AS_", curve, "_", measure, if (segment == "short") "_SHORT")),
+              from = from, to = to, frequency = frequency, segment = segment, source_url = urls)
 }
 
-
-#' @noRd
-yield_zip_url <- function() {
-  "https://www.bankofengland.co.uk/-/media/boe/files/statistics/yield-curves/latest-yield-curve-data.zip"
-}
-
-
-#' Download the latest-month yield curve zip
-#' @noRd
-download_yield_zip <- function(cache = TRUE, cache_ttl_h = 24) {
-  cache_dir <- boe_cache_dir()
-  dir.create(cache_dir, recursive = TRUE, showWarnings = FALSE)
-  cache_file <- file.path(cache_dir, "yield-curve-latest.zip")
-
-  if (cache && file.exists(cache_file)) {
-    age_h <- as.numeric(difftime(Sys.time(),
-                                 file.info(cache_file)$mtime,
-                                 units = "hours"))
-    if (age_h < cache_ttl_h) {
-      cli::cli_progress_step("Using cached yield curve archive")
-      return(cache_file)
-    }
-  }
-
-  cli::cli_progress_step("Downloading yield curve archive from Bank of England")
-
-  boe_perform_download(yield_zip_url(), cache_file, timeout = 180,
-                       check = check_boe_zip)
-
-  cache_file
-}
-
-
-#' Extract a single curve Excel file from the latest-month zip
-#'
-#' The latest-month zip contains daily files for every curve type. Pick the
-#' one matching `curve`.
-#'
-#' @noRd
-extract_yield_excel <- function(zip_path, curve) {
-  files_in_zip <- utils::unzip(zip_path, list = TRUE)$Name
-
-  pattern <- switch(curve,
-    nominal   = "GLC Nominal",
-    real      = "GLC Real",
-    inflation = "GLC Inflation",
-    ois       = "OIS",
-    blc       = "BLC Nominal"
-  )
-
-  candidates <- files_in_zip[
-    grepl(pattern, files_in_zip, fixed = TRUE) &
-    grepl("daily", files_in_zip, ignore.case = TRUE) &
-    grepl("\\.xlsx?$", files_in_zip, ignore.case = TRUE)
-  ]
-
-  if (length(candidates) == 0L) {
-    cli::cli_abort(c(
-      "Could not find {.val {curve}} daily Excel file in BoE archive.",
-      "i" = "Files in archive: {.val {files_in_zip}}"
-    ))
-  }
-
-  out_dir <- tempfile("boe_yield_")
-  dir.create(out_dir, recursive = TRUE)
-  utils::unzip(zip_path,
-               files     = candidates[1L],
-               exdir     = out_dir,
-               junkpaths = TRUE)
-  file.path(out_dir, basename(candidates[1L]))
-}
-
-
-#' Parse one or more BoE yield-curve workbooks and concatenate.
-#'
-#' Each workbook has the same internal structure regardless of period:
-#' standard sheets named like "4. spot curve" / "2. fwd curve" and
-#' short-end sheets named like "3. spot, short end" / "1. fwds, short end"
-#' (older workbooks infix the curve name, e.g. "4. nominal spot curve").
-#' The maturity row is normally row 4 (years), but older workbooks
-#' (pre-2007) sometimes shift it. We use content-based detection: scan
-#' rows 3 to 6 for the row whose first non-empty entries are monotonically
-#' increasing positive numerics.
-#'
-#' @param paths Character vector of one or more workbook paths.
-#' @param segment `"standard"` or `"short"`; selects which curve sheet to read.
-#' @noRd
-parse_yield_workbooks <- function(paths, measure, curve, segment = "standard") {
-  parts <- lapply(paths, parse_yield_excel_one,
-                  measure = measure, curve = curve, segment = segment)
-  parts <- parts[vapply(parts, function(p) !is.null(p) && nrow(p) > 0L, logical(1))]
-
-  if (length(parts) == 0L) {
-    if (segment == "short") {
-      cli::cli_abort(c(
-        "No short-end {.val {measure}} data found for the {.val {curve}} curve.",
-        "i" = "The BoE does not publish a short end for every curve in every period."
-      ))
-    }
-    cli::cli_abort("Could not parse any data from {.val {curve}} workbooks.")
-  }
-
+# One curve from every workbook in a zip, in order of date and maturity.
+read_curve <- function(zip, workbook, measure, segment) {
+  books <- unzip_workbooks(zip, workbook)
+  on.exit(unlink(books))
+  parts <- lapply(books, function(path) {
+    in_book <- if (grepl(YIELD_OIS_EARLY, path, fixed = TRUE) && workbook == "OIS") "standard" else segment
+    sheet   <- find_sheet(path, YIELD_SHEETS[[paste(measure, in_book)]], same = endsWith)
+    read_curve_sheet(read_sheet(path, sheet), path)
+  })
   out <- do.call(rbind, parts)
-  out <- out[!duplicated(out[, c("date", "maturity_years")]), , drop = FALSE]
-  out <- out[order(out$date, out$maturity_years), , drop = FALSE]
-  rownames(out) <- NULL
+  if (segment == "standard") out <- out[out$maturity_years %% 0.5 == 0, ]
+  out <- out[order(out$date, out$maturity_years), ]
+  if (nrow(out) == 0L || anyDuplicated(out[c("date", "maturity_years")])) {
+    layout_error("Its workbooks have no rates, or two for the same day.", zip)
+  }
   out
 }
 
-
-#' Parse a single yield-curve workbook
-#'
-#' The OIS workbook for 2009 to 2015 has one pair of sheets, in monthly
-#' steps out to five years. The Bank later moved that grid to the "short end"
-#' sheets and gave the plain sheets half-year steps. So the segment is taken
-#' from the steps a sheet holds, not only from its name.
-#' @noRd
-parse_yield_excel_one <- function(path, measure, curve, segment = "standard") {
-  sheets <- readxl::excel_sheets(path)
-  find_sheet <- function(seg) {
-    hits <- grep(yield_sheet_pattern(measure, seg), trimws(sheets),
-                 ignore.case = TRUE)
-    if (length(hits) > 0L) sheets[hits[1L]]
-  }
-
-  sheet_name <- find_sheet(segment)
-  borrowed   <- is.null(sheet_name) && segment == "short"
-  if (borrowed) sheet_name <- find_sheet("standard")
-  if (is.null(sheet_name)) {
-    # A period or curve without a short end is expected; the caller decides
-    # what to do if *no* workbook has one. A missing standard sheet is not.
-    if (segment != "short") {
-      cli::cli_warn(c(
-        "Could not find a {.val {measure}} curve sheet in {.file {basename(path)}}.",
-        "i" = "Available sheets: {.val {sheets}}"
-      ))
-    }
-    return(NULL)
-  }
-
-  long <- read_yield_sheet(path, sheet_name)
-  if (is.null(long)) return(NULL)
-
-  monthly_steps <- any(abs(long$maturity_years * 2 -
-                             round(long$maturity_years * 2)) > 1e-6)
-  if (borrowed && !monthly_steps) return(NULL)
-  if (segment == "standard" && monthly_steps) {
-    half <- abs(long$maturity_years * 2 - round(long$maturity_years * 2)) < 1e-6
-    long <- long[half, , drop = FALSE]
-  }
-  long
-}
-
-
-#' Read one curve sheet into long format
-#' @noRd
-read_yield_sheet <- function(path, sheet_name) {
-  raw <- suppressMessages(
-    readxl::read_excel(path, sheet = sheet_name, col_names = FALSE)
+# Dates down the side, maturities across the top.
+read_curve_sheet <- function(x, path) {
+  top   <- find_row(x, YIELD_HEADER, path)
+  years <- as_number(x[top, -1L], path)
+  day   <- excel_date(x[, 1L])
+  # Rows without a date are left out. Most are blank. In December 2026 the inflation
+  # sheets had one with the date "#VALUE!" and the rates of 22 March 2024.
+  rows  <- which(seq_along(day) > top & !is.na(day))
+  out   <- data.frame(
+    date           = rep(day[rows], times = length(years)),
+    # The sheets add up a rounded twelfth, so five years is given as 4.9999998.
+    maturity_years = rep(round(years * 12) / 12, each = length(rows)),
+    rate_pct       = as_number(c(x[rows, -1L]), path)
   )
-  raw <- as.data.frame(raw, stringsAsFactors = FALSE)
-
-  if (nrow(raw) < 6L || ncol(raw) < 2L) {
-    cli::cli_warn("Sheet {.val {sheet_name}} in {.file {basename(path)}} is too small to parse.")
-    return(NULL)
-  }
-
-  mat_row <- detect_maturity_row(raw)
-  if (is.na(mat_row)) {
-    cli::cli_warn("Could not detect maturity row in {.file {basename(path)}}.")
-    return(NULL)
-  }
-  maturities <- suppressWarnings(as.numeric(unlist(raw[mat_row, -1L])))
-  good_cols  <- !is.na(maturities) & maturities > 0
-  if (!any(good_cols)) return(NULL)
-  maturities <- snap_to_months(maturities[good_cols])
-
-  # Older workbooks put a spacer row (blank, "FAMEDATE" or "Refresh") under
-  # the maturities; the monthly "2025 to present" workbooks do not, so data
-  # can start on the very next row. Non-date rows are dropped below.
-  data_start <- mat_row + 1L
-  body <- raw[data_start:nrow(raw), c(TRUE, good_cols), drop = FALSE]
-
-  date_col <- body[[1L]]
-  if (inherits(date_col, "POSIXt") || inherits(date_col, "Date")) {
-    dates <- as.Date(date_col)
-    keep  <- !is.na(dates)
-  } else {
-    serials <- suppressWarnings(as.numeric(date_col))
-    keep    <- !is.na(serials)
-    dates   <- as.Date(serials, origin = "1899-12-30")
-  }
-  body  <- body[keep, , drop = FALSE]
-  dates <- dates[keep]
-
-  if (length(dates) == 0L) return(NULL)
-
-  vals <- suppressWarnings(matrix(
-    as.numeric(as.matrix(body[, -1L, drop = FALSE])),
-    nrow = nrow(body),
-    ncol = length(maturities)
-  ))
-
-  long <- data.frame(
-    date           = rep(dates, times = ncol(vals)),
-    maturity_years = rep(maturities, each = nrow(vals)),
-    rate_pct       = as.numeric(vals),
-    stringsAsFactors = FALSE
-  )
-  long[!is.na(long$rate_pct), , drop = FALSE]
+  out[!is.na(out$rate_pct), ]
 }
-
-
-#' Round maturities to a whole number of months
-#'
-#' The short-end sheets hold running sums of a rounded twelfth (0.08333333,
-#' 0.16666666, ..., 4.9999998), so `maturity_years == 5` would find nothing.
-#' @noRd
-snap_to_months <- function(x) {
-  months <- round(x * 12)
-  ifelse(abs(x * 12 - months) < 1e-3, months / 12, x)
-}
-
-
-#' Build the regex that selects a curve sheet by measure and segment.
-#'
-#' Sheet names are anchored at the end so the optional curve-name infix in
-#' older workbooks (e.g. "4. nominal spot curve", "1. nominal fwds, short
-#' end") still matches. Standard forward sheets are singular ("fwd curve")
-#' while short-end forward sheets are plural ("fwds, short end"); the
-#' patterns tolerate both and an optional comma.
-#'
-#' @noRd
-yield_sheet_pattern <- function(measure, segment) {
-  if (segment == "short") {
-    if (measure == "spot") "spot,? short end$" else "fwds?,? short end$"
-  } else {
-    if (measure == "spot") "spot curve$" else "fwd curve$"
-  }
-}
-
-
-#' Detect which row holds the maturity grid (years).
-#'
-#' Default fast path is row 4 (modern BoE workbooks). Fall back to
-#' scanning rows 3 to 6 for the row whose first non-empty values are
-#' increasing positive numerics starting near 0.5.
-#'
-#' @noRd
-detect_maturity_row <- function(raw) {
-  fast <- suppressWarnings(as.numeric(unlist(raw[4L, -1L])))
-  if (sum(!is.na(fast) & fast > 0) >= 5L) return(4L)
-
-  for (r in c(3L, 5L, 6L)) {
-    if (r > nrow(raw)) next
-    cand <- suppressWarnings(as.numeric(unlist(raw[r, -1L])))
-    cand <- cand[!is.na(cand)]
-    if (length(cand) >= 5L &&
-        all(cand > 0) &&
-        all(diff(cand[seq_len(min(length(cand), 10L))]) >= 0)) {
-      return(r)
-    }
-  }
-  NA_integer_
-}
-
-
-#' Null-coalescing operator
-#' @noRd
-`%||%` <- function(a, b) if (is.null(a)) b else a

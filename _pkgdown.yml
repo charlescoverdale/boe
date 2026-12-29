@@ -5,7 +5,7 @@ template:
 
 navbar:
   structure:
-    left:  [intro, reference, articles, news]
+    left:  [reference, articles, news]
     right: [search, github]
   components:
     github:
@@ -13,72 +13,43 @@ navbar:
       href: https://github.com/charlescoverdale/boe
 
 articles:
-  - title: "Get started"
+  - title: "Guides"
     navbar: ~
     contents:
-      - boe
-  - title: "Showcase"
-    contents:
-      - articles/uk-rates
-  - title: "Guides"
-    contents:
-      - monetary-policy
       - yield-curves
+      - articles/uk-rates
 
 reference:
-  - title: "Interest Rates"
-    desc: "Bank Rate, SONIA, gilt yields, and the full Anderson-Sleath curve"
+  - title: "Any series"
+    contents:
+      - boe_get
+      - boe_search
+      - boe_series
+
+  - title: "Interest rates and exchange rates"
     contents:
       - boe_bank_rate
       - boe_sonia
-      - boe_yield_curve
       - boe_curve
-      - boe_curve_panel
-
-  - title: "Exchange Rates"
-    desc: "Sterling spot exchange rates"
-    contents:
+      - boe_yield_curve
       - boe_exchange_rate
-      - list_exchange_rates
 
-  - title: "Housing & Mortgages"
-    desc: "Mortgage rates and approvals"
+  - title: "Mortgages, credit and money"
     contents:
       - boe_mortgage_rates
       - boe_mortgage_approvals
-
-  - title: "Credit & Money"
-    desc: "Consumer credit and money supply"
-    contents:
       - boe_consumer_credit
       - boe_money_supply
 
-  - title: "Monetary Policy"
-    desc: "MPC decisions, voting record, and MPR forecasts"
+  - title: "Monetary policy"
     contents:
-      - boe_mpc_decisions
       - boe_mpc_votes
       - boe_mpr_forecasts
 
-  - title: "Discovery"
-    desc: "Search and browse the catalogue of wrapped series"
-    contents:
-      - boe_search
-      - boe_browse
-      - boe_series
-
-  - title: "General"
-    desc: "Fetch any series by code"
-    contents:
-      - boe_get
-
-  - title: "Utilities"
-    desc: "Cache management and result class"
+  - title: "Saved files"
     contents:
       - clear_cache
-      - boe_cache_info
-      - print.boe_tbl
 
-  - title: "Package"
+  - title: internal
     contents:
       - boe-package

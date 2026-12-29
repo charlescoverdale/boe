@@ -1,6 +1,6 @@
 # boe
 
-> Provides functions to download and tidy statistical data published by the 'Bank of England'. Install with `install.packages("boe")`.
+> Downloads data published by the 'Bank of England' (https://www.bankofengland.co.uk) as data frames. Covers Bank Rate and 'SONIA', exchange rates, gilt yields, mortgage rates and approvals, consumer credit and the money supply, and any other series in the Bank's database by its code. Also reads the fitted yield curves of Anderson and Sleath (2001) (https://www.bankofengland.co.uk/working-paper/2001/new-estimates-of-the-uk-real-and-nominal-yield-curves), the votes of the Monetary Policy Committee, and the projections in the Monetary Policy Report. Downloads are saved and used again. Install with `install.packages("boe")`.
 
 Full API reference (for agents): https://raw.githubusercontent.com/charlescoverdale/boe/main/llms-full.txt
 
@@ -8,29 +8,27 @@ Version: 0.4.1.9000. License: MIT.
 
 ## Functions
 
-- [`boe_bank_rate()`](https://charlescoverdale.github.io/boe/reference/boe_bank_rate.html): Download Bank of England Bank Rate history
-- [`boe_browse()`](https://charlescoverdale.github.io/boe/reference/boe_browse.html): Browse the BoE series catalogue
-- [`boe_cache_info()`](https://charlescoverdale.github.io/boe/reference/boe_cache_info.html): Inspect the local BoE cache
-- [`boe_consumer_credit()`](https://charlescoverdale.github.io/boe/reference/boe_consumer_credit.html): Download consumer credit outstanding
-- [`boe_curve()`](https://charlescoverdale.github.io/boe/reference/boe_curve.html): Download BoE Anderson-Sleath fitted yield curves
-- [`boe_curve_panel()`](https://charlescoverdale.github.io/boe/reference/boe_curve_panel.html): Wide panel of BoE yield curve at chosen pillar maturities
-- [`boe_exchange_rate()`](https://charlescoverdale.github.io/boe/reference/boe_exchange_rate.html): Download sterling exchange rates
-- [`boe_get()`](https://charlescoverdale.github.io/boe/reference/boe_get.html): Fetch any series from the Bank of England Statistical Database
-- [`boe_money_supply()`](https://charlescoverdale.github.io/boe/reference/boe_money_supply.html): Download M4 money supply
-- [`boe_mortgage_approvals()`](https://charlescoverdale.github.io/boe/reference/boe_mortgage_approvals.html): Download mortgage approvals for house purchase
-- [`boe_mortgage_rates()`](https://charlescoverdale.github.io/boe/reference/boe_mortgage_rates.html): Download quoted mortgage interest rates
-- [`boe_mpc_decisions()`](https://charlescoverdale.github.io/boe/reference/boe_mpc_decisions.html): Bank Rate decision history
-- [`boe_mpc_votes()`](https://charlescoverdale.github.io/boe/reference/boe_mpc_votes.html): Monetary Policy Committee voting history
-- [`boe_mpr_forecasts()`](https://charlescoverdale.github.io/boe/reference/boe_mpr_forecasts.html): Monetary Policy Report forecast data
-- [`boe_search()`](https://charlescoverdale.github.io/boe/reference/boe_search.html): Search the BoE series catalogue
-- [`boe_sonia()`](https://charlescoverdale.github.io/boe/reference/boe_sonia.html): Download SONIA interest rate
-- [`boe_yield_curve()`](https://charlescoverdale.github.io/boe/reference/boe_yield_curve.html): Download UK gilt yields
-- [`clear_cache()`](https://charlescoverdale.github.io/boe/reference/clear_cache.html): Clear locally cached Bank of England data
-- [`list_exchange_rates()`](https://charlescoverdale.github.io/boe/reference/list_exchange_rates.html): List available exchange rate currencies
+- [`boe_bank_rate()`](https://charlescoverdale.github.io/boe/reference/boe_bank_rate.html): Bank Rate
+- [`boe_consumer_credit()`](https://charlescoverdale.github.io/boe/reference/boe_consumer_credit.html): Consumer credit
+- [`boe_curve()`](https://charlescoverdale.github.io/boe/reference/boe_curve.html): The Bank of England's yield curves
+- [`boe_exchange_rate()`](https://charlescoverdale.github.io/boe/reference/boe_exchange_rate.html): Exchange rates of the pound
+- [`boe_get()`](https://charlescoverdale.github.io/boe/reference/boe_get.html): Get any series from the Bank of England's database
+- [`boe_money_supply()`](https://charlescoverdale.github.io/boe/reference/boe_money_supply.html): M4, the money supply
+- [`boe_mortgage_approvals()`](https://charlescoverdale.github.io/boe/reference/boe_mortgage_approvals.html): Mortgage approvals
+- [`boe_mortgage_rates()`](https://charlescoverdale.github.io/boe/reference/boe_mortgage_rates.html): Mortgage rates
+- [`boe_mpc_votes()`](https://charlescoverdale.github.io/boe/reference/boe_mpc_votes.html): How each member of the Monetary Policy Committee voted
+- [`boe_mpr_forecasts()`](https://charlescoverdale.github.io/boe/reference/boe_mpr_forecasts.html): The forecasts in the Monetary Policy Report
+- [`boe_search()`](https://charlescoverdale.github.io/boe/reference/boe_search.html): Find a series in the catalogue
+- [`boe_sonia()`](https://charlescoverdale.github.io/boe/reference/boe_sonia.html): SONIA, the overnight interest rate
+- [`boe_yield_curve()`](https://charlescoverdale.github.io/boe/reference/boe_yield_curve.html): Gilt yields at 5, 10 and 20 years
+- [`clear_cache()`](https://charlescoverdale.github.io/boe/reference/clear_cache.html): Delete the saved copies of Bank of England files
+
+## Guides
+
+- [UK yield curves, today and since 1970](https://charlescoverdale.github.io/boe/articles/yield-curves.html)
 
 ## Documentation
 
 - [Full reference](https://charlescoverdale.github.io/boe/reference/)
 - [GitHub](https://github.com/charlescoverdale/boe)
 - [CRAN](https://CRAN.R-project.org/package=boe)
-

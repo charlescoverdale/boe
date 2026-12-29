@@ -1,98 +1,68 @@
-#' Search the BoE series catalogue
+#' Find a series in the catalogue
 #'
-#' Filters the [boe_series] catalogue by keyword and optional category
-#' and frequency. Useful for finding a series code without leaving R.
-#' Equivalent to a `grepl` against the title and code columns.
+#' Looks through [boe_series], the series that have their own function in this
+#' package. The Bank's database holds thousands more: look for those at the
+#' [Interactive Statistical Database](https://www.bankofengland.co.uk/boeapps/database/)
+#' and fetch them with [boe_get()].
 #'
-#' @param query Character. Keyword(s) to match against the `title` and
-#'   `code` columns. Case-insensitive substring match. If `NULL`,
-#'   returns all rows (subject to other filters).
-#' @param category Character. Optional filter on the `category` column,
-#'   one or more of `"interest_rates"`, `"exchange_rates"`,
-#'   `"mortgage_market"`, `"consumer_credit"`, `"monetary_aggregates"`.
-#' @param frequency Character. Optional filter on the `frequency`
-#'   column, one or more of `"daily"`, `"monthly"`, `"annual"`.
+#' @param query Text to look for in the title and the code. Capitals do not matter.
+#' @param category One or more of `"interest_rates"`, `"exchange_rates"`,
+#'   `"mortgage_market"`, `"consumer_credit"` and `"monetary_aggregates"`.
+#' @param frequency One or more of `"daily"`, `"monthly"` and `"annual"`.
 #'
-#' @return A data frame with the same columns as [boe_series],
-#'   restricted to matching rows.
+#' @return The rows of [boe_series] that match. With no arguments, all of them.
 #'
 #' @examples
-#' # Find mortgage-related series
-#' boe_search("mortgage")
+#' boe_search("mortgage")[c("code", "title", "start_date")]
 #'
-#' # All daily interest-rate series
-#' boe_search(category = "interest_rates", frequency = "daily")
-#'
-#' # Locate the Bank Rate code
-#' boe_search("bank rate")
-#'
-#' @family discovery
-#' @seealso [boe_browse()], [boe_series]
+#' # The currencies that boe_exchange_rate() takes
+#' boe_search(category = "exchange_rates")$option
 #' @export
-boe_search <- function(query     = NULL,
-                       category  = NULL,
-                       frequency = NULL) {
-
-  out <- get("boe_series", envir = asNamespace("boe"))
-
+boe_search <- function(query = NULL, category = NULL, frequency = NULL) {
+  out <- boe::boe_series
   if (!is.null(query)) {
-    if (!is.character(query)) {
-      cli::cli_abort("{.arg query} must be a character string.")
+    if (!is.character(query) || length(query) == 0L || anyNA(query)) {
+      cli::cli_abort("{.arg query} must be text, such as {.val mortgage}.", call = NULL)
     }
-    q <- tolower(paste(query, collapse = " "))
-    hay <- tolower(paste(out$title, out$code))
-    out <- out[grepl(q, hay, fixed = TRUE), , drop = FALSE]
+    text <- tolower(paste(out$title, out$code))
+    out  <- out[grepl(tolower(paste(query, collapse = " ")), text, fixed = TRUE), ]
   }
   if (!is.null(category)) {
-    check_catalogue_filter(category, "category")
-    out <- out[out$category %in% category, , drop = FALSE]
+    category <- check_choice(category, sort(unique(boe::boe_series$category)), "category", several = TRUE)
+    out <- out[out$category %in% category, ]
   }
   if (!is.null(frequency)) {
-    check_catalogue_filter(frequency, "frequency")
-    out <- out[out$frequency %in% frequency, , drop = FALSE]
+    frequency <- check_choice(frequency, c("daily", "monthly", "annual"), "frequency", several = TRUE)
+    out <- out[out$frequency %in% frequency, ]
   }
-
+  if (nrow(out) == 0L) {
+    cli::cli_inform(c(
+      "No series with its own function matches.",
+      "i" = "Look in the whole database, {.url https://www.bankofengland.co.uk/boeapps/database/}, and use {.fn boe_get}."
+    ))
+  }
   rownames(out) <- NULL
   out
 }
 
 
-#' Stop on a category or frequency that the catalogue does not have
-#' @noRd
-check_catalogue_filter <- function(x, column) {
-  known <- sort(unique(get("boe_series", envir = asNamespace("boe"))[[column]]))
-  bad   <- setdiff(x, known)
-  if (length(bad) > 0L) {
-    cli::cli_abort(c(
-      "Unknown {column}: {.val {bad}}.",
-      "i" = "The catalogue has {.val {known}}."
-    ), call = NULL)
-  }
-}
-
-
-#' Browse the BoE series catalogue
+#' The series that have their own function
 #'
-#' Returns the catalogue with optional category or frequency filters.
-#' Equivalent to `boe_search(query = NULL, category, frequency)` but
-#' framed as a browse / inspect action rather than a keyword search.
-#'
-#' @inheritParams boe_search
-#' @return A data frame with the same columns as [boe_series].
-#'
+#' @format A data frame with one row for each series:
+#' \describe{
+#'   \item{code}{The Bank's series code, for [boe_get()].}
+#'   \item{title}{What it is.}
+#'   \item{category}{`"interest_rates"`, `"exchange_rates"`, `"mortgage_market"`,
+#'     `"consumer_credit"` or `"monetary_aggregates"`.}
+#'   \item{frequency}{`"daily"`, `"monthly"` or `"annual"`.}
+#'   \item{unit}{`"percent"`, `"millions_gbp"`, `"currency_per_gbp"`,
+#'     `"currency_per_usd"`, `"index"` or `"count"`.}
+#'   \item{start_date}{First date in the database.}
+#'   \item{seasonal_adjustment}{`"SA"` (adjusted), `"NSA"` (not adjusted), or `NA`.}
+#'   \item{helper}{The function that returns it.}
+#'   \item{option}{What to ask that function for, such as the currency.}
+#' }
+#' @source <https://www.bankofengland.co.uk/boeapps/database/>
 #' @examples
-#' # The whole catalogue
-#' nrow(boe_browse())
-#'
-#' # All exchange rate series
-#' boe_browse(category = "exchange_rates")
-#'
-#' # All monthly series
-#' boe_browse(frequency = "monthly")
-#'
-#' @family discovery
-#' @seealso [boe_search()], [boe_series]
-#' @export
-boe_browse <- function(category = NULL, frequency = NULL) {
-  boe_search(query = NULL, category = category, frequency = frequency)
-}
+#' table(boe_series$category)
+"boe_series"

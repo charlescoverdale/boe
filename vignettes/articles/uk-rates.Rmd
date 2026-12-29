@@ -16,7 +16,7 @@ the Monetary Policy Report databank. boe reads all three into tidy data
 frames.
 
 This article tells five stories with them, using data as of
-26 December 2026. Each starts from the boe calls
+28 December 2026. Each starts from the boe calls
 that fetch its data. The chart styling is left out to keep the page
 readable; the [full source](https://github.com/charlescoverdale/boe/blob/main/vignettes/articles/uk-rates.Rmd.orig)
 has every line.
@@ -30,7 +30,7 @@ library(boe)
 
 `boe_curve()` returns the Bank's fitted curve for every maturity, and with
 `from` set it reads the full archive. Month-end nominal spot yields go back
-to January 1979.
+to January 1970. This chart starts in 1979, as the daily data do.
 
 
 ``` r
@@ -48,12 +48,12 @@ ten[c(which.max(ten$rate_pct), which.min(ten$rate_pct)), ]
 
 
 
-<img src="figures/uk-rates-hero-chart-1.png" alt="Heat map of UK nominal gilt spot yields by maturity, from half a year to 25 years, month by month from January 1979 to November 2026. Yields are deep red at around 15 per cent in the early 1980s, fade through the 1990s and 2000s, are pale near zero from 2009 to 2021, and turn warm again from 2022. Ticks along the top mark months when the 10-year yield was below the 2-year, an inverted curve, most recently from 2022 to 2024. The 10-year yield peaked at 15.4 per cent in September 1981 and bottomed at 0.13 per cent in July 2020." width="100%" />
+<img src="figures/uk-rates-hero-chart-1.png" alt="Heat map of UK nominal gilt spot yields by maturity, from half a year to 25 years, month by month from January 1979 to November 2026. Yields are deep red at around 15 per cent in the early 1980s, fade through the 1990s and 2000s, are pale near zero from 2009 to 2021, and turn warm again from 2022. Ticks along the top mark months when the 10-year yield was below the 2-year, an inverted curve, most recently from 2022 to 2024. In this period the 10-year yield peaked at 15.4 per cent in September 1981 and bottomed at 0.13 per cent in July 2020." width="100%" />
 
 The curve tells the story of UK monetary policy in one picture: the double
 digits of the early 1980s, the slow grind lower after inflation targeting
-began in 1992 and Bank independence in 1997, a decade pinned near zero after
-the financial crisis, and the return of yields above 4% since 2022. The
+began in 1992 and Bank independence in 1997, a decade of
+short rates near zero after the financial crisis, and the return of yields above 4% since 2022. The
 ticks along the top mark an inverted curve, where markets expect Bank Rate
 to come down. It was common until the financial crisis and has been rare
 since: the latest spell ran from
@@ -85,7 +85,7 @@ wide[wide$date >= as.Date("2022-09-21") & wide$date <= as.Date("2022-09-30"), ]
 #>            date rate_pct.Nominal rate_pct.Index-linked (real)
 #> 2860 2022-09-21         3.542581                   0.04370391
 #> 2940 2022-09-22         3.722019                   0.23108828
-#> 3020 2022-09-23         3.945889                   0.47662138
+#> 3020 2022-09-23         3.945890                   0.47662138
 #> 3100 2022-09-26         4.353627                   1.04897252
 #> 3180 2022-09-27         4.850398                   1.76381429
 #> 3260 2022-09-28         3.722059                   0.78231579
@@ -150,7 +150,7 @@ bank <- boe_bank_rate(from = "2015-01-01")
 
 fixed <- mort[mort$type == "2yr_fixed", ]
 fixed[fixed$date >= as.Date("2022-08-01") & fixed$date <= as.Date("2022-11-30"), ]
-#> # BoE [boe_mortgage_rates]: 2 series [IUMBV34,IUMTLMV] · 4 obs · 2015-01-01 to 2026-12-26 · freq=monthly
+#> # BoE [boe_mortgage_rates]: 2 series [IUMBV34,IUMTLMV] · 4 obs · 2015-01-01 to 2026-12-28 · freq=monthly
 #>          date      type rate_pct
 #> 92 2022-08-31 2yr_fixed     3.60
 #> 93 2022-09-30 2yr_fixed     4.17
@@ -193,7 +193,6 @@ vintages <- mpr[is.na(mpr$scenario) & mpr$projection, ]
 latest  <- mpr[mpr$scenario %in% "Memo: central projection", ]
 outturn <- latest[!latest$projection, ]
 outturn[which.max(outturn$value), c("horizon", "value")]
-#> # BoE: 1 obs
 #>      horizon value
 #> 5550 2022 Q4  10.7
 ```

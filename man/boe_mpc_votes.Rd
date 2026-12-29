@@ -2,7 +2,7 @@
 % Please edit documentation in R/boe_mpc_votes.R
 \name{boe_mpc_votes}
 \alias{boe_mpc_votes}
-\title{Monetary Policy Committee voting history}
+\title{How each member of the Monetary Policy Committee voted}
 \source{
 \url{https://www.bankofengland.co.uk/monetary-policy}
 }
@@ -10,65 +10,42 @@
 boe_mpc_votes(cache = TRUE)
 }
 \arguments{
-\item{cache}{Logical. Use cached download if less than 24 hours old
-(default \code{TRUE}). The voting workbook is small (~110 KB).}
+\item{cache}{\code{TRUE} uses a saved copy if it is less than a day old. \code{FALSE}
+downloads again.}
 }
 \value{
-A \code{boe_tbl} data frame with columns:
+A data frame with one row for each meeting and member:
 \describe{
-\item{date}{Date. Meeting date.}
-\item{member}{Character. MPC member name.}
-\item{member_vote_pct}{Numeric. The Bank Rate the member voted
-for (percent). \code{NA} for 23 votes in 1998, see Details.}
-\item{vote}{Character. \code{"increase"}, \code{"maintain"} or \code{"decrease"},
-relative to Bank Rate before the meeting.}
-\item{decision_pct}{Numeric. The committee's decision (percent).}
-\item{dissent}{Logical. \code{TRUE} if the member's vote differed from
-the committee decision.}
+\item{date}{Date of the meeting.}
+\item{member}{Name.}
+\item{member_vote_pct}{The Bank Rate the member voted for (per cent).}
+\item{vote}{\code{"increase"}, \code{"maintain"} or \code{"decrease"}, compared with Bank Rate
+before the meeting.}
+\item{decision_pct}{The Bank Rate the Committee set (per cent).}
+\item{dissent}{\code{TRUE} if the member voted for something else.}
 }
 }
 \description{
-Downloads the Bank of England's published MPC voting record and
-returns it in long format. Each row is one (meeting, member) pair
-showing the rate the member voted for, whether that was a vote to raise,
-hold or cut, and whether it was a dissent from the committee's decision.
+Every vote on Bank Rate since the Committee's first meeting in June 1997.
 }
 \details{
-Coverage runs from the first MPC meeting in June 1997 through the
-most recent published minutes. Both current and past committee
-members are included.
-
-Requires the \pkg{readxl} package.
-
-For 23 votes between January and October 1998 the Bank records only that
-the member wanted an increase or a decrease, not the rate. These rows
-have \code{member_vote_pct = NA}. All count as dissents. Two of them, by Willem
-Buiter and DeAnne Julius on 8 October 1998, were for a decrease at a
-meeting that did cut the rate by 0.25 percentage points: they wanted a
-larger cut.
+For 23 votes in 1998 the Bank recorded only that the member wanted an increase or a
+decrease, not the rate. For these \code{member_vote_pct} is \code{NA}. All of them were
+against the decision. On 8 October 1998 the Committee cut the rate, and two members
+recorded as \code{"decrease"} wanted a larger cut.
 }
 \examples{
+\dontshow{if (requireNamespace("readxl", quietly = TRUE)) withAutoprint(\{ # examplesIf}
 \donttest{
-if (requireNamespace("readxl", quietly = TRUE)) {
-  op <- options(boe.cache_dir = tempdir())
-  try({
-    votes <- boe_mpc_votes()
-
-    # Recent dissents
-    recent <- subset(votes, dissent & date >= as.Date("2024-01-01"))
-    head(recent)
-  })
-
-  options(op)
+op <- options(boe.cache_dir = tempdir())
+# The latest votes against the decision
+try(tail(subset(boe_mpc_votes(), dissent)))
+options(op)
 }
-}
-
+\dontshow{\}) # examplesIf}
 }
 \seealso{
-\code{\link[=boe_mpc_decisions]{boe_mpc_decisions()}}
-
 Other monetary policy:
-\code{\link[=boe_mpc_decisions]{boe_mpc_decisions()}},
 \code{\link[=boe_mpr_forecasts]{boe_mpr_forecasts()}}
 }
 \concept{monetary policy}

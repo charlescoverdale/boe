@@ -4,9 +4,9 @@
 \name{boe-package}
 \alias{boe}
 \alias{boe-package}
-\title{boe: Download Data from the 'Bank of England' Statistical Database}
+\title{boe: Download 'Bank of England' Data}
 \description{
-Provides functions to download and tidy statistical data published by the 'Bank of England' \url{https://www.bankofengland.co.uk}. Covers Bank Rate, 'SONIA', gilt yields, exchange rates, mortgage rates, mortgage approvals, consumer credit, and money supply. Series are fetched from the 'Bank of England Interactive Statistical Database' using its CSV endpoint. Data is cached locally between sessions.
+Downloads data published by the 'Bank of England' \url{https://www.bankofengland.co.uk} as data frames. Covers Bank Rate and 'SONIA', exchange rates, gilt yields, mortgage rates and approvals, consumer credit and the money supply, and any other series in the Bank's database by its code. Also reads the fitted yield curves of Anderson and Sleath (2001) \url{https://www.bankofengland.co.uk/working-paper/2001/new-estimates-of-the-uk-real-and-nominal-yield-curves}, the votes of the Monetary Policy Committee, and the projections in the Monetary Policy Report. Downloads are saved and used again.
 }
 \seealso{
 Useful links:
@@ -28,7 +28,6 @@ Authors:
 }
 \concept{Bank of England}
 \concept{SONIA}
-\concept{UK central bank}
 \concept{exchange rates}
 \concept{interest rates}
 \concept{monetary policy}

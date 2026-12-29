@@ -2,7 +2,7 @@
 % Please edit documentation in R/boe_get.R
 \name{boe_get}
 \alias{boe_get}
-\title{Fetch any series from the Bank of England Statistical Database}
+\title{Get any series from the Bank of England's database}
 \source{
 \url{https://www.bankofengland.co.uk/boeapps/database/}
 }
@@ -10,48 +10,41 @@
 boe_get(series_codes, from = "1963-01-01", to = Sys.Date(), cache = TRUE)
 }
 \arguments{
-\item{series_codes}{Character vector of one or more BoE series codes.}
+\item{series_codes}{One or more series codes, such as \code{"IUDBEDR"}. At most 300.}
 
-\item{from}{Date or character (YYYY-MM-DD). Start date. Defaults to
-\code{"1963-01-01"}, the earliest date the Bank's database accepts.}
+\item{from, to}{First and last date, as a \code{Date} or as text with the year first
+(\code{"2020-01-31"}). The database starts on 1 January 1963.}
 
-\item{to}{Date or character (YYYY-MM-DD). End date. Defaults to today.}
-
-\item{cache}{Logical. Use cached data if available (default \code{TRUE}).}
+\item{cache}{\code{TRUE} uses a saved copy if there is a recent one. \code{FALSE}
+downloads again.}
 }
 \value{
-A data frame with columns:
+A data frame with one row for each series and date:
 \describe{
-\item{date}{Date. Observation date.}
-\item{code}{Character. BoE series code.}
-\item{value}{Numeric. Observation value.}
+\item{date}{Date.}
+\item{code}{The series code.}
+\item{value}{The value, in the units of the series.}
 }
+It has no rows, and there is a warning, if the Bank has no data in the range.
+Printing shows a line on where the data came from.
 }
 \description{
-The core data retrieval function. Fetches one or more series by their
-BoE series codes and returns a tidy data frame. Use this when the
-convenience functions (e.g. \code{\link[=boe_bank_rate]{boe_bank_rate()}}, \code{\link[=boe_exchange_rate]{boe_exchange_rate()}})
-do not cover the series you need.
+Give one or more series codes and get their values. The other functions do
+this for the series people use most. Find the code of any other in the
+\href{https://www.bankofengland.co.uk/boeapps/database/}{Interactive Statistical Database}.
 }
 \details{
-Series codes can be found via the Bank of England Interactive
-Statistical Database at
-\url{https://www.bankofengland.co.uk/boeapps/database/}.
+Each answer is saved and used again for 30 days, or for the number of hours
+in \code{options(boe.cache_ttl_h = )}. A request that runs to today is new each day.
 }
 \examples{
 \donttest{
 op <- options(boe.cache_dir = tempdir())
-# Bank Rate since 2000
-try(boe_get("IUDBEDR", from = "2000-01-01"))
-
-# Multiple series
-try(boe_get(c("IUDBEDR", "IUDSOIA"), from = "2020-01-01"))
+# Bank Rate and SONIA side by side
+try(boe_get(c("IUDBEDR", "IUDSOIA"), from = "2024-01-02", to = "2024-01-05"))
 options(op)
 }
-
 }
 \seealso{
-Other data access:
-\code{\link[=clear_cache]{clear_cache()}}
+\code{\link[=boe_search]{boe_search()}} for the codes of the series with their own function.
 }
-\concept{data access}

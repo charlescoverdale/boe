@@ -1,6 +1,6 @@
 # boe: full API reference
 
-> Provides functions to download and tidy statistical data published by the 'Bank of England'.
+> Downloads data published by the 'Bank of England' as data frames.
 
 - Version: 0.4.1.9000
 - Install: `install.packages("boe")`
@@ -15,9 +15,9 @@ function with its signature, arguments, return value, and example.
 
 ## `boe_bank_rate()`
 
-**Download Bank of England Bank Rate history**
+**Bank Rate**
 
-Downloads the official Bank Rate (base interest rate) set by the Monetary Policy Committee. Available as a daily series from January 1975.
+The interest rate set by the Monetary Policy Committee, for every working day since January 1975, or the average of each month. The database calls it the official Bank Rate.
 
 **Usage**
 
@@ -32,95 +32,19 @@ boe_bank_rate(
 
 **Arguments**
 
-- `from`: Date or character (YYYY-MM-DD). Start date. Defaults to `"1975-01-02"`.
-- `to`: Date or character (YYYY-MM-DD). End date. Defaults to today.
-- `frequency`: Character. One of `"daily"` (default) or `"monthly"` (monthly average).
-- `cache`: Logical. Use cached data if available (default `TRUE`).
+- `from, to`: First and last date, as a `Date` or as text with the year first (`"2020-01-31"`).
+- `frequency`: `"daily"`, or `"monthly"` for the average of the month.
+- `cache`: `TRUE` uses a saved copy if there is a recent one. `FALSE` downloads again.
 
 **Returns**
 
-A data frame with columns:
-
-- `date`: Date. Observation date.
-- `rate_pct`: Numeric. Bank Rate (percent).
+A data frame with the columns `date` and `rate_pct` (per cent).
 
 **Example**
 
 ```r
 op <- options(boe.cache_dir = tempdir())
-# Bank Rate since 2000
-boe_bank_rate(from = "2000-01-01")
-
-# Monthly average
-boe_bank_rate(from = "2020-01-01", frequency = "monthly")
-options(op)
-```
-
----
-
-## `boe_browse()`
-
-**Browse the BoE series catalogue**
-
-Returns the catalogue with optional category or frequency filters. Equivalent to `boe_search(query = NULL, category, frequency)` but framed as a browse / inspect action rather than a keyword search.
-
-**Usage**
-
-```r
-boe_browse(category = NULL, frequency = NULL)
-```
-
-**Arguments**
-
-- `category`: Character. Optional filter on the `category` column, one or more of `"interest_rates"`, `"exchange_rates"`, `"mortgage_market"`, `"consumer_credit"`, `"monetary_aggregates"`.
-- `frequency`: Character. Optional filter on the `frequency` column, one or more of `"daily"`, `"monthly"`, `"annual"`.
-
-**Returns**
-
-A data frame with the same columns as boe_series.
-
-**Example**
-
-```r
-# The whole catalogue
-nrow(boe_browse())
-
-# All exchange rate series
-boe_browse(category = "exchange_rates")
-
-# All monthly series
-boe_browse(frequency = "monthly")
-```
-
----
-
-## `boe_cache_info()`
-
-**Inspect the local BoE cache**
-
-Reports the cache directory, number of cached files, total size, and oldest / newest modification timestamps. Prints a short summary and returns the underlying values invisibly.
-
-**Usage**
-
-```r
-boe_cache_info()
-```
-
-**Returns**
-
-Invisibly, a list with elements:
-
-- `path`: Character. Cache directory.
-- `n_files`: Integer. Number of cached files.
-- `total_size_bytes`: Numeric. Total size on disk (bytes).
-- `oldest`: POSIXct. Modification time of oldest file (or `NA` if cache is empty).
-- `newest`: POSIXct. Modification time of newest file (or `NA` if cache is empty).
-
-**Example**
-
-```r
-op <- options(boe.cache_dir = file.path(tempdir(), "boe"))
-boe_cache_info()
+try(boe_bank_rate(from = "2024-07-01", to = "2024-12-31", frequency = "monthly"))
 options(op)
 ```
 
@@ -128,9 +52,9 @@ options(op)
 
 ## `boe_consumer_credit()`
 
-**Download consumer credit outstanding**
+**Consumer credit**
 
-Downloads monthly outstanding amounts of consumer credit (total, credit cards, and other consumer credit). Seasonally adjusted. Credit cards and other credit are available from March 1993, the total from April 1993.
+What people owe on credit cards and other loans that are not mortgages, at the end of each month, seasonally adjusted. Cards and other loans start in March 1993 and the total in April 1993.
 
 **Usage**
 
@@ -146,25 +70,20 @@ boe_consumer_credit(
 
 **Arguments**
 
-- `type`: Character vector. One or more of `"total"`, `"credit_card"`, `"other"`. Defaults to all three.
-- `from`: Date or character (YYYY-MM-DD). Start date. Defaults to `"1993-03-01"`.
-- `to`: Date or character (YYYY-MM-DD). End date. Defaults to today.
-- `cache`: Logical. Use cached data if available (default `TRUE`).
-- `include_student_loans`: Logical. If `FALSE` (default), the monthly headline series excluding the Student Loans Company are used (`LPMBI2O`, `LPMVZRJ`, `LPMB4TS`). If `TRUE`, the annually updated series including student loans are used (`LPMVZRI`, `LPMVZRJ`, `LPMVZRK`); note their most recent months trail the headline measure. Credit cards are identical under both measures.
+- `type`: One or more of `"total"`, `"credit_card"` and `"other"`.
+- `from, to`: First and last date, as a `Date` or as text with the year first (`"2020-01-31"`).
+- `cache`: `TRUE` uses a saved copy if there is a recent one. `FALSE` downloads again.
+- `include_student_loans`: `FALSE` leaves out the Student Loans Company, as in the Bank's monthly Money and Credit release. `TRUE` puts it in the total and in other loans, but the Bank updates those series only once a year, so the most recent months are missing. Credit cards are the same either way.
 
 **Returns**
 
-A data frame with columns:
-
-- `date`: Date. End of month.
-- `type`: Character. Credit type.
-- `amount_gbp_m`: Numeric. Outstanding amount (millions of pounds).
+A data frame with the columns `date` (end of the month), `type` and `amount_gbp_m` (millions of pounds).
 
 **Example**
 
 ```r
 op <- options(boe.cache_dir = tempdir())
-boe_consumer_credit(from = "2015-01-01")
+try(boe_consumer_credit("credit_card", from = "2024-01-01", to = "2024-06-30"))
 options(op)
 ```
 
@@ -172,9 +91,9 @@ options(op)
 
 ## `boe_curve()`
 
-**Download BoE Anderson-Sleath fitted yield curves**
+**The Bank of England's yield curves**
 
-Downloads the Bank of England's published fitted yield curves at all maturities (typically 0.5 to 25 or 40 years) using the Anderson and Sleath (2001) smoothing methodology. Five curves are supported: nominal gilt, real (index-linked) gilt, implied inflation, overnight index swap (OIS), and the commercial bank liability curve (BLC).
+Interest rates at every maturity, from the curves the Bank fits each working day to the prices of government bonds and interest rate swaps, with the method of Anderson and Sleath (2001).
 
 **Usage**
 
@@ -193,114 +112,38 @@ boe_curve(
 
 **Arguments**
 
-- `curve`: Character. Which curve to fetch. One of `"nominal"`, `"real"`, `"inflation"`, `"ois"`, or `"blc"`. Defaults to `"nominal"`. The commercial bank liability curve (`"blc"`) is only published in the historical archive zip, so requests for it always route through the archive path regardless of `from` / `to`.
-- `measure`: Character. `"spot"` (default) or `"forward"`.
-- `segment`: Character. `"standard"` (default) for the full maturity spectrum in half-year steps, or `"short"` for the separately fitted short end in monthly steps out to five years.
-- `frequency`: Character. `"daily"` (default) or `"monthly"`. Monthly archives are end-of-month observations and are much smaller files.
-- `from, to`: Date or character ("YYYY-MM-DD"). Optional inclusive bounds. When either is set, the function uses the BoE archive zip (multi-decade history) and filters by date.
-- `cache`: Logical. Use cached download if available and within the TTL window (default `TRUE`).
-- `cache_ttl_h`: Numeric. Cache time-to-live in hours. When `NULL` (default) the TTL is 24 hours for the latest-month zip and 720 hours (30 days) for archive zips.
+- `curve`: One of the names in the table.
+- `measure`: `"spot"` or `"forward"`.
+- `segment`: `"standard"` or `"short"`.
+- `frequency`: `"daily"`, or `"monthly"` for the end of each month.
+- `from, to`: First and last date, as a `Date` or as text with the year first (`"2020-01-31"`), or `NULL`.
+- `cache`: `TRUE` uses a saved copy if there is a recent one. `FALSE` downloads again.
+- `cache_ttl_h`: How many hours a saved copy counts as recent. `NULL` means 24 for the current month and 720 (30 days) for the history.
 
 **Returns**
 
-A `boe_tbl` data frame with columns:
-
-- `date`: Date. Observation date.
-- `maturity_years`: Numeric. Maturity in years, as an exact number of months divided by 12.
-- `rate_pct`: Numeric. Yield or implied rate (percent).
+A data frame with one row for each date and maturity: `date`, `maturity_years` (a whole number of months divided by 12) and `rate_pct` (per cent). It has no rows, and there is a warning, if there is no curve in the range.
 
 **Example**
 
 ```r
-if (requireNamespace("readxl", quietly = TRUE)) {
-  op <- options(boe.cache_dir = tempdir())
-  # Latest nominal spot curve at all maturities (default behaviour)
-  curve <- boe_curve(curve = "nominal", measure = "spot")
-  head(curve)
+if (requireNamespace("readxl", quietly = TRUE)) withAutoprint({ # examplesIf
 
-  # Short end of the nominal forward curve (monthly steps to 5 years)
-  se <- boe_curve(curve = "nominal", measure = "forward",
-                  segment = "short")
-  range(se$maturity_years)
-  options(op)
-}
+op <- options(boe.cache_dir = tempdir())
+# The path of the overnight rate that markets price in, month by month
+try(head(boe_curve("ois", "forward", "short")))
+options(op)
 
-
-
-# Historical archive: multi-decade downloads, so not run automatically.
-# 10-year nominal spot back to 2010:
-long <- boe_curve(curve = "nominal", from = "2010-01-01")
-
-# End-of-month real curve since 1990:
-real_m <- boe_curve(curve = "real", frequency = "monthly",
-                    from = "1990-01-01")
-```
-
----
-
-## `boe_curve_panel()`
-
-**Wide panel of BoE yield curve at chosen pillar maturities**
-
-Convenience wrapper around `boe_curve()` that returns a wide-format panel: one row per date, one column per requested pillar maturity. This is the form most users want for time-series modelling and quick plotting.
-
-**Usage**
-
-```r
-boe_curve_panel(
-  curve = c("nominal", "real", "inflation", "ois", "blc"),
-  measure = c("spot", "forward"),
-  segment = c("standard", "short"),
-  frequency = c("daily", "monthly"),
-  from = NULL,
-  to = NULL,
-  maturities = NULL,
-  cache = TRUE,
-  cache_ttl_h = NULL
-)
-```
-
-**Arguments**
-
-- `curve`: Character. Which curve to fetch. One of `"nominal"`, `"real"`, `"inflation"`, `"ois"`, or `"blc"`. Defaults to `"nominal"`. The commercial bank liability curve (`"blc"`) is only published in the historical archive zip, so requests for it always route through the archive path regardless of `from` / `to`.
-- `measure`: Character. `"spot"` (default) or `"forward"`.
-- `segment`: Character. `"standard"` (default) for the full maturity spectrum in half-year steps, or `"short"` for the separately fitted short end in monthly steps out to five years.
-- `frequency`: Character. `"daily"` (default) or `"monthly"`. Monthly archives are end-of-month observations and are much smaller files.
-- `from, to`: Date or character ("YYYY-MM-DD"). Optional inclusive bounds. When either is set, the function uses the BoE archive zip (multi-decade history) and filters by date.
-- `maturities`: Numeric vector of pillar maturities in years. When `NULL` (default) a sensible set is chosen for the segment: `c(0.5, 1, 2, 5, 10, 20)` for `"standard"` and `c(0.5, 1, 2, 3, 5)` for `"short"`. Pillars not on the published grid for the chosen curve and segment are dropped with a warning.
-- `cache`: Logical. Use cached download if available and within the TTL window (default `TRUE`).
-- `cache_ttl_h`: Numeric. Cache time-to-live in hours. When `NULL` (default) the TTL is 24 hours for the latest-month zip and 720 hours (30 days) for archive zips.
-
-**Returns**
-
-A `boe_tbl` data frame with columns `date` and one numeric column per pillar named like `m0.5`, `m1`, `m2`, `m5`, `m10`, `m20`.
-
-**Example**
-
-```r
-if (requireNamespace("readxl", quietly = TRUE)) {
-  op <- options(boe.cache_dir = tempdir())
-  # Latest month: wide panel at chosen pillar maturities
-  panel <- boe_curve_panel(curve = "nominal", measure = "spot",
-                           maturities = c(2, 5, 10, 20))
-  head(panel)
-  options(op)
-}
-
-
-
-# Historical panel (multi-decade archive download; not run automatically)
-hist <- boe_curve_panel(curve = "nominal", measure = "spot",
-                        from = "2020-01-01", maturities = c(2, 5, 10, 20))
+}) # examplesIf
 ```
 
 ---
 
 ## `boe_exchange_rate()`
 
-**Download sterling exchange rates**
+**Exchange rates of the pound**
 
-Downloads daily spot exchange rates for sterling against major currencies from the Bank of England, as units of foreign currency per pound. Eleven currencies are available from January 1975 and the rest from later dates (see `start_date` in boe_series).
+Daily rates for 26 currencies, as units of foreign currency for one pound, and the sterling index. Eleven currencies start in January 1975 and the others later: `boe_search(category = "exchange_rates")` lists them all with their first date.
 
 **Usage**
 
@@ -315,28 +158,19 @@ boe_exchange_rate(
 
 **Arguments**
 
-- `currency`: Character vector. One or more currency codes. Use `list_exchange_rates()` to see all available currencies. Defaults to `"USD"`. `"ERI"` is the sterling effective exchange rate index, not a currency.
-- `from`: Date or character (YYYY-MM-DD). Start date. Defaults to `"1975-01-02"`.
-- `to`: Date or character (YYYY-MM-DD). End date. Defaults to today.
-- `cache`: Logical. Use cached data if available (default `TRUE`).
+- `currency`: One or more three-letter codes, such as `"USD"` or `c("EUR", "JPY")`. `"ERI"` is the sterling effective exchange rate index.
+- `from, to`: First and last date, as a `Date` or as text with the year first (`"2020-01-31"`).
+- `cache`: `TRUE` uses a saved copy if there is a recent one. `FALSE` downloads again.
 
 **Returns**
 
-A data frame with columns:
-
-- `date`: Date. Observation date.
-- `currency`: Character. Currency code (e.g. `"USD"`).
-- `rate`: Numeric. Units of foreign currency per GBP, so a higher number means a stronger pound. For `"ERI"`, the index (January 2005 = 100).
+A data frame with the columns `date`, `currency` and `rate`. A higher rate means a stronger pound. For `"ERI"` it is an index, January 2005 = 100.
 
 **Example**
 
 ```r
 op <- options(boe.cache_dir = tempdir())
-# US dollars per pound since 2020
-boe_exchange_rate("USD", from = "2020-01-01")
-
-# Multiple currencies
-boe_exchange_rate(c("USD", "EUR", "JPY"), from = "2020-01-01")
+try(boe_exchange_rate(c("USD", "EUR"), from = "2024-01-02", to = "2024-01-05"))
 options(op)
 ```
 
@@ -344,9 +178,9 @@ options(op)
 
 ## `boe_get()`
 
-**Fetch any series from the Bank of England Statistical Database**
+**Get any series from the Bank of England's database**
 
-The core data retrieval function. Fetches one or more series by their BoE series codes and returns a tidy data frame. Use this when the convenience functions (e.g. `boe_bank_rate()`, `boe_exchange_rate()`) do not cover the series you need.
+Give one or more series codes and get their values. The other functions do this for the series people use most. Find the code of any other in the Interactive Statistical Database.
 
 **Usage**
 
@@ -356,28 +190,26 @@ boe_get(series_codes, from = "1963-01-01", to = Sys.Date(), cache = TRUE)
 
 **Arguments**
 
-- `series_codes`: Character vector of one or more BoE series codes.
-- `from`: Date or character (YYYY-MM-DD). Start date. Defaults to `"1963-01-01"`, the earliest date the Bank's database accepts.
-- `to`: Date or character (YYYY-MM-DD). End date. Defaults to today.
-- `cache`: Logical. Use cached data if available (default `TRUE`).
+- `series_codes`: One or more series codes, such as `"IUDBEDR"`. At most 300.
+- `from, to`: First and last date, as a `Date` or as text with the year first (`"2020-01-31"`). The database starts on 1 January 1963.
+- `cache`: `TRUE` uses a saved copy if there is a recent one. `FALSE` downloads again.
 
 **Returns**
 
-A data frame with columns:
+A data frame with one row for each series and date:
 
-- `date`: Date. Observation date.
-- `code`: Character. BoE series code.
-- `value`: Numeric. Observation value.
+- `date`: Date.
+- `code`: The series code.
+- `value`: The value, in the units of the series.
+
+It has no rows, and there is a warning, if the Bank has no data in the range. Printing shows a line on where the data came from.
 
 **Example**
 
 ```r
 op <- options(boe.cache_dir = tempdir())
-# Bank Rate since 2000
-boe_get("IUDBEDR", from = "2000-01-01")
-
-# Multiple series
-boe_get(c("IUDBEDR", "IUDSOIA"), from = "2020-01-01")
+# Bank Rate and SONIA side by side
+try(boe_get(c("IUDBEDR", "IUDSOIA"), from = "2024-01-02", to = "2024-01-05"))
 options(op)
 ```
 
@@ -385,9 +217,9 @@ options(op)
 
 ## `boe_money_supply()`
 
-**Download M4 money supply**
+**M4, the money supply**
 
-Downloads monthly M4 (broad money) amounts outstanding from the Bank of England. Available from June 1982.
+How much money households and businesses hold, in notes and coins and in bank and building society accounts. Businesses include financial ones, other than banks and building societies. The amount outstanding at the end of each month, from June 1982.
 
 **Usage**
 
@@ -402,23 +234,19 @@ boe_money_supply(
 
 **Arguments**
 
-- `from`: Date or character (YYYY-MM-DD). Start date. Defaults to `"1982-06-01"`.
-- `to`: Date or character (YYYY-MM-DD). End date. Defaults to today.
-- `seasonally_adjusted`: Logical. Return seasonally adjusted series (default `TRUE`) or non-seasonally adjusted (`FALSE`).
-- `cache`: Logical. Use cached data if available (default `TRUE`).
+- `from, to`: First and last date, as a `Date` or as text with the year first (`"2020-01-31"`).
+- `seasonally_adjusted`: `TRUE` takes out the usual pattern of the year. `FALSE` gives the raw figures.
+- `cache`: `TRUE` uses a saved copy if there is a recent one. `FALSE` downloads again.
 
 **Returns**
 
-A data frame with columns:
-
-- `date`: Date. End of month.
-- `amount_gbp_m`: Numeric. M4 amounts outstanding (millions of pounds).
+A data frame with the columns `date` (end of the month) and `amount_gbp_m` (millions of pounds).
 
 **Example**
 
 ```r
 op <- options(boe.cache_dir = tempdir())
-boe_money_supply(from = "2000-01-01")
+try(boe_money_supply(from = "2024-01-01", to = "2024-06-30"))
 options(op)
 ```
 
@@ -426,9 +254,9 @@ options(op)
 
 ## `boe_mortgage_approvals()`
 
-**Download mortgage approvals for house purchase**
+**Mortgage approvals**
 
-Downloads the monthly count of mortgage approvals for house purchase, a widely watched leading indicator of housing market activity. Available from April 1993.
+The number of mortgages approved each month for buying a home, from April 1993. Approvals come before sales, so they show early where the housing market is going.
 
 **Usage**
 
@@ -443,23 +271,19 @@ boe_mortgage_approvals(
 
 **Arguments**
 
-- `from`: Date or character (YYYY-MM-DD). Start date. Defaults to `"1993-04-01"`.
-- `to`: Date or character (YYYY-MM-DD). End date. Defaults to today.
-- `seasonally_adjusted`: Logical. Return seasonally adjusted series (default `TRUE`) or non-seasonally adjusted (`FALSE`).
-- `cache`: Logical. Use cached data if available (default `TRUE`).
+- `from, to`: First and last date, as a `Date` or as text with the year first (`"2020-01-31"`).
+- `seasonally_adjusted`: `TRUE` takes out the usual pattern of the year. `FALSE` gives the raw figures.
+- `cache`: `TRUE` uses a saved copy if there is a recent one. `FALSE` downloads again.
 
 **Returns**
 
-A data frame with columns:
-
-- `date`: Date. End of month.
-- `approvals`: Numeric. Number of mortgage approvals.
+A data frame with the columns `date` (end of the month) and `approvals`.
 
 **Example**
 
 ```r
 op <- options(boe.cache_dir = tempdir())
-boe_mortgage_approvals(from = "2015-01-01")
+try(boe_mortgage_approvals(from = "2024-01-01", to = "2024-06-30"))
 options(op)
 ```
 
@@ -467,9 +291,9 @@ options(op)
 
 ## `boe_mortgage_rates()`
 
-**Download quoted mortgage interest rates**
+**Mortgage rates**
 
-Downloads monthly quoted (advertised) mortgage rates from the Bank of England: fixed-rate products at 75% loan-to-value, and the revert-to rate that borrowers move to when a fix ends, which for most lenders is the standard variable rate (`"svr"`, series `IUMTLMV`). Available from January 1995.
+The average rates that banks and building societies advertise each month, from January 1995: fixed for two, three or five years on a loan of 75 per cent of the value of the home, and the rate that borrowers move to when a fix ends, which used to be called the standard variable rate.
 
 **Usage**
 
@@ -484,70 +308,19 @@ boe_mortgage_rates(
 
 **Arguments**
 
-- `type`: Character vector. One or more of `"2yr_fixed"`, `"3yr_fixed"`, `"5yr_fixed"`, `"svr"`. Defaults to all four.
-- `from`: Date or character (YYYY-MM-DD). Start date. Defaults to `"1995-01-01"`.
-- `to`: Date or character (YYYY-MM-DD). End date. Defaults to today.
-- `cache`: Logical. Use cached data if available (default `TRUE`).
+- `type`: One or more of `"2yr_fixed"`, `"3yr_fixed"`, `"5yr_fixed"` and `"svr"`.
+- `from, to`: First and last date, as a `Date` or as text with the year first (`"2020-01-31"`).
+- `cache`: `TRUE` uses a saved copy if there is a recent one. `FALSE` downloads again.
 
 **Returns**
 
-A data frame with columns:
-
-- `date`: Date. End of month.
-- `type`: Character. Mortgage product type.
-- `rate_pct`: Numeric. Quoted rate (percent).
+A data frame with the columns `date` (end of the month), `type` and `rate_pct` (per cent).
 
 **Example**
 
 ```r
 op <- options(boe.cache_dir = tempdir())
-# All mortgage rate types since 2015
-boe_mortgage_rates(from = "2015-01-01")
-
-# 2-year fixed only
-boe_mortgage_rates(type = "2yr_fixed", from = "2020-01-01")
-options(op)
-```
-
----
-
-## `boe_mpc_decisions()`
-
-**Bank Rate decision history**
-
-Returns the history of Monetary Policy Committee decisions to change Bank Rate, derived from the daily Bank Rate series. Each row is one rate-change event, showing the effective date, the new rate, the previous rate, and the change in basis points. Holds (meetings where the rate was unchanged) are not included; for the full meeting-level record including holds, see `boe_mpc_votes()`.
-
-**Usage**
-
-```r
-boe_mpc_decisions(from = "1997-06-06", to = Sys.Date(), cache = TRUE)
-```
-
-**Arguments**
-
-- `from`: Date or character. Start date. Defaults to `"1997-06-06"` (the first MPC meeting).
-- `to`: Date or character. End date. Defaults to today.
-- `cache`: Logical. Use cached Bank Rate data if available (default `TRUE`).
-
-**Returns**
-
-A `boe_tbl` data frame with columns:
-
-- `date`: Date. Effective date of the rate change.
-- `new_rate_pct`: Numeric. Bank Rate after the decision (percent).
-- `prev_rate_pct`: Numeric. Bank Rate before the decision (percent).
-- `change_bps`: Integer. Change in basis points (positive = hike, negative = cut).
-- `direction`: Character. `"hike"` or `"cut"`.
-
-**Example**
-
-```r
-op <- options(boe.cache_dir = tempdir())
-# All MPC decisions since the global financial crisis
-boe_mpc_decisions(from = "2007-01-01")
-
-# Just decisions in 2024 to date
-boe_mpc_decisions(from = "2024-01-01")
+try(boe_mortgage_rates("2yr_fixed", from = "2022-06-01", to = "2022-12-31"))
 options(op)
 ```
 
@@ -555,9 +328,9 @@ options(op)
 
 ## `boe_mpc_votes()`
 
-**Monetary Policy Committee voting history**
+**How each member of the Monetary Policy Committee voted**
 
-Downloads the Bank of England's published MPC voting record and returns it in long format. Each row is one (meeting, member) pair showing the rate the member voted for, whether that was a vote to raise, hold or cut, and whether it was a dissent from the committee's decision.
+Every vote on Bank Rate since the Committee's first meeting in June 1997.
 
 **Usage**
 
@@ -567,41 +340,39 @@ boe_mpc_votes(cache = TRUE)
 
 **Arguments**
 
-- `cache`: Logical. Use cached download if less than 24 hours old (default `TRUE`). The voting workbook is small (~110 KB).
+- `cache`: `TRUE` uses a saved copy if it is less than a day old. `FALSE` downloads again.
 
 **Returns**
 
-A `boe_tbl` data frame with columns:
+A data frame with one row for each meeting and member:
 
-- `date`: Date. Meeting date.
-- `member`: Character. MPC member name.
-- `member_vote_pct`: Numeric. The Bank Rate the member voted for (percent). `NA` for 23 votes in 1998, see Details.
-- `vote`: Character. `"increase"`, `"maintain"` or `"decrease"`, relative to Bank Rate before the meeting.
-- `decision_pct`: Numeric. The committee's decision (percent).
-- `dissent`: Logical. `TRUE` if the member's vote differed from the committee decision.
+- `date`: Date of the meeting.
+- `member`: Name.
+- `member_vote_pct`: The Bank Rate the member voted for (per cent).
+- `vote`: `"increase"`, `"maintain"` or `"decrease"`, compared with Bank Rate before the meeting.
+- `decision_pct`: The Bank Rate the Committee set (per cent).
+- `dissent`: `TRUE` if the member voted for something else.
 
 **Example**
 
 ```r
-if (requireNamespace("readxl", quietly = TRUE)) {
-  op <- options(boe.cache_dir = tempdir())
-  votes <- boe_mpc_votes()
+if (requireNamespace("readxl", quietly = TRUE)) withAutoprint({ # examplesIf
 
-  # Recent dissents
-  recent <- subset(votes, dissent & date >= as.Date("2024-01-01"))
-  head(recent)
+op <- options(boe.cache_dir = tempdir())
+# The latest votes against the decision
+try(tail(subset(boe_mpc_votes(), dissent)))
+options(op)
 
-  options(op)
-}
+}) # examplesIf
 ```
 
 ---
 
 ## `boe_mpr_forecasts()`
 
-**Monetary Policy Report forecast data**
+**The forecasts in the Monetary Policy Report**
 
-Downloads the Bank of England's Monetary Policy Report (MPR) and parses headline projections from the Projections Databank workbook. Returns a long-format data frame where each row is one (publication date, forecast horizon, series) triple, for the report asked for and every report before it.
+What the Bank expected for inflation, growth and unemployment, and the path of Bank Rate that it assumed, in every report since February 2004. Also the scenarios it has published since April 2026.
 
 **Usage**
 
@@ -616,45 +387,47 @@ boe_mpr_forecasts(
 
 **Arguments**
 
-- `series`: Character vector of series to return. The five traditional series are the default: `"cpi_inflation"`, `"gdp_growth"`, `"gdp_level"`, `"unemployment"`, and `"bank_rate"`. From the April 2026 report the Bank also publishes scenario paths for `"output_gap"`, `"energy_prices"`, `"average_earnings"`, and `"world_export_prices"`, which can be requested explicitly. Series not published in a given release are skipped with a warning: the scenario-only series are absent from classic releases (February 2026 and earlier), and the April 2026 scenario-format release drops `"gdp_level"` and `"bank_rate"`. Hybrid releases (July 2026 onward) publish all nine.
-- `month`: Character. Publication month of the report, e.g. `"february"` or `"may"`. The report is published roughly quarterly, but the exact month drifts between years (for example, the second 2026 report appeared in April, not May), so any month name is accepted and its existence is verified against the Bank's website. Supply with `year`. If both are `NULL`, the most recent compatible release is selected automatically.
-- `year`: Integer. MPR year, 2004 or later. Supply with `month`. If both are `NULL`, the most recent compatible release is selected automatically.
-- `cache`: Logical. Use cached download if available (default `TRUE`). Archives from this year and last are refreshed after 24 hours; older ones do not change, so the cached copy is kept.
+- `series`: One or more of `"cpi_inflation"`, `"gdp_growth"`, `"gdp_level"`, `"unemployment"` and `"bank_rate"`, which are the default, and the four scenario series.
+- `month, year`: The report, such as month = "february", year = 2026. The default is the latest. Reports come out four times a year, not always in the same months.
+- `cache`: `TRUE` uses a saved copy if it is less than a day old. `FALSE` downloads again (about 10 MB).
 
 **Returns**
 
-A `boe_tbl` data frame with columns:
+A data frame with one row for each report, quarter, series and scenario:
 
-- `date`: Date. First day of the month the report came out.
-- `horizon`: Character. Quarter label (e.g. `"2026 Q1"`).
-- `horizon_date`: Date. Start of the quarter.
-- `series`: Character. Series identifier (e.g. `"cpi_inflation"`).
-- `scenario`: Character. Scenario or vintage label in the scenario-based format (e.g. `"April 2026 Scenario A"`); `NA` in the classic format, which carries a single central projection.
-- `value`: Numeric. Percent for rates and growth; an index for `gdp_level` (2008 = 100 in recent reports). Quarters before the report are data, not forecasts: see `projection`.
-- `projection`: Logical. `TRUE` if the quarter was a projection when the report came out, `FALSE` if it was past data.
+- `date`: First day of the month of the report.
+- `horizon`: The quarter, such as `"2026 Q1"`.
+- `horizon_date`: First day of the quarter.
+- `series`: The series.
+- `scenario`: Name of the scenario, or `NA` for the central projection.
+- `value`: Per cent, except that `gdp_level` is an index (2008 = 100) and `energy_prices` is the percentage points that energy adds to CPI inflation. Inflation, growth, earnings and export prices are changes on a year earlier. `output_gap` is per cent of potential GDP, and negative when output is below it.
+- `projection`: `TRUE` for a projection, `FALSE` for past data.
+
+There is a warning if the report does not have one of the series.
 
 **Example**
 
 ```r
-if (requireNamespace("readxl", quietly = TRUE)) {
-  op <- options(boe.cache_dir = tempdir())
+if (requireNamespace("readxl", quietly = TRUE)) withAutoprint({ # examplesIf
 
-  # Latest CPI inflation projections. In the scenario-based format
-  # this returns one path per scenario (see the `scenario` column).
-  cpi <- boe_mpr_forecasts(series = "cpi_inflation")
-  head(cpi)
+op <- options(boe.cache_dir = tempdir())
+# What the Bank expected for inflation in its latest report
+try({
+  cpi <- boe_mpr_forecasts("cpi_inflation")
+  subset(cpi, date == max(date) & projection & is.na(scenario))
+})
+options(op)
 
-  options(op)
-}
+}) # examplesIf
 ```
 
 ---
 
 ## `boe_search()`
 
-**Search the BoE series catalogue**
+**Find a series in the catalogue**
 
-Filters the boe_series catalogue by keyword and optional category and frequency. Useful for finding a series code without leaving R. Equivalent to a `grepl` against the title and code columns.
+Looks through boe_series, the series that have their own function in this package. The Bank's database holds thousands more: look for those at the Interactive Statistical Database and fetch them with `boe_get()`.
 
 **Usage**
 
@@ -664,34 +437,30 @@ boe_search(query = NULL, category = NULL, frequency = NULL)
 
 **Arguments**
 
-- `query`: Character. Keyword(s) to match against the `title` and `code` columns. Case-insensitive substring match. If `NULL`, returns all rows (subject to other filters).
-- `category`: Character. Optional filter on the `category` column, one or more of `"interest_rates"`, `"exchange_rates"`, `"mortgage_market"`, `"consumer_credit"`, `"monetary_aggregates"`.
-- `frequency`: Character. Optional filter on the `frequency` column, one or more of `"daily"`, `"monthly"`, `"annual"`.
+- `query`: Text to look for in the title and the code. Capitals do not matter.
+- `category`: One or more of `"interest_rates"`, `"exchange_rates"`, `"mortgage_market"`, `"consumer_credit"` and `"monetary_aggregates"`.
+- `frequency`: One or more of `"daily"`, `"monthly"` and `"annual"`.
 
 **Returns**
 
-A data frame with the same columns as boe_series, restricted to matching rows.
+The rows of boe_series that match. With no arguments, all of them.
 
 **Example**
 
 ```r
-# Find mortgage-related series
-boe_search("mortgage")
+boe_search("mortgage")[c("code", "title", "start_date")]
 
-# All daily interest-rate series
-boe_search(category = "interest_rates", frequency = "daily")
-
-# Locate the Bank Rate code
-boe_search("bank rate")
+# The currencies that boe_exchange_rate() takes
+boe_search(category = "exchange_rates")$option
 ```
 
 ---
 
 ## `boe_sonia()`
 
-**Download SONIA interest rate**
+**SONIA, the overnight interest rate**
 
-Downloads the Sterling Overnight Index Average (SONIA), the risk-free reference rate for sterling markets. Available daily from January 1997.
+The Sterling Overnight Index Average: what banks pay to borrow pounds overnight, and the benchmark for most sterling loans and swaps. It starts in January 1997.
 
 **Usage**
 
@@ -706,23 +475,19 @@ boe_sonia(
 
 **Arguments**
 
-- `from`: Date or character (YYYY-MM-DD). Start date. Defaults to `"1997-01-02"`.
-- `to`: Date or character (YYYY-MM-DD). End date. Defaults to today.
-- `frequency`: Character. One of `"daily"` (default), `"monthly"` (monthly average), or `"annual"` (annual average).
-- `cache`: Logical. Use cached data if available (default `TRUE`).
+- `from, to`: First and last date, as a `Date` or as text with the year first (`"2020-01-31"`).
+- `frequency`: `"daily"`, or `"monthly"` or `"annual"` for averages.
+- `cache`: `TRUE` uses a saved copy if there is a recent one. `FALSE` downloads again.
 
 **Returns**
 
-A data frame with columns:
-
-- `date`: Date. Observation date.
-- `rate_pct`: Numeric. SONIA rate (percent).
+A data frame with the columns `date` and `rate_pct` (per cent).
 
 **Example**
 
 ```r
 op <- options(boe.cache_dir = tempdir())
-boe_sonia(from = "2020-01-01")
+try(boe_sonia(from = "2020-01-01", frequency = "annual"))
 options(op)
 ```
 
@@ -730,9 +495,9 @@ options(op)
 
 ## `boe_yield_curve()`
 
-**Download UK gilt yields**
+**Gilt yields at 5, 10 and 20 years**
 
-Downloads nominal or real gilt yields at specified maturities from the Bank of England yield curve data. The yields are daily. Their start depends on the maturity: `boe_search("gilts")` lists it for each. Nominal par yields start in 1993 (5 and 10 years) or 2000 (20 years), nominal zero-coupon yields in 1982 or 1992, and real zero-coupon yields in 1985 or 1996.
+Daily yields on UK government bonds at three maturities, from the database. For every maturity use `boe_curve()`.
 
 **Usage**
 
@@ -749,33 +514,21 @@ boe_yield_curve(
 
 **Arguments**
 
-- `from`: Date or character (YYYY-MM-DD). Start date.
-- `to`: Date or character (YYYY-MM-DD). End date. Defaults to today.
-- `maturity`: Character vector. One or more of `"5yr"`, `"10yr"`, `"20yr"`. Defaults to all three.
-- `type`: Character. `"nominal"` (default) or `"real"`.
-- `measure`: Character. `"par_yield"` (default, nominal only) or `"zero_coupon"`.
-- `cache`: Logical. Use cached data if available (default `TRUE`).
+- `from, to`: First and last date, as a `Date` or as text with the year first (`"2020-01-31"`).
+- `maturity`: One or more of `"5yr"`, `"10yr"` and `"20yr"`.
+- `type`: `"nominal"`, or `"real"` for index-linked gilts.
+- `measure`: `"par_yield"`, the yield on a bond priced at its face value, or `"zero_coupon"`, the yield on a single payment at that date. Real yields are published as zero-coupon only.
+- `cache`: `TRUE` uses a saved copy if there is a recent one. `FALSE` downloads again.
 
 **Returns**
 
-A data frame with columns:
-
-- `date`: Date. Observation date.
-- `maturity`: Character. Maturity label (e.g. `"5yr"`).
-- `yield_pct`: Numeric. Yield (percent).
+A data frame with the columns `date`, `maturity` and `yield_pct` (per cent).
 
 **Example**
 
 ```r
 op <- options(boe.cache_dir = tempdir())
-# 10-year nominal gilt yield since 2020
-boe_yield_curve(from = "2020-01-01", maturity = "10yr")
-
-# Full nominal curve
-boe_yield_curve(from = "2020-01-01")
-
-# Real yields
-boe_yield_curve(from = "2020-01-01", type = "real", measure = "zero_coupon")
+try(boe_yield_curve(from = "2024-01-02", to = "2024-01-05"))
 options(op)
 ```
 
@@ -783,9 +536,9 @@ options(op)
 
 ## `clear_cache()`
 
-**Clear locally cached Bank of England data**
+**Delete the saved copies of Bank of England files**
 
-Removes cached data files downloaded from the Bank of England.
+Every download is saved in `tools::R_user_dir("boe", "cache")`, or in the folder set with `options(boe.cache_dir = )`. In a folder of your own, only files that boe saved are deleted.
 
 **Usage**
 
@@ -795,51 +548,18 @@ clear_cache(max_age_days = NULL)
 
 **Arguments**
 
-- `max_age_days`: Numeric or `NULL`. If specified, only removes files older than this many days. If `NULL` (the default), removes all cached files.
+- `max_age_days`: Delete only copies older than this many days. The default, `NULL`, deletes them all.
 
 **Returns**
 
-Invisibly returns the number of files removed.
+The number of files deleted, invisibly.
 
 **Example**
 
 ```r
 op <- options(boe.cache_dir = file.path(tempdir(), "boe"))
-# Remove files older than 7 days
 clear_cache(max_age_days = 7)
-
-# Remove everything
-clear_cache()
 options(op)
-```
-
----
-
-## `list_exchange_rates()`
-
-**List available exchange rate currencies**
-
-Returns a data frame of currency codes and descriptions available from the Bank of England exchange rate series.
-
-**Usage**
-
-```r
-list_exchange_rates()
-```
-
-**Returns**
-
-A data frame with columns:
-
-- `currency`: Character. ISO currency code.
-- `description`: Character. Currency name.
-- `boe_code`: Character. BoE series code.
-- `quoted_per`: Character. What the Bank's series is priced against: `"GBP"` or `"USD"`. `boe_exchange_rate()` turns the four dollar ones into rates per pound; `boe_get()` returns them as published. `NA` for the effective exchange rate index.
-
-**Example**
-
-```r
-list_exchange_rates()
 ```
 
 ---

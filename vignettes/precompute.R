@@ -1,4 +1,4 @@
-# The guides, the showcase article and the README need the Bank of England's
+# The guide, the article and the README need the Bank of England's
 # files, which R CMD check must not depend on. So they are run here, by hand, and
 # the results are committed. After changing a .orig file or README.Rmd, or for
 # new data, run from the package root:
@@ -17,6 +17,6 @@ knit_in <- function(dir, guide) {
   knitr::knit(paste0(guide, ".Rmd.orig"), paste0(guide, ".Rmd"), quiet = TRUE,
               envir = new.env(parent = globalenv()))
 }
-for (guide in c("boe", "monetary-policy", "yield-curves")) knit_in("vignettes", guide)
+knit_in("vignettes", "yield-curves")
 knit_in("vignettes/articles", "uk-rates")
 knitr::knit("README.Rmd", "README.md", quiet = TRUE, envir = new.env(parent = globalenv()))
