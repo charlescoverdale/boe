@@ -2,7 +2,9 @@
 
 How much money households and businesses hold, in notes and coins and in
 bank and building society accounts. Businesses include financial ones,
-other than banks and building societies. The amount outstanding at the
+other than banks and building societies. The Bank's monthly Money and
+Credit release quotes a narrower measure, M4ex, which leaves out some
+financial firms, so the two do not match. The amount outstanding at the
 end of each month, from June 1982.
 
 ## Usage

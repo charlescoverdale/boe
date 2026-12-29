@@ -122,10 +122,14 @@ take as given. August 2013 is an exception: that report assumed that Bank Rate w
 stay at 0.5 per cent, but the Bank's workbook, and so this function, has the market
 path. For May 2013, three quarters differ by 0.1 from the table in the report.</p>
 <p>Four series come as scenarios only: <code>"output_gap"</code>, <code>"energy_prices"</code>,
-<code>"average_earnings"</code> and <code>"world_export_prices"</code>. Scenarios come from the report you
-ask for, not from earlier ones. The April 2026 report had scenarios and no central
-projection, so asking for it gives its scenarios alone.</p>
-<p>Each path starts with years of past data. <code>projection</code> tells them apart: it is
+<code>"average_earnings"</code> (regular pay in the private sector) and <code>"world_export_prices"</code>.
+For the first three the Bank's workbook also has central projections by year, which
+this function does not read, because everything here is by quarter. Scenarios come
+from the report you ask for, not from earlier ones. The April 2026 report had
+scenarios and no central projection, so asking for it gives its scenarios alone. Its
+path for Bank Rate is in the workbooks of later reports: leave out <code>month</code> and <code>year</code>
+to get it.</p>
+<p>Each path starts with years of past data, except Bank Rate. <code>projection</code> tells them apart: it is
 <code>TRUE</code> from the quarter of the report on, or from one quarter earlier for GDP and
 unemployment, whose data come out later. That is how the Bank shades its workbook.</p>
 <p>Reports before November 2025 have no databank of their own. Their projections are
@@ -148,6 +152,8 @@ read from the newest one, which keeps those of every past report as they were.</
 <span class="r-in"><span><span class="op">}</span><span class="op">)</span></span></span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> Downloading from the Bank of England.</span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> Downloading from the Bank of England.</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> Waiting 2s for throttling delay <span style="color: #00BB00;">■■■■■■■■■■■■■■■                 </span></span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> Waiting 2s for throttling delay <span style="color: #00BB00;">■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■  </span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>            date horizon horizon_date        series scenario value projection</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 5616 2026-11-01 2026 Q4   2026-10-01 cpi_inflation     &lt;NA&gt;   3.8       TRUE</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 5620 2026-11-01 2027 Q1   2027-01-01 cpi_inflation     &lt;NA&gt;   4.4       TRUE</span>

@@ -6,7 +6,7 @@ credit and money), the fitted yield curves for gilts and index-linked
 gilts, and the Monetary Policy Report databank. boe reads all three into
 tidy data frames.
 
-This article tells five stories with them, using data as of 28 December
+This article tells five stories with them, using data as of 29 December
 2026. Each starts from the boe calls that fetch its data. The chart
 styling is left out to keep the page readable; the [full
 source](https://github.com/charlescoverdale/boe/blob/main/vignettes/articles/uk-rates.Rmd.orig)
@@ -147,7 +147,7 @@ bank <- boe_bank_rate(from = "2015-01-01")
 
 fixed <- mort[mort$type == "2yr_fixed", ]
 fixed[fixed$date >= as.Date("2022-08-01") & fixed$date <= as.Date("2022-11-30"), ]
-#> # BoE [boe_mortgage_rates]: 2 series [IUMBV34,IUMTLMV] · 4 obs · 2015-01-01 to 2026-12-28 · freq=monthly
+#> # BoE [boe_mortgage_rates]: 2 series [IUMBV34,IUMTLMV] · 4 obs · 2015-01-01 to 2026-12-29 · freq=monthly
 #>          date      type rate_pct
 #> 92 2022-08-31 2yr_fixed     3.60
 #> 93 2022-09-30 2yr_fixed     4.17

@@ -91,15 +91,19 @@ workbook, and so this function, has the market path. For May 2013, three
 quarters differ by 0.1 from the table in the report.
 
 Four series come as scenarios only: `"output_gap"`, `"energy_prices"`,
-`"average_earnings"` and `"world_export_prices"`. Scenarios come from
-the report you ask for, not from earlier ones. The April 2026 report had
-scenarios and no central projection, so asking for it gives its
-scenarios alone.
+`"average_earnings"` (regular pay in the private sector) and
+`"world_export_prices"`. For the first three the Bank's workbook also
+has central projections by year, which this function does not read,
+because everything here is by quarter. Scenarios come from the report
+you ask for, not from earlier ones. The April 2026 report had scenarios
+and no central projection, so asking for it gives its scenarios alone.
+Its path for Bank Rate is in the workbooks of later reports: leave out
+`month` and `year` to get it.
 
-Each path starts with years of past data. `projection` tells them apart:
-it is `TRUE` from the quarter of the report on, or from one quarter
-earlier for GDP and unemployment, whose data come out later. That is how
-the Bank shades its workbook.
+Each path starts with years of past data, except Bank Rate. `projection`
+tells them apart: it is `TRUE` from the quarter of the report on, or
+from one quarter earlier for GDP and unemployment, whose data come out
+later. That is how the Bank shades its workbook.
 
 Reports before November 2025 have no databank of their own. Their
 projections are read from the newest one, which keeps those of every
@@ -122,6 +126,8 @@ try({
 })
 #> Downloading from the Bank of England.
 #> Downloading from the Bank of England.
+#> Waiting 2s for throttling delay ■■■■■■■■■■■■■■■                 
+#> Waiting 2s for throttling delay ■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■  
 #>            date horizon horizon_date        series scenario value projection
 #> 5616 2026-11-01 2026 Q4   2026-10-01 cpi_inflation     <NA>   3.8       TRUE
 #> 5620 2026-11-01 2027 Q1   2027-01-01 cpi_inflation     <NA>   4.4       TRUE

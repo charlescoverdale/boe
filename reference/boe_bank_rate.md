@@ -1,8 +1,9 @@
 # Bank Rate
 
-The interest rate set by the Monetary Policy Committee, for every
-working day since January 1975, or the average of each month. The
-database calls it the official Bank Rate.
+The Bank of England's official interest rate, for every working day
+since January 1975, or the average of each month. The Monetary Policy
+Committee has set it since June 1997. The database joins it to the
+official rates that came before, under other names.
 
 ## Usage
 

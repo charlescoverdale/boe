@@ -11,7 +11,7 @@ There are five curves: `"nominal"` and `"real"` for the two kinds of
 government bond, `"inflation"` for the gap between them, `"ois"` for
 overnight index swaps, and `"blc"` for the borrowing of commercial
 banks, which ended in 2021. The results on this page were downloaded on
-28 December 2026.
+29 December 2026.
 
 ## The curve on one day
 
@@ -140,10 +140,12 @@ title("RPI inflation that markets price in, five to ten years ahead", adj = 0, f
 month-end since January 2010. It was between 2.5 and 4.0 per cent, and
 2.9 in November 2026.](figure-yield-curves-five-five-plot-1.png)
 
-Two cautions. This is RPI inflation, which has usually been higher than
-CPI inflation, so don’t hold it against the Bank’s 2 per cent target.
-And it is not a pure forecast: investors may pay more for protection
-against inflation.
+Three cautions. This is RPI inflation, which has usually been higher
+than CPI inflation, so don’t hold it against the Bank’s 2 per cent
+target. In February 2030 the RPI is due to take on the methods and data
+of the CPIH, and the newest figures here are about the years after that,
+so the gap of the past no longer applies to them. And it is not a pure
+forecast: investors may pay more for protection against inflation.
 
 Use spot rates in this sum. The forward curve gives the rate at one
 point in time, not an average over five years.

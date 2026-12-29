@@ -40,6 +40,15 @@
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="development version" id="boe-development-version">boe (development version)<a class="anchor" aria-label="anchor" href="#boe-development-version"></a></h2>
 <div class="section level3">
+<h3 id="days-on-which-the-banks-database-is-wrong-development-version">Days on which the Bank’s database is wrong<a class="anchor" aria-label="anchor" href="#days-on-which-the-banks-database-is-wrong-development-version"></a></h3>
+<ul><li>
+<code><a href="../reference/boe_yield_curve.html">boe_yield_curve()</a></code> says how many of the days asked for repeat all the yields of an earlier day, which is a fault in the Bank’s database. The help counted eleven, for zero-coupon yields only. The default, par yields, has 29 since 2006, the last on 9 November 2026. <code><a href="../reference/boe_curve.html">boe_curve()</a></code> reads other files, which are right on those days.</li>
+<li>
+<code><a href="../reference/boe_mpr_forecasts.html">boe_mpr_forecasts()</a></code> said that the Bank had no projections of the output gap, energy prices or earnings for a past report. The Bank has them by year. The function reads quarters, and now says so. It also says where the path of Bank Rate in the April 2026 report is.</li>
+<li>The database now and then answers a good request with an error (HTTP 500). The package tries again.</li>
+<li>The help says that the RPI is due to take on the methods of the CPIH in February 2030, which matters for the real and inflation curves, and that M4 is not the measure in the Bank’s monthly release.</li>
+</ul></div>
+<div class="section level3">
 <h3 id="cut-to-fourteen-functions-development-version">Cut to fourteen functions<a class="anchor" aria-label="anchor" href="#cut-to-fourteen-functions-development-version"></a></h3>
 <p>The package had 19 functions. The five that went were short combinations of others, or lists. What stays covers the same data, with less than half the code, so that it is quicker to repair when the Bank of England changes a file.</p>
 <table class="table"><colgroup><col width="50%"><col width="50%"></colgroup><thead><tr><th>Removed</th>
@@ -80,7 +89,7 @@
 <div class="section level3">
 <h3 id="corrections-results-change-development-version">Corrections: results change<a class="anchor" aria-label="anchor" href="#corrections-results-change-development-version"></a></h3>
 <p>Results from version 0.4.1 that use any of these should be run again.</p>
-<ul><li><p><strong><code>boe_exchange_rate("USD")</code>, the default, was upside down.</strong> It gave pounds per dollar, 0.7851, where the Bank gives 1.2737 dollars per pound on 23 December 2026. It read the series <code>XUDLGBD</code> and now reads <code>XUDLUSS</code>. The Czech koruna, Hungarian forint, Israeli shekel and Brazilian real came back per US dollar, which is how the Bank publishes them. They are now rates per pound. The first three match the Bank’s daily rates page to within one unit of the last decimal place. The page leaves out the real.</p></li>
+<ul><li><p><strong><code>boe_exchange_rate("USD")</code>, the default, was upside down.</strong> It gave pounds per dollar, 0.7851, where the Bank gives 1.2737 dollars per pound on 23 December 2026. It read the series <code>XUDLGBD</code> and now reads <code>XUDLUSS</code>. The Czech koruna, Hungarian forint, Israeli shekel and Brazilian real came back per US dollar, which is how the Bank publishes them. They are now rates per pound. The first three match the Bank’s daily rates page to within 0.01 per cent. The page leaves out the real.</p></li>
 <li><p>Two different requests could share a saved file, so the second returned the data of the first. <code>boe_sonia("2010-01-01", "2015-12-31", "monthly")</code> followed by the same call for 2001 to 2024 returned 2010 to 2015 again.</p></li>
 <li><p><code><a href="../reference/boe_mpc_votes.html">boe_mpc_votes()</a></code> left out 23 votes from 1998, all of them against the decision, because the Bank recorded a direction and not a rate. They are now there, with <code>member_vote_pct = NA</code>. A new column <code>vote</code> gives the direction of every vote. Five names no longer have a line break in them (“Andrew Haldane”).</p></li>
 <li><p><code>boe_curve("ois")</code> for 2009 to 2015 returned monthly steps for the standard segment and nothing for the short one. Both are now right. The standard curve stops at five years in that period.</p></li>

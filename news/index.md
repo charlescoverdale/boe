@@ -2,6 +2,26 @@
 
 ## boe (development version)
 
+### Days on which the Bank’s database is wrong
+
+- [`boe_yield_curve()`](https://charlescoverdale.github.io/boe/reference/boe_yield_curve.md)
+  says how many of the days asked for repeat all the yields of an
+  earlier day, which is a fault in the Bank’s database. The help counted
+  eleven, for zero-coupon yields only. The default, par yields, has 29
+  since 2006, the last on 9 November 2026.
+  [`boe_curve()`](https://charlescoverdale.github.io/boe/reference/boe_curve.md)
+  reads other files, which are right on those days.
+- [`boe_mpr_forecasts()`](https://charlescoverdale.github.io/boe/reference/boe_mpr_forecasts.md)
+  said that the Bank had no projections of the output gap, energy prices
+  or earnings for a past report. The Bank has them by year. The function
+  reads quarters, and now says so. It also says where the path of Bank
+  Rate in the April 2026 report is.
+- The database now and then answers a good request with an error (HTTP
+  500). The package tries again.
+- The help says that the RPI is due to take on the methods of the CPIH
+  in February 2030, which matters for the real and inflation curves, and
+  that M4 is not the measure in the Bank’s monthly release.
+
 ### Cut to fourteen functions
 
 The package had 19 functions. The five that went were short combinations
@@ -56,8 +76,8 @@ Results from version 0.4.1 that use any of these should be run again.
   `XUDLUSS`. The Czech koruna, Hungarian forint, Israeli shekel and
   Brazilian real came back per US dollar, which is how the Bank
   publishes them. They are now rates per pound. The first three match
-  the Bank’s daily rates page to within one unit of the last decimal
-  place. The page leaves out the real.
+  the Bank’s daily rates page to within 0.01 per cent. The page leaves
+  out the real.
 
 - Two different requests could share a saved file, so the second
   returned the data of the first.

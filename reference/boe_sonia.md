@@ -2,7 +2,9 @@
 
 The Sterling Overnight Index Average: what banks pay to borrow pounds
 overnight, and the benchmark for most sterling loans and swaps. It
-starts in January 1997.
+starts in January 1997. On 23 April 2018 the Bank took over its
+calculation and widened the market it covers, so it is not quite the
+same rate before and after.
 
 ## Usage
 

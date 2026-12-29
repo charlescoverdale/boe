@@ -72,7 +72,7 @@ places: the Interactive Statistical Database (Bank Rate, quoted mortgage
 rates, credit and money), the fitted yield curves for gilts and
 index-linked gilts, and the Monetary Policy Report databank. boe reads
 all three into tidy data frames.</p>
-<p>This article tells five stories with them, using data as of 28
+<p>This article tells five stories with them, using data as of 29
 December 2026. Each starts from the boe calls that fetch its data. The
 chart styling is left out to keep the page readable; the <a href="https://github.com/charlescoverdale/boe/blob/main/vignettes/articles/uk-rates.Rmd.orig" class="external-link">full
 source</a> has every line.</p>
@@ -177,7 +177,7 @@ quoted rates.</p>
 <span></span>
 <span><span class="va">fixed</span> <span class="op">&lt;-</span> <span class="va">mort</span><span class="op">[</span><span class="va">mort</span><span class="op">$</span><span class="va">type</span> <span class="op">==</span> <span class="st">"2yr_fixed"</span>, <span class="op">]</span></span>
 <span><span class="va">fixed</span><span class="op">[</span><span class="va">fixed</span><span class="op">$</span><span class="va">date</span> <span class="op">&gt;=</span> <span class="fu"><a href="https://rdrr.io/r/base/as.Date.html" class="external-link">as.Date</a></span><span class="op">(</span><span class="st">"2022-08-01"</span><span class="op">)</span> <span class="op">&amp;</span> <span class="va">fixed</span><span class="op">$</span><span class="va">date</span> <span class="op">&lt;=</span> <span class="fu"><a href="https://rdrr.io/r/base/as.Date.html" class="external-link">as.Date</a></span><span class="op">(</span><span class="st">"2022-11-30"</span><span class="op">)</span>, <span class="op">]</span></span>
-<span><span class="co">#&gt; # BoE [boe_mortgage_rates]: 2 series [IUMBV34,IUMTLMV] · 4 obs · 2015-01-01 to 2026-12-28 · freq=monthly</span></span>
+<span><span class="co">#&gt; # BoE [boe_mortgage_rates]: 2 series [IUMBV34,IUMTLMV] · 4 obs · 2015-01-01 to 2026-12-29 · freq=monthly</span></span>
 <span><span class="co">#&gt;          date      type rate_pct</span></span>
 <span><span class="co">#&gt; 92 2022-08-31 2yr_fixed     3.60</span></span>
 <span><span class="co">#&gt; 93 2022-09-30 2yr_fixed     4.17</span></span>

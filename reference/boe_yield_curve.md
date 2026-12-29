@@ -59,12 +59,23 @@ nominal zero-coupon yields in 1982 and 1992, and real ones in 1985 and
 1996. Zero-coupon yields are continuously compounded. Par yields are for
 bonds that pay interest twice a year.
 
-On eleven days the database repeats zero-coupon yields of an earlier
-day, for some or all maturities. Ten are from April to June 2019. The
-other is 28 November 2022, when its real yields are more than one
-percentage point too high. The Bank's curve files, which
+## Days that are wrong in the database
+
+On some days the database repeats all the yields of an earlier day, to
+the fourth decimal place. For par yields that is 29 days since 2006, up
+to December 2026: on 19 June 2026 they had in fact risen by 0.10
+percentage points. For zero-coupon yields it is ten days from April to
+June 2019 and, for real ones, 28 November 2022, when they are more than
+one percentage point too high. If you ask for all three maturities, a
+message says how many such days there are.
+
+Single yields are out on other days, most of them in 2006 to 2009, 2012
+and 2013, and usually by less than 0.05 points. The five-year
+zero-coupon yield for 12 September 2003 is 0.42 points too high. The
+Bank's curve files, which
 [`boe_curve()`](https://charlescoverdale.github.io/boe/reference/boe_curve.md)
-reads, are right on those days.
+reads, have none of this. Use them for anything that depends on changes
+from day to day.
 
 ## See also
 

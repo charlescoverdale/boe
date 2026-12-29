@@ -48,8 +48,8 @@ rate means a stronger pound. For `"ERI"` it is an index, January 2005 =
 The Bank publishes the Czech koruna, Hungarian forint, Israeli shekel
 and Brazilian real against the US dollar only. For these, the rate is
 multiplied by that day's dollars per pound. This agrees with the Bank's
-own daily rates page to the last decimal place or one unit of it (the
-page leaves out the real). Days without a dollar rate are left out.
+own daily rates page to within 0.01 per cent (the page leaves out the
+real). Days without a dollar rate are left out.
 
 ## Examples
 
