@@ -11,12 +11,9 @@
 
 ## Days on which the Bank's database is wrong
 
-* `boe_yield_curve()` says how many of the days asked for repeat all the yields of an
-  earlier day, which is a fault in the Bank's database. The help counted eleven, for
-  zero-coupon yields only. The default, par yields, has 29 since 2006, the last on 9
-  November 2026. `boe_curve()` reads other files, which are right on those days.
-  `boe_yield_curve()` also fetches the 90 days before the range, to find such a day at
-  its start.
+* On some days the database repeats all the bond yields of an earlier day. For par yields
+  that is 29 days since 2006, the last on 9 November 2026. `?boe_series` has the details.
+  `boe_curve()` reads other files, which are right on those days.
 * `boe_mpr_forecasts()` said that the Bank had no projections of the output gap, energy
   prices or earnings for a past report. The Bank has them by year. The function reads
   quarters, and now says so. It also says where the path of Bank Rate in the April 2026
@@ -31,9 +28,9 @@
   is the last day of the meeting, and six decisions were announced later. The help lists
   them.
 
-## Cut to fourteen functions
+## Cut to twelve functions
 
-The package had 19 functions. The five that went were short combinations of others,
+The package had 19 functions. The seven that went were short combinations of others,
 or lists. What stays covers the same data, with less than half the code, so that it
 is quicker to repair when the Bank of England changes a file.
 
@@ -41,8 +38,9 @@ is quicker to repair when the Bank of England changes a file.
 |---|---|
 | `boe_curve_panel()` | `boe_curve()` and `reshape()`, as below |
 | `boe_mpc_decisions()` | `boe_bank_rate()` and `diff()`, as below |
-| `list_exchange_rates()` | `boe_search(category = "exchange_rates")` |
-| `boe_browse()` | `boe_search()`, which takes the same `category` and `frequency` |
+| `list_exchange_rates()` | `boe_series[boe_series$category == "exchange_rates", ]` |
+| `boe_browse()`, `boe_search()` | The table `boe_series` |
+| `boe_yield_curve()` | `boe_curve()`, for zero-coupon yields at every maturity. For the database's own series, `boe_get("IUDMNPY")` and the like: `boe_series` has the codes |
 | `boe_cache_info()` | `list.files(tools::R_user_dir("boe", "cache"))` |
 
 One column for each maturity:
@@ -148,8 +146,6 @@ Results from version 0.4.1 that use any of these should be run again.
 * `boe_get()` failed with its own default start date, because the Bank refuses dates
   before 1963.
 
-* `boe_search()` failed as `boe::boe_search()` if the package was not attached.
-
 * `clear_cache()` deletes only files that boe saved. If `options(boe.cache_dir = )`
   pointed at a folder with your own work in it, it deleted every file there. The usual
   folder was never affected.
@@ -158,14 +154,9 @@ Results from version 0.4.1 that use any of these should be run again.
   used to sleep for as long as it asked. Requests are spaced out, at five in ten
   seconds.
 
-* `boe_yield_curve()` returns maturities in order (5, 10, 20 years), not by alphabet.
-
 * The help for `boe_mpr_forecasts()` says that the path of Bank Rate comes from market
   interest rates and is not a forecast by the Bank, that the August 2013 report assumed
   another path (0.5 per cent throughout), and what unit each series is in.
-
-* The help for `boe_yield_curve()` says when the Bank's database repeats zero-coupon
-  yields of an earlier day (eleven days, in 2019 and 2022).
 
 * `citation("boe")` gives the installed version. It said 0.1.0.
 

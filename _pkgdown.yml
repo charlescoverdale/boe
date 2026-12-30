@@ -23,7 +23,6 @@ reference:
   - title: "Any series"
     contents:
       - boe_get
-      - boe_search
       - boe_series
 
   - title: "Interest rates and exchange rates"
@@ -31,7 +30,6 @@ reference:
       - boe_bank_rate
       - boe_sonia
       - boe_curve
-      - boe_yield_curve
       - boe_exchange_rate
 
   - title: "Mortgages, credit and money"

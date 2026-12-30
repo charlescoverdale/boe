@@ -178,10 +178,10 @@ No. At the last meeting `r number[against]` of the nine voted against the decisi
 
 ### 5. What about everything else?
 
-Any series in the database works by its code. Look in the catalogue, or on the [Bank's website](https://www.bankofengland.co.uk/boeapps/database/):
+Any series in the database works by its code. Look in the table `boe_series`, or on the [Bank's website](https://www.bankofengland.co.uk/boeapps/database/):
 
 ```{r}
-boe_search("mortgage")[c("code", "title", "start_date")]
+boe_series[grepl("mortgage", boe_series$title, ignore.case = TRUE), c("code", "title", "start_date")]
 
 boe_get(c("IUDBEDR", "IUDSOIA"), from = "2024-01-02", to = "2024-01-03")
 ```
@@ -197,7 +197,6 @@ There are two longer guides: [UK yield curves](https://charlescoverdale.github.i
 | `boe_bank_rate()` | Bank Rate, daily or as a monthly average | 1975 |
 | `boe_sonia()` | SONIA, the rate banks pay to borrow overnight: daily, monthly or annual | 1997 |
 | `boe_curve()` | Yield curves at every maturity: government bonds, real, inflation, swaps and commercial banks | 1970 |
-| `boe_yield_curve()` | Government bond yields at 5, 10 and 20 years, from the database | 1982 |
 | `boe_exchange_rate()` | 26 currencies per pound, and the sterling index | 1975 |
 
 ### Mortgages, credit and money
@@ -220,8 +219,7 @@ There are two longer guides: [UK yield curves](https://charlescoverdale.github.i
 
 | Function | What you get |
 |---|---|
-| `boe_get()` | Any series in the database, by its code |
-| `boe_search()` | The codes of the series that have their own function, also in the table `boe_series` |
+| `boe_get()` | Any series in the database, by its code. The table `boe_series` has the codes used most |
 | `clear_cache()` | Deletes the files the package has saved |
 
 ### Good to know

@@ -18,9 +18,7 @@ Version: 0.4.1.9000. License: MIT.
 - [`boe_mortgage_rates()`](https://charlescoverdale.github.io/boe/reference/boe_mortgage_rates.html): Mortgage rates
 - [`boe_mpc_votes()`](https://charlescoverdale.github.io/boe/reference/boe_mpc_votes.html): How each member of the Monetary Policy Committee voted
 - [`boe_mpr_forecasts()`](https://charlescoverdale.github.io/boe/reference/boe_mpr_forecasts.html): The forecasts in the Monetary Policy Report
-- [`boe_search()`](https://charlescoverdale.github.io/boe/reference/boe_search.html): Find a series in the catalogue
 - [`boe_sonia()`](https://charlescoverdale.github.io/boe/reference/boe_sonia.html): SONIA, the overnight interest rate
-- [`boe_yield_curve()`](https://charlescoverdale.github.io/boe/reference/boe_yield_curve.html): Gilt yields at 5, 10 and 20 years
 - [`clear_cache()`](https://charlescoverdale.github.io/boe/reference/clear_cache.html): Delete the saved copies of Bank of England files
 
 ## Guides

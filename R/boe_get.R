@@ -37,7 +37,7 @@ BOE_FIRST_DATE <- as.Date("1963-01-01")
 #' try(boe_get(c("IUDBEDR", "IUDSOIA"), from = "2024-01-02", to = "2024-01-05"))
 #' options(op)
 #' }
-#' @seealso [boe_search()] for the codes of the series with their own function.
+#' @seealso [boe_series] for the codes of the series people use most.
 #' @export
 boe_get <- function(series_codes, from = "1963-01-01", to = Sys.Date(), cache = TRUE) {
   codes <- if (is.character(series_codes)) unique(toupper(trimws(series_codes)))

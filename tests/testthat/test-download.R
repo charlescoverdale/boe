@@ -21,7 +21,7 @@ test_that("every function that downloads stops with a plain message if the site 
   skip_if_not_installed("readxl")
   local_cache()
   calls <- list(
-    function() boe_get("IUDBEDR"), boe_bank_rate, boe_sonia, boe_exchange_rate, boe_yield_curve, boe_mortgage_rates,
+    function() boe_get("IUDBEDR"), boe_bank_rate, boe_sonia, boe_exchange_rate, boe_mortgage_rates,
     boe_mortgage_approvals, boe_money_supply, boe_consumer_credit, boe_curve, boe_mpc_votes, boe_mpr_forecasts
   )
   page <- "<!DOCTYPE html><html><body><h1>This page has moved</h1></body></html>"

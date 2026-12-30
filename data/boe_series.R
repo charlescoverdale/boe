@@ -1,4 +1,5 @@
-# Every series that has a named function: the one place that holds their codes.
+# Every series that has a named function, and nine bond yields that boe_get() fetches
+# by code: the one place that holds their codes.
 # To correct a code or add a series, edit this table and nothing else.
 #
 # helper and option say which call gives the series: boe_exchange_rate("EUR") looks
@@ -41,16 +42,16 @@ XUDLUSS  | GBP/USD spot rate (US Dollar)                                        
 XUDLZRS  | GBP/ZAR spot rate (South African Rand)                                | exchange_rates      | daily     | currency_per_gbp | 1975-01-02 | NA                  | boe_exchange_rate      | ZAR
 IUAASOIA | SONIA (annual average)                                                | interest_rates      | annual    | percent          | 1997-12-31 | NA                  | boe_sonia              | annual
 IUDBEDR  | Bank Rate (daily)                                                     | interest_rates      | daily     | percent          | 1975-01-02 | NA                  | boe_bank_rate          | daily
-IUDLNPY  | 20-year nominal par yield (gilts)                                     | interest_rates      | daily     | percent          | 2000-01-04 | NA                  | boe_yield_curve        | nominal par_yield 20yr
-IUDLNZC  | 20-year nominal zero-coupon yield (gilts)                             | interest_rates      | daily     | percent          | 1992-02-11 | NA                  | boe_yield_curve        | nominal zero_coupon 20yr
-IUDLRZC  | 20-year real zero-coupon yield (gilts)                                | interest_rates      | daily     | percent          | 1996-06-03 | NA                  | boe_yield_curve        | real zero_coupon 20yr
-IUDMNPY  | 10-year nominal par yield (gilts)                                     | interest_rates      | daily     | percent          | 1993-11-01 | NA                  | boe_yield_curve        | nominal par_yield 10yr
-IUDMNZC  | 10-year nominal zero-coupon yield (gilts)                             | interest_rates      | daily     | percent          | 1982-01-04 | NA                  | boe_yield_curve        | nominal zero_coupon 10yr
-IUDMRZC  | 10-year real zero-coupon yield (gilts)                                | interest_rates      | daily     | percent          | 1985-01-02 | NA                  | boe_yield_curve        | real zero_coupon 10yr
-IUDSNPY  | 5-year nominal par yield (gilts)                                      | interest_rates      | daily     | percent          | 1993-12-01 | NA                  | boe_yield_curve        | nominal par_yield 5yr
-IUDSNZC  | 5-year nominal zero-coupon yield (gilts)                              | interest_rates      | daily     | percent          | 1982-01-04 | NA                  | boe_yield_curve        | nominal zero_coupon 5yr
+IUDLNPY  | 20-year nominal par yield (gilts)                                     | interest_rates      | daily     | percent          | 2000-01-04 | NA                  | boe_get                | IUDLNPY
+IUDLNZC  | 20-year nominal zero-coupon yield (gilts)                             | interest_rates      | daily     | percent          | 1992-02-11 | NA                  | boe_get                | IUDLNZC
+IUDLRZC  | 20-year real zero-coupon yield (gilts)                                | interest_rates      | daily     | percent          | 1996-06-03 | NA                  | boe_get                | IUDLRZC
+IUDMNPY  | 10-year nominal par yield (gilts)                                     | interest_rates      | daily     | percent          | 1993-11-01 | NA                  | boe_get                | IUDMNPY
+IUDMNZC  | 10-year nominal zero-coupon yield (gilts)                             | interest_rates      | daily     | percent          | 1982-01-04 | NA                  | boe_get                | IUDMNZC
+IUDMRZC  | 10-year real zero-coupon yield (gilts)                                | interest_rates      | daily     | percent          | 1985-01-02 | NA                  | boe_get                | IUDMRZC
+IUDSNPY  | 5-year nominal par yield (gilts)                                      | interest_rates      | daily     | percent          | 1993-12-01 | NA                  | boe_get                | IUDSNPY
+IUDSNZC  | 5-year nominal zero-coupon yield (gilts)                              | interest_rates      | daily     | percent          | 1982-01-04 | NA                  | boe_get                | IUDSNZC
 IUDSOIA  | SONIA (daily)                                                         | interest_rates      | daily     | percent          | 1997-01-02 | NA                  | boe_sonia              | daily
-IUDSRZC  | 5-year real zero-coupon yield (gilts)                                 | interest_rates      | daily     | percent          | 1985-01-02 | NA                  | boe_yield_curve        | real zero_coupon 5yr
+IUDSRZC  | 5-year real zero-coupon yield (gilts)                                 | interest_rates      | daily     | percent          | 1985-01-02 | NA                  | boe_get                | IUDSRZC
 IUMABEDR | Bank Rate (monthly average)                                           | interest_rates      | monthly   | percent          | 1975-01-31 | NA                  | boe_bank_rate          | monthly
 IUMASOIA | SONIA (monthly average)                                               | interest_rates      | monthly   | percent          | 1997-01-31 | NA                  | boe_sonia              | monthly
 LPMAUYM  | M4 amounts outstanding (NSA)                                          | monetary_aggregates | monthly   | millions_gbp     | 1982-06-30 | NSA                 | boe_money_supply       | NSA

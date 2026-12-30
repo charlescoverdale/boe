@@ -31,7 +31,7 @@ test_that("the functions for one series give the published figures", {
   expect_equal(quiet(boe_bank_rate("2020-03-18", "2020-03-19"))$rate_pct, c(0.25, 0.1))
   expect_equal(quiet(boe_sonia("2020-03-20", "2020-03-20"))$rate_pct, 0.0706)
   expect_equal(quiet(boe_exchange_rate("USD", "2024-01-02", "2024-01-02"))$rate, 1.2625)
-  expect_equal(quiet(boe_yield_curve("2024-01-02", "2024-01-02"))$yield_pct, c(3.443, 3.719, 4.012))
+  expect_equal(quiet(boe_get(c("IUDSNPY", "IUDMNPY", "IUDLNPY"), "2024-01-02", "2024-01-02"))$value, c(3.443, 3.719, 4.012))
   expect_equal(quiet(boe_mortgage_rates("2yr_fixed", "2022-10-31", "2022-10-31"))$rate_pct, 5.99)
   # These three are revised a little from time to time.
   expect_equal(quiet(boe_mortgage_approvals("2020-05-31", "2020-05-31"))$approvals, 9363, tolerance = 0.1)

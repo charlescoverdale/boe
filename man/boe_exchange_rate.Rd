@@ -31,8 +31,7 @@ rate means a stronger pound. For \code{"ERI"} it is an index, January 2005 = 100
 \description{
 Daily rates for 26 currencies, as units of foreign currency for one pound, and
 the sterling index. Eleven currencies start in January 1975 and the others
-later: \code{boe_search(category = "exchange_rates")} lists them all with their
-first date.
+later: the table \link{boe_series} lists them all with their first date.
 }
 \details{
 The Bank publishes the Czech koruna, Hungarian forint, Israeli shekel and

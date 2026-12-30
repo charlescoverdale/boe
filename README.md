@@ -151,18 +151,18 @@ No. At the last meeting four of the nine voted against the decision to set Bank 
 
 ### 5. What about everything else?
 
-Any series in the database works by its code. Look in the catalogue, or on the [Bank's website](https://www.bankofengland.co.uk/boeapps/database/):
+Any series in the database works by its code. Look in the table `boe_series`, or on the [Bank's website](https://www.bankofengland.co.uk/boeapps/database/):
 
 
 ``` r
-boe_search("mortgage")[c("code", "title", "start_date")]
-#>      code                                                   title start_date
-#> 1 IUMBV34             Quoted 2-year fixed-rate mortgage (75% LTV) 1995-01-31
-#> 2 IUMBV37             Quoted 3-year fixed-rate mortgage (75% LTV) 1995-01-31
-#> 3 IUMBV42             Quoted 5-year fixed-rate mortgage (75% LTV) 1995-01-31
-#> 4 IUMTLMV Quoted revert-to rate mortgage (standard variable rate) 1995-01-31
-#> 5 LPMVTVU             Mortgage approvals for house purchase (NSA) 1993-04-30
-#> 6 LPMVTVX              Mortgage approvals for house purchase (SA) 1993-04-30
+boe_series[grepl("mortgage", boe_series$title, ignore.case = TRUE), c("code", "title", "start_date")]
+#>       code                                                   title start_date
+#> 49 IUMBV34             Quoted 2-year fixed-rate mortgage (75% LTV) 1995-01-31
+#> 50 IUMBV37             Quoted 3-year fixed-rate mortgage (75% LTV) 1995-01-31
+#> 51 IUMBV42             Quoted 5-year fixed-rate mortgage (75% LTV) 1995-01-31
+#> 52 IUMTLMV Quoted revert-to rate mortgage (standard variable rate) 1995-01-31
+#> 53 LPMVTVU             Mortgage approvals for house purchase (NSA) 1993-04-30
+#> 54 LPMVTVX              Mortgage approvals for house purchase (SA) 1993-04-30
 
 boe_get(c("IUDBEDR", "IUDSOIA"), from = "2024-01-02", to = "2024-01-03")
 #> # BoE [boe_get]: 2 series [IUDBEDR,IUDSOIA] · 4 obs · 2024-01-02 to 2024-01-03
@@ -184,7 +184,6 @@ There are two longer guides: [UK yield curves](https://charlescoverdale.github.i
 | `boe_bank_rate()` | Bank Rate, daily or as a monthly average | 1975 |
 | `boe_sonia()` | SONIA, the rate banks pay to borrow overnight: daily, monthly or annual | 1997 |
 | `boe_curve()` | Yield curves at every maturity: government bonds, real, inflation, swaps and commercial banks | 1970 |
-| `boe_yield_curve()` | Government bond yields at 5, 10 and 20 years, from the database | 1982 |
 | `boe_exchange_rate()` | 26 currencies per pound, and the sterling index | 1975 |
 
 ### Mortgages, credit and money
@@ -207,8 +206,7 @@ There are two longer guides: [UK yield curves](https://charlescoverdale.github.i
 
 | Function | What you get |
 |---|---|
-| `boe_get()` | Any series in the database, by its code |
-| `boe_search()` | The codes of the series that have their own function, also in the table `boe_series` |
+| `boe_get()` | Any series in the database, by its code. The table `boe_series` has the codes used most |
 | `clear_cache()` | Deletes the files the package has saved |
 
 ### Good to know

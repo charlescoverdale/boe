@@ -47,5 +47,5 @@ options(op)
 }
 }
 \seealso{
-\code{\link[=boe_search]{boe_search()}} for the codes of the series with their own function.
+\link{boe_series} for the codes of the series people use most.
 }

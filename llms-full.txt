@@ -139,7 +139,7 @@ options(op)
 
 **Exchange rates of the pound**
 
-Daily rates for 26 currencies, as units of foreign currency for one pound, and the sterling index. Eleven currencies start in January 1975 and the others later: `boe_search(category = "exchange_rates")` lists them all with their first date.
+Daily rates for 26 currencies, as units of foreign currency for one pound, and the sterling index. Eleven currencies start in January 1975 and the others later: the table boe_series lists them all with their first date.
 
 **Usage**
 
@@ -411,39 +411,6 @@ options(op)
 
 ---
 
-## `boe_search()`
-
-**Find a series in the catalogue**
-
-Looks through boe_series, the series that have their own function in this package. The Bank's database holds thousands more: look for those at the Interactive Statistical Database and fetch them with `boe_get()`.
-
-**Usage**
-
-```r
-boe_search(query = NULL, category = NULL, frequency = NULL)
-```
-
-**Arguments**
-
-- `query`: Text to look for in the title and the code. Capitals do not matter.
-- `category`: One or more of `"interest_rates"`, `"exchange_rates"`, `"mortgage_market"`, `"consumer_credit"` and `"monetary_aggregates"`.
-- `frequency`: One or more of `"daily"`, `"monthly"` and `"annual"`.
-
-**Returns**
-
-The rows of boe_series that match. With no arguments, all of them.
-
-**Example**
-
-```r
-boe_search("mortgage")[c("code", "title", "start_date")]
-
-# The currencies that boe_exchange_rate() takes
-boe_search(category = "exchange_rates")$option
-```
-
----
-
 ## `boe_sonia()`
 
 **SONIA, the overnight interest rate**
@@ -476,47 +443,6 @@ A data frame with the columns `date` and `rate_pct` (per cent).
 ```r
 op <- options(boe.cache_dir = tempdir())
 try(boe_sonia(from = "2020-01-01", frequency = "annual"))
-options(op)
-```
-
----
-
-## `boe_yield_curve()`
-
-**Gilt yields at 5, 10 and 20 years**
-
-Daily yields on UK government bonds at three maturities, from the database. For every maturity use `boe_curve()`.
-
-**Usage**
-
-```r
-boe_yield_curve(
-  from = "2000-01-01",
-  to = Sys.Date(),
-  maturity = c("5yr", "10yr", "20yr"),
-  type = c("nominal", "real"),
-  measure = c("par_yield", "zero_coupon"),
-  cache = TRUE
-)
-```
-
-**Arguments**
-
-- `from, to`: First and last date, as a `Date` or as text with the year first (`"2020-01-31"`).
-- `maturity`: One or more of `"5yr"`, `"10yr"` and `"20yr"`.
-- `type`: `"nominal"`, or `"real"` for index-linked gilts.
-- `measure`: `"par_yield"`, the yield on a bond priced at its face value, or `"zero_coupon"`, the yield on a single payment at that date. Real yields are published as zero-coupon only.
-- `cache`: `TRUE` uses a saved copy if there is a recent one. `FALSE` downloads again.
-
-**Returns**
-
-A data frame with the columns `date`, `maturity` and `yield_pct` (per cent).
-
-**Example**
-
-```r
-op <- options(boe.cache_dir = tempdir())
-try(boe_yield_curve(from = "2024-01-02", to = "2024-01-05"))
 options(op)
 ```
 

@@ -42,7 +42,6 @@ options(op)
 \seealso{
 Other interest rates:
 \code{\link[=boe_curve]{boe_curve()}},
-\code{\link[=boe_sonia]{boe_sonia()}},
-\code{\link[=boe_yield_curve]{boe_yield_curve()}}
+\code{\link[=boe_sonia]{boe_sonia()}}
 }
 \concept{interest rates}
