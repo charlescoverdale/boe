@@ -342,7 +342,7 @@
 <li>
 <strong>Excel files.</strong> <code><a href="reference/boe_curve.html">boe_curve()</a></code>, <code><a href="reference/boe_mpc_votes.html">boe_mpc_votes()</a></code> and <code><a href="reference/boe_mpr_forecasts.html">boe_mpr_forecasts()</a></code> need the readxl package</li>
 <li>
-<strong>Saved files.</strong> Downloads are kept in <code>tools::R_user_dir("boe", "cache")</code>: a day for the latest curves, votes and forecasts, and 30 days for the rest. <code>cache = FALSE</code> downloads again, and <code>options(boe.cache_dir = "path")</code> saves elsewhere</li>
+<strong>Saved files.</strong> Downloads are kept in <code>tools::R_user_dir("boe", "cache")</code>: a day for the latest curves, votes and forecasts, a day for figures from the last 180 days, and 30 days for the rest. <code>cache = FALSE</code> downloads again, and <code>options(boe.cache_dir = "path")</code> saves elsewhere</li>
 <li>
 <strong>When the site is down,</strong> you get the saved copy and a warning with its date, or an error if there is none. A database request that runs to today is new each day, so give a fixed <code>to</code> if you want to fall back on a copy</li>
 <li>

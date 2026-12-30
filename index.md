@@ -245,8 +245,9 @@ charts](https://charlescoverdale.github.io/boe/articles/uk-rates.html).
   need the readxl package
 - **Saved files.** Downloads are kept in
   `tools::R_user_dir("boe", "cache")`: a day for the latest curves,
-  votes and forecasts, and 30 days for the rest. `cache = FALSE`
-  downloads again, and `options(boe.cache_dir = "path")` saves elsewhere
+  votes and forecasts, a day for figures from the last 180 days, and 30
+  days for the rest. `cache = FALSE` downloads again, and
+  `options(boe.cache_dir = "path")` saves elsewhere
 - **When the site is down,** you get the saved copy and a warning with
   its date, or an error if there is none. A database request that runs
   to today is new each day, so give a fixed `to` if you want to fall

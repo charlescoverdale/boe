@@ -93,7 +93,8 @@ Printing shows a line on where the data came from.</p>
     <div class="section level2">
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
     <p>Each answer is saved and used again for 30 days, or for the number of hours
-in <code>options(boe.cache_ttl_h = )</code>. A request that runs to today is new each day.</p>
+in <code>options(boe.cache_ttl_h = )</code>. If <code>to</code> is in the last 180 days or later, the copy
+is used for a day, because new figures may still come out for that range.</p>
     </div>
     <div class="section level2">
     <h2 id="see-also">See also<a class="anchor" aria-label="anchor" href="#see-also"></a></h2>

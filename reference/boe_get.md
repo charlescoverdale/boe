@@ -53,8 +53,9 @@ range. Printing shows a line on where the data came from.
 ## Details
 
 Each answer is saved and used again for 30 days, or for the number of
-hours in `options(boe.cache_ttl_h = )`. A request that runs to today is
-new each day.
+hours in `options(boe.cache_ttl_h = )`. If `to` is in the last 180 days
+or later, the copy is used for a day, because new figures may still come
+out for that range.
 
 ## See also
 

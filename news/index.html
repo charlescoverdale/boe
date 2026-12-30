@@ -40,6 +40,12 @@
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="development version" id="boe-development-version">boe (development version)<a class="anchor" aria-label="anchor" href="#boe-development-version"></a></h2>
 <div class="section level3">
+<h3 id="corrections-from-the-last-check-development-version">Corrections from the last check<a class="anchor" aria-label="anchor" href="#corrections-from-the-last-check-development-version"></a></h3>
+<ul><li>
+<code><a href="../reference/boe_get.html">boe_get()</a></code>, and the functions that use it, kept every answer for 30 days. With a last date such as the end of this year, figures that came out in those 30 days were missing and nothing said so. A request that ends in the last 180 days or later is now kept for one day.</li>
+<li>The help says that some reports give the central projection a second time among the scenarios, and warns about long maturities in the 1970s.</li>
+</ul></div>
+<div class="section level3">
 <h3 id="days-on-which-the-banks-database-is-wrong-development-version">Days on which the Bank’s database is wrong<a class="anchor" aria-label="anchor" href="#days-on-which-the-banks-database-is-wrong-development-version"></a></h3>
 <ul><li>
 <code><a href="../reference/boe_yield_curve.html">boe_yield_curve()</a></code> says how many of the days asked for repeat all the yields of an earlier day, which is a fault in the Bank’s database. The help counted eleven, for zero-coupon yields only. The default, par yields, has 29 since 2006, the last on 9 November 2026. <code><a href="../reference/boe_curve.html">boe_curve()</a></code> reads other files, which are right on those days. <code><a href="../reference/boe_yield_curve.html">boe_yield_curve()</a></code> also fetches the 90 days before the range, to find such a day at its start.</li>

@@ -2,6 +2,17 @@
 
 ## boe (development version)
 
+### Corrections from the last check
+
+- [`boe_get()`](https://charlescoverdale.github.io/boe/reference/boe_get.md),
+  and the functions that use it, kept every answer for 30 days. With a
+  last date such as the end of this year, figures that came out in those
+  30 days were missing and nothing said so. A request that ends in the
+  last 180 days or later is now kept for one day.
+- The help says that some reports give the central projection a second
+  time among the scenarios, and warns about long maturities in the
+  1970s.
+
 ### Days on which the Bank’s database is wrong
 
 - [`boe_yield_curve()`](https://charlescoverdale.github.io/boe/reference/boe_yield_curve.md)

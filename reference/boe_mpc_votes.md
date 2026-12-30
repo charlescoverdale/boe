@@ -81,8 +81,6 @@ op <- options(boe.cache_dir = tempdir())
 # The latest votes against the decision
 try(tail(subset(boe_mpc_votes(), dissent)))
 #> Downloading from the Bank of England.
-#> Waiting 2s for throttling delay ■■■■■■■■■■■■■■■                 
-#> Waiting 2s for throttling delay ■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■  
 #>            date            member member_vote_pct     vote decision_pct dissent
 #> 2795 2026-09-17      Megan Greene            4.00 increase         3.75    TRUE
 #> 2800 2026-11-05  Catherine L Mann            4.25 increase         4.00    TRUE
