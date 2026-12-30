@@ -54,6 +54,8 @@ Other credit and money:
 op <- options(boe.cache_dir = tempdir())
 try(boe_mortgage_approvals(from = "2024-01-01", to = "2024-06-30"))
 #> Downloading from the Bank of England.
+#> Waiting 2s for throttling delay ■■■■■■■■■■■■■■■                 
+#> Waiting 2s for throttling delay ■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■ 
 #> # BoE [boe_mortgage_approvals]: 1 series [LPMVTVX] · 6 obs · 2024-01-01 to 2024-06-30 · freq=monthly
 #>         date approvals
 #> 1 2024-01-31     56073

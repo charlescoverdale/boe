@@ -2,6 +2,14 @@
 
 ## boe (development version)
 
+### Headings of stacked tables
+
+[`rbind()`](https://rdrr.io/r/base/cbind.html) of two tables kept only
+the first one’s heading, so the ten-year yield under Bank Rate was
+labelled Bank Rate, with its dates. The heading now names both series
+and covers the dates of both. With rows from elsewhere the result is a
+plain data frame.
+
 ### Corrections from the last check
 
 - [`boe_get()`](https://charlescoverdale.github.io/boe/reference/boe_get.md),

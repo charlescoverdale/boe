@@ -40,6 +40,10 @@
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="development version" id="boe-development-version">boe (development version)<a class="anchor" aria-label="anchor" href="#boe-development-version"></a></h2>
 <div class="section level3">
+<h3 id="headings-of-stacked-tables-development-version">Headings of stacked tables<a class="anchor" aria-label="anchor" href="#headings-of-stacked-tables-development-version"></a></h3>
+<p><code><a href="https://rdrr.io/r/base/cbind.html" class="external-link">rbind()</a></code> of two tables kept only the first one’s heading, so the ten-year yield under Bank Rate was labelled Bank Rate, with its dates. The heading now names both series and covers the dates of both. With rows from elsewhere the result is a plain data frame.</p>
+</div>
+<div class="section level3">
 <h3 id="corrections-from-the-last-check-development-version">Corrections from the last check<a class="anchor" aria-label="anchor" href="#corrections-from-the-last-check-development-version"></a></h3>
 <ul><li>
 <code><a href="../reference/boe_get.html">boe_get()</a></code>, and the functions that use it, kept every answer for 30 days. With a last date such as the end of this year, figures that came out in those 30 days were missing and nothing said so. A request that ends in the last 180 days or later is now kept for one day.</li>
