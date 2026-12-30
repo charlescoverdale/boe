@@ -117,8 +117,7 @@ nominal yield curves. Bank of England Working Paper 126.
 
 Other interest rates:
 [`boe_bank_rate()`](https://charlescoverdale.github.io/boe/reference/boe_bank_rate.md),
-[`boe_sonia()`](https://charlescoverdale.github.io/boe/reference/boe_sonia.md),
-[`boe_yield_curve()`](https://charlescoverdale.github.io/boe/reference/boe_yield_curve.md)
+[`boe_sonia()`](https://charlescoverdale.github.io/boe/reference/boe_sonia.md)
 
 ## Examples
 

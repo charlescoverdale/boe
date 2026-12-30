@@ -26,6 +26,6 @@ The number of files deleted, invisibly.
 ``` r
 op <- options(boe.cache_dir = file.path(tempdir(), "boe"))
 clear_cache(max_age_days = 7)
-#> Deleted 0 saved files from /tmp/RtmpPUExdj/boe.
+#> Deleted 0 saved files from /tmp/RtmpJf56Ds/boe.
 options(op)
 ```

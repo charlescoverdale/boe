@@ -4,10 +4,8 @@
 
 - [`boe_get()`](https://charlescoverdale.github.io/boe/reference/boe_get.md)
   : Get any series from the Bank of England's database
-- [`boe_search()`](https://charlescoverdale.github.io/boe/reference/boe_search.md)
-  : Find a series in the catalogue
 - [`boe_series`](https://charlescoverdale.github.io/boe/reference/boe_series.md)
-  : The series that have their own function
+  : The series behind the functions, and nine bond yields
 
 ## Interest rates and exchange rates
 
@@ -17,8 +15,6 @@
   : SONIA, the overnight interest rate
 - [`boe_curve()`](https://charlescoverdale.github.io/boe/reference/boe_curve.md)
   : The Bank of England's yield curves
-- [`boe_yield_curve()`](https://charlescoverdale.github.io/boe/reference/boe_yield_curve.md)
-  : Gilt yields at 5, 10 and 20 years
 - [`boe_exchange_rate()`](https://charlescoverdale.github.io/boe/reference/boe_exchange_rate.md)
   : Exchange rates of the pound
 

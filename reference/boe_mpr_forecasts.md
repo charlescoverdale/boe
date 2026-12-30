@@ -127,9 +127,9 @@ try({
   subset(cpi, date == max(date) & projection & is.na(scenario))
 })
 #> Downloading from the Bank of England.
+#> Downloading from the Bank of England.
 #> Waiting 2s for throttling delay ■■■■■■■■■■■■■■■                 
 #> Waiting 2s for throttling delay ■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■  
-#> Downloading from the Bank of England.
 #>            date horizon horizon_date        series scenario value projection
 #> 5616 2026-11-01 2026 Q4   2026-10-01 cpi_inflation     <NA>   3.8       TRUE
 #> 5620 2026-11-01 2027 Q1   2027-01-01 cpi_inflation     <NA>   4.4       TRUE

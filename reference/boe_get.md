@@ -1,8 +1,9 @@
 # Get any series from the Bank of England's database
 
-Give one or more series codes and get their values. The other functions
-do this for the series people use most. Find the code of any other in
-the [Interactive Statistical
+Give one or more series codes and get their values.
+[boe_series](https://charlescoverdale.github.io/boe/reference/boe_series.md)
+has the codes behind the other functions. Find any other in the
+[Interactive Statistical
 Database](https://www.bankofengland.co.uk/boeapps/database/).
 
 ## Usage
@@ -52,6 +53,10 @@ range. Printing shows a line on where the data came from.
 
 ## Details
 
+On some days the database repeats the bond yields of an earlier day.
+[boe_series](https://charlescoverdale.github.io/boe/reference/boe_series.md)
+says which.
+
 Each answer is saved and used again for 30 days, or for the number of
 hours in `options(boe.cache_ttl_h = )`. If `to` is in the last 180 days
 or later, the copy is used for a day, because new figures may still come
@@ -59,8 +64,8 @@ out for that range.
 
 ## See also
 
-[`boe_search()`](https://charlescoverdale.github.io/boe/reference/boe_search.md)
-for the codes of the series with their own function.
+[boe_series](https://charlescoverdale.github.io/boe/reference/boe_series.md)
+for the codes behind the other functions.
 
 ## Examples
 

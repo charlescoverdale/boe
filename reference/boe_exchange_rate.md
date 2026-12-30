@@ -2,8 +2,9 @@
 
 Daily rates for 26 currencies, as units of foreign currency for one
 pound, and the sterling index. Eleven currencies start in January 1975
-and the others later: `boe_search(category = "exchange_rates")` lists
-them all with their first date.
+and the others later: the table
+[boe_series](https://charlescoverdale.github.io/boe/reference/boe_series.md)
+lists them all with their first date.
 
 ## Usage
 

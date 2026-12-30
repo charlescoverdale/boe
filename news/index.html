@@ -47,8 +47,7 @@
 </ul></div>
 <div class="section level3">
 <h3 id="days-on-which-the-banks-database-is-wrong-development-version">Days on which the Bank’s database is wrong<a class="anchor" aria-label="anchor" href="#days-on-which-the-banks-database-is-wrong-development-version"></a></h3>
-<ul><li>
-<code><a href="../reference/boe_yield_curve.html">boe_yield_curve()</a></code> says how many of the days asked for repeat all the yields of an earlier day, which is a fault in the Bank’s database. The help counted eleven, for zero-coupon yields only. The default, par yields, has 29 since 2006, the last on 9 November 2026. <code><a href="../reference/boe_curve.html">boe_curve()</a></code> reads other files, which are right on those days. <code><a href="../reference/boe_yield_curve.html">boe_yield_curve()</a></code> also fetches the 90 days before the range, to find such a day at its start.</li>
+<ul><li>On some days the database repeats all the bond yields of an earlier day. For par yields that is 29 days since 2006, the last on 9 November 2026. <code><a href="../reference/boe_series.html">?boe_series</a></code> has the details. <code><a href="../reference/boe_curve.html">boe_curve()</a></code> reads other files, which are right on those days.</li>
 <li>
 <code><a href="../reference/boe_mpr_forecasts.html">boe_mpr_forecasts()</a></code> said that the Bank had no projections of the output gap, energy prices or earnings for a past report. The Bank has them by year. The function reads quarters, and now says so. It also says where the path of Bank Rate in the April 2026 report is.</li>
 <li>The database now and then answers a good request with an error (HTTP 500). The package tries again.</li>
@@ -56,8 +55,8 @@
 <li>The help for <code><a href="../reference/boe_mpc_votes.html">boe_mpc_votes()</a></code> called <code>date</code> the day of the meeting. Since August 2015 it is the day of the announcement, usually the day after the meeting ended. Before that it is the last day of the meeting, and six decisions were announced later. The help lists them.</li>
 </ul></div>
 <div class="section level3">
-<h3 id="cut-to-fourteen-functions-development-version">Cut to fourteen functions<a class="anchor" aria-label="anchor" href="#cut-to-fourteen-functions-development-version"></a></h3>
-<p>The package had 19 functions. The five that went were short combinations of others, or lists. What stays covers the same data, with less than half the code, so that it is quicker to repair when the Bank of England changes a file.</p>
+<h3 id="cut-to-twelve-functions-development-version">Cut to twelve functions<a class="anchor" aria-label="anchor" href="#cut-to-twelve-functions-development-version"></a></h3>
+<p>The package had 19 functions. The seven that went were short combinations of others, or lists. What stays covers the same data, with less than half the code, so that it is quicker to repair when the Bank of England changes a file.</p>
 <table class="table"><colgroup><col width="50%"><col width="50%"></colgroup><thead><tr><th>Removed</th>
 <th>Use instead</th>
 </tr></thead><tbody><tr><td><code>boe_curve_panel()</code></td>
@@ -67,11 +66,14 @@
 <td>
 <code><a href="../reference/boe_bank_rate.html">boe_bank_rate()</a></code> and <code><a href="https://rdrr.io/r/base/diff.html" class="external-link">diff()</a></code>, as below</td>
 </tr><tr><td><code>list_exchange_rates()</code></td>
-<td><code>boe_search(category = "exchange_rates")</code></td>
-</tr><tr><td><code>boe_browse()</code></td>
-<td>
-<code><a href="../reference/boe_search.html">boe_search()</a></code>, which takes the same <code>category</code> and <code>frequency</code>
+<td><code>boe_series[boe_series$category == "exchange_rates", ]</code></td>
+</tr><tr><td>
+<code>boe_browse()</code>, <code>boe_search()</code>
 </td>
+<td>The table <code>boe_series</code>
+</td>
+</tr><tr><td><code>boe_yield_curve()</code></td>
+<td>It gave par yields unless told otherwise: <code>boe_get(c("IUDSNPY", "IUDMNPY", "IUDLNPY"))</code> has them for 5, 10 and 20 years. <code><a href="../reference/boe_curve.html">boe_curve()</a></code> has zero-coupon yields at every maturity, which are not the same: 4.31% against 4.01% at 20 years on 2 January 2024</td>
 </tr><tr><td><code>boe_cache_info()</code></td>
 <td><code>list.files(tools::R_user_dir("boe", "cache"))</code></td>
 </tr></tbody></table><p>One column for each maturity:</p>
@@ -119,12 +121,9 @@
 <li><p>Dates work in every language. In Italian, eight months out of twelve were dropped without a message, or the call failed. In German or French it always failed.</p></li>
 <li><p>The Bank’s own error message is passed on. “Access denied” used to be reported as a wrong series code.</p></li>
 <li><p><code><a href="../reference/boe_get.html">boe_get()</a></code> failed with its own default start date, because the Bank refuses dates before 1963.</p></li>
-<li><p><code><a href="../reference/boe_search.html">boe_search()</a></code> failed as <code><a href="../reference/boe_search.html">boe::boe_search()</a></code> if the package was not attached.</p></li>
 <li><p><code><a href="../reference/clear_cache.html">clear_cache()</a></code> deletes only files that boe saved. If <code>options(boe.cache_dir = )</code> pointed at a folder with your own work in it, it deleted every file there. The usual folder was never affected.</p></li>
 <li><p>If the website asks for a wait of over 20 seconds, you get an error that says so. R used to sleep for as long as it asked. Requests are spaced out, at five in ten seconds.</p></li>
-<li><p><code><a href="../reference/boe_yield_curve.html">boe_yield_curve()</a></code> returns maturities in order (5, 10, 20 years), not by alphabet.</p></li>
 <li><p>The help for <code><a href="../reference/boe_mpr_forecasts.html">boe_mpr_forecasts()</a></code> says that the path of Bank Rate comes from market interest rates and is not a forecast by the Bank, that the August 2013 report assumed another path (0.5 per cent throughout), and what unit each series is in.</p></li>
-<li><p>The help for <code><a href="../reference/boe_yield_curve.html">boe_yield_curve()</a></code> says when the Bank’s database repeats zero-coupon yields of an earlier day (eleven days, in 2019 and 2022).</p></li>
 <li><p><code>citation("boe")</code> gives the installed version. It said 0.1.0.</p></li>
 <li><p>Month-ends of the nominal yield curve start in January 1970. The help and the guides said 1979, which is when the daily data start.</p></li>
 <li><p>The guide to yield curves worked out inflation five to ten years ahead from forward rates with a formula for spot rates (3.30 per cent, where 2.95 was right on 17 December 2026), and set it against the target for CPI. It is rewritten. Two guides that the README now covers are gone.</p></li>
@@ -193,7 +192,7 @@
 <h3 id="new-search-and-discovery-0-2-0">New: search and discovery<a class="anchor" aria-label="anchor" href="#new-search-and-discovery-0-2-0"></a></h3>
 <ul><li>New <code>boe_series</code> exported dataset: a 52-row catalogue of every BoE series wrapped by the package, with code, title, category, frequency, unit, start date, and seasonal-adjustment flag.</li>
 <li>New <code>boe_search(query, category, frequency)</code>: keyword + filter search over <code>boe_series</code>. Case-insensitive substring match against title and code.</li>
-<li>New <code>boe_browse(category, frequency)</code>: filter-only view of <code>boe_series</code>. Equivalent to <code><a href="../reference/boe_search.html">boe_search()</a></code> with no keyword.</li>
+<li>New <code>boe_browse(category, frequency)</code>: filter-only view of <code>boe_series</code>. Equivalent to <code>boe_search()</code> with no keyword.</li>
 </ul></div>
 <div class="section level3">
 <h3 id="new-yield-curve-depth-anderson-sleath-0-2-0">New: yield-curve depth (Anderson-Sleath)<a class="anchor" aria-label="anchor" href="#new-yield-curve-depth-anderson-sleath-0-2-0"></a></h3>
@@ -230,7 +229,7 @@
 <li>
 <code><a href="../reference/boe_sonia.html">boe_sonia()</a></code>: SONIA interest rate (daily, monthly, or annual, from 1997).</li>
 <li>
-<code><a href="../reference/boe_yield_curve.html">boe_yield_curve()</a></code>: nominal and real gilt yields at 5yr, 10yr, 20yr maturities (from 1985/1993).</li>
+<code>boe_yield_curve()</code>: nominal and real gilt yields at 5yr, 10yr, 20yr maturities (from 1985/1993).</li>
 <li>
 <code><a href="../reference/boe_exchange_rate.html">boe_exchange_rate()</a></code>: daily sterling exchange rates for 27 currencies (from 1975).</li>
 <li>

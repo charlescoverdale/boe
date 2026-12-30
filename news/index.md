@@ -15,16 +15,13 @@
 
 ### Days on which the Bank’s database is wrong
 
-- [`boe_yield_curve()`](https://charlescoverdale.github.io/boe/reference/boe_yield_curve.md)
-  says how many of the days asked for repeat all the yields of an
-  earlier day, which is a fault in the Bank’s database. The help counted
-  eleven, for zero-coupon yields only. The default, par yields, has 29
-  since 2006, the last on 9 November 2026.
+- On some days the database repeats all the bond yields of an earlier
+  day. For par yields that is 29 days since 2006, the last on 9
+  November 2026.
+  [`?boe_series`](https://charlescoverdale.github.io/boe/reference/boe_series.md)
+  has the details.
   [`boe_curve()`](https://charlescoverdale.github.io/boe/reference/boe_curve.md)
   reads other files, which are right on those days.
-  [`boe_yield_curve()`](https://charlescoverdale.github.io/boe/reference/boe_yield_curve.md)
-  also fetches the 90 days before the range, to find such a day at its
-  start.
 - [`boe_mpr_forecasts()`](https://charlescoverdale.github.io/boe/reference/boe_mpr_forecasts.md)
   said that the Bank had no projections of the output gap, energy prices
   or earnings for a past report. The Bank has them by year. The function
@@ -42,19 +39,20 @@
   that it is the last day of the meeting, and six decisions were
   announced later. The help lists them.
 
-### Cut to fourteen functions
+### Cut to twelve functions
 
-The package had 19 functions. The five that went were short combinations
-of others, or lists. What stays covers the same data, with less than
-half the code, so that it is quicker to repair when the Bank of England
-changes a file.
+The package had 19 functions. The seven that went were short
+combinations of others, or lists. What stays covers the same data, with
+less than half the code, so that it is quicker to repair when the Bank
+of England changes a file.
 
 | Removed | Use instead |
 |----|----|
 | `boe_curve_panel()` | [`boe_curve()`](https://charlescoverdale.github.io/boe/reference/boe_curve.md) and [`reshape()`](https://rdrr.io/r/stats/reshape.html), as below |
 | `boe_mpc_decisions()` | [`boe_bank_rate()`](https://charlescoverdale.github.io/boe/reference/boe_bank_rate.md) and [`diff()`](https://rdrr.io/r/base/diff.html), as below |
-| `list_exchange_rates()` | `boe_search(category = "exchange_rates")` |
-| `boe_browse()` | [`boe_search()`](https://charlescoverdale.github.io/boe/reference/boe_search.md), which takes the same `category` and `frequency` |
+| `list_exchange_rates()` | `boe_series[boe_series$category == "exchange_rates", ]` |
+| `boe_browse()`, `boe_search()` | The table `boe_series` |
+| `boe_yield_curve()` | It gave par yields unless told otherwise: `boe_get(c("IUDSNPY", "IUDMNPY", "IUDLNPY"))` has them for 5, 10 and 20 years. [`boe_curve()`](https://charlescoverdale.github.io/boe/reference/boe_curve.md) has zero-coupon yields at every maturity, which are not the same: 4.31% against 4.01% at 20 years on 2 January 2024 |
 | `boe_cache_info()` | `list.files(tools::R_user_dir("boe", "cache"))` |
 
 One column for each maturity:
@@ -178,11 +176,6 @@ Results from version 0.4.1 that use any of these should be run again.
   failed with its own default start date, because the Bank refuses dates
   before 1963.
 
-- [`boe_search()`](https://charlescoverdale.github.io/boe/reference/boe_search.md)
-  failed as
-  [`boe::boe_search()`](https://charlescoverdale.github.io/boe/reference/boe_search.md)
-  if the package was not attached.
-
 - [`clear_cache()`](https://charlescoverdale.github.io/boe/reference/clear_cache.md)
   deletes only files that boe saved. If `options(boe.cache_dir = )`
   pointed at a folder with your own work in it, it deleted every file
@@ -192,20 +185,12 @@ Results from version 0.4.1 that use any of these should be run again.
   that says so. R used to sleep for as long as it asked. Requests are
   spaced out, at five in ten seconds.
 
-- [`boe_yield_curve()`](https://charlescoverdale.github.io/boe/reference/boe_yield_curve.md)
-  returns maturities in order (5, 10, 20 years), not by alphabet.
-
 - The help for
   [`boe_mpr_forecasts()`](https://charlescoverdale.github.io/boe/reference/boe_mpr_forecasts.md)
   says that the path of Bank Rate comes from market interest rates and
   is not a forecast by the Bank, that the August 2013 report assumed
   another path (0.5 per cent throughout), and what unit each series is
   in.
-
-- The help for
-  [`boe_yield_curve()`](https://charlescoverdale.github.io/boe/reference/boe_yield_curve.md)
-  says when the Bank’s database repeats zero-coupon yields of an earlier
-  day (eleven days, in 2019 and 2022).
 
 - `citation("boe")` gives the installed version. It said 0.1.0.
 
@@ -389,9 +374,7 @@ CRAN release: 2026-04-27
   over `boe_series`. Case-insensitive substring match against title and
   code.
 - New `boe_browse(category, frequency)`: filter-only view of
-  `boe_series`. Equivalent to
-  [`boe_search()`](https://charlescoverdale.github.io/boe/reference/boe_search.md)
-  with no keyword.
+  `boe_series`. Equivalent to `boe_search()` with no keyword.
 
 ### New: yield-curve depth (Anderson-Sleath)
 
@@ -447,9 +430,8 @@ CRAN release: 2026-03-12
   Bank Rate history (daily or monthly, from 1975).
 - [`boe_sonia()`](https://charlescoverdale.github.io/boe/reference/boe_sonia.md):
   SONIA interest rate (daily, monthly, or annual, from 1997).
-- [`boe_yield_curve()`](https://charlescoverdale.github.io/boe/reference/boe_yield_curve.md):
-  nominal and real gilt yields at 5yr, 10yr, 20yr maturities (from
-  1985/1993).
+- `boe_yield_curve()`: nominal and real gilt yields at 5yr, 10yr, 20yr
+  maturities (from 1985/1993).
 - [`boe_exchange_rate()`](https://charlescoverdale.github.io/boe/reference/boe_exchange_rate.md):
   daily sterling exchange rates for 27 currencies (from 1975).
 - `list_exchange_rates()`: catalogue of available currency codes.

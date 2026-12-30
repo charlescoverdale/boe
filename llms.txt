@@ -170,20 +170,20 @@ meeting in June 1997.
 
 ### 5. What about everything else?
 
-Any series in the database works by its code. Look in the catalogue, or
-on the [Bank’s
+Any series in the database works by its code. Look in the table
+`boe_series`, or on the [Bank’s
 website](https://www.bankofengland.co.uk/boeapps/database/):
 
 ``` r
 
-boe_search("mortgage")[c("code", "title", "start_date")]
-#>      code                                                   title start_date
-#> 1 IUMBV34             Quoted 2-year fixed-rate mortgage (75% LTV) 1995-01-31
-#> 2 IUMBV37             Quoted 3-year fixed-rate mortgage (75% LTV) 1995-01-31
-#> 3 IUMBV42             Quoted 5-year fixed-rate mortgage (75% LTV) 1995-01-31
-#> 4 IUMTLMV Quoted revert-to rate mortgage (standard variable rate) 1995-01-31
-#> 5 LPMVTVU             Mortgage approvals for house purchase (NSA) 1993-04-30
-#> 6 LPMVTVX              Mortgage approvals for house purchase (SA) 1993-04-30
+boe_series[grepl("mortgage", boe_series$title, ignore.case = TRUE), c("code", "title", "start_date")]
+#>       code                                                   title start_date
+#> 49 IUMBV34             Quoted 2-year fixed-rate mortgage (75% LTV) 1995-01-31
+#> 50 IUMBV37             Quoted 3-year fixed-rate mortgage (75% LTV) 1995-01-31
+#> 51 IUMBV42             Quoted 5-year fixed-rate mortgage (75% LTV) 1995-01-31
+#> 52 IUMTLMV Quoted revert-to rate mortgage (standard variable rate) 1995-01-31
+#> 53 LPMVTVU             Mortgage approvals for house purchase (NSA) 1993-04-30
+#> 54 LPMVTVX              Mortgage approvals for house purchase (SA) 1993-04-30
 
 boe_get(c("IUDBEDR", "IUDSOIA"), from = "2024-01-02", to = "2024-01-03")
 #> # BoE [boe_get]: 2 series [IUDBEDR,IUDSOIA] · 4 obs · 2024-01-02 to 2024-01-03
@@ -208,7 +208,6 @@ charts](https://charlescoverdale.github.io/boe/articles/uk-rates.html).
 | [`boe_bank_rate()`](https://charlescoverdale.github.io/boe/reference/boe_bank_rate.md) | Bank Rate, daily or as a monthly average | 1975 |
 | [`boe_sonia()`](https://charlescoverdale.github.io/boe/reference/boe_sonia.md) | SONIA, the rate banks pay to borrow overnight: daily, monthly or annual | 1997 |
 | [`boe_curve()`](https://charlescoverdale.github.io/boe/reference/boe_curve.md) | Yield curves at every maturity: government bonds, real, inflation, swaps and commercial banks | 1970 |
-| [`boe_yield_curve()`](https://charlescoverdale.github.io/boe/reference/boe_yield_curve.md) | Government bond yields at 5, 10 and 20 years, from the database | 1982 |
 | [`boe_exchange_rate()`](https://charlescoverdale.github.io/boe/reference/boe_exchange_rate.md) | 26 currencies per pound, and the sterling index | 1975 |
 
 ### Mortgages, credit and money
@@ -231,8 +230,7 @@ charts](https://charlescoverdale.github.io/boe/articles/uk-rates.html).
 
 | Function | What you get |
 |----|----|
-| [`boe_get()`](https://charlescoverdale.github.io/boe/reference/boe_get.md) | Any series in the database, by its code |
-| [`boe_search()`](https://charlescoverdale.github.io/boe/reference/boe_search.md) | The codes of the series that have their own function, also in the table `boe_series` |
+| [`boe_get()`](https://charlescoverdale.github.io/boe/reference/boe_get.md) | Any series in the database, by its code. The table `boe_series` has 54 of them |
 | [`clear_cache()`](https://charlescoverdale.github.io/boe/reference/clear_cache.md) | Deletes the files the package has saved |
 
 ### Good to know
@@ -332,10 +330,8 @@ swaps, exchange rates, mortgage rates, consumer credit, money supply
 
 - [`boe_get()`](https://charlescoverdale.github.io/boe/reference/boe_get.md)
   : Get any series from the Bank of England's database
-- [`boe_search()`](https://charlescoverdale.github.io/boe/reference/boe_search.md)
-  : Find a series in the catalogue
 - [`boe_series`](https://charlescoverdale.github.io/boe/reference/boe_series.md)
-  : The series that have their own function
+  : The series behind the functions, and nine bond yields
 
 ## Interest rates and exchange rates
 
@@ -345,8 +341,6 @@ swaps, exchange rates, mortgage rates, consumer credit, money supply
   : SONIA, the overnight interest rate
 - [`boe_curve()`](https://charlescoverdale.github.io/boe/reference/boe_curve.md)
   : The Bank of England's yield curves
-- [`boe_yield_curve()`](https://charlescoverdale.github.io/boe/reference/boe_yield_curve.md)
-  : Gilt yields at 5, 10 and 20 years
 - [`boe_exchange_rate()`](https://charlescoverdale.github.io/boe/reference/boe_exchange_rate.md)
   : Exchange rates of the pound
 

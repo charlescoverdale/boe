@@ -44,8 +44,7 @@ A data frame with the columns `date` and `rate_pct` (per cent).
 
 Other interest rates:
 [`boe_curve()`](https://charlescoverdale.github.io/boe/reference/boe_curve.md),
-[`boe_sonia()`](https://charlescoverdale.github.io/boe/reference/boe_sonia.md),
-[`boe_yield_curve()`](https://charlescoverdale.github.io/boe/reference/boe_yield_curve.md)
+[`boe_sonia()`](https://charlescoverdale.github.io/boe/reference/boe_sonia.md)
 
 ## Examples
 

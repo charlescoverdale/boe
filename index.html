@@ -173,16 +173,16 @@
 <div class="section level3">
 <h3 id="id_5-what-about-everything-else">5. What about everything else?<a class="anchor" aria-label="anchor" href="#id_5-what-about-everything-else"></a>
 </h3>
-<p>Any series in the database works by its code. Look in the catalogue, or on the <a href="https://www.bankofengland.co.uk/boeapps/database/" class="external-link">Bank’s website</a>:</p>
+<p>Any series in the database works by its code. Look in the table <code>boe_series</code>, or on the <a href="https://www.bankofengland.co.uk/boeapps/database/" class="external-link">Bank’s website</a>:</p>
 <div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="reference/boe_search.html">boe_search</a></span><span class="op">(</span><span class="st">"mortgage"</span><span class="op">)</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"code"</span>, <span class="st">"title"</span>, <span class="st">"start_date"</span><span class="op">)</span><span class="op">]</span></span>
-<span><span class="co">#&gt;      code                                                   title start_date</span></span>
-<span><span class="co">#&gt; 1 IUMBV34             Quoted 2-year fixed-rate mortgage (75% LTV) 1995-01-31</span></span>
-<span><span class="co">#&gt; 2 IUMBV37             Quoted 3-year fixed-rate mortgage (75% LTV) 1995-01-31</span></span>
-<span><span class="co">#&gt; 3 IUMBV42             Quoted 5-year fixed-rate mortgage (75% LTV) 1995-01-31</span></span>
-<span><span class="co">#&gt; 4 IUMTLMV Quoted revert-to rate mortgage (standard variable rate) 1995-01-31</span></span>
-<span><span class="co">#&gt; 5 LPMVTVU             Mortgage approvals for house purchase (NSA) 1993-04-30</span></span>
-<span><span class="co">#&gt; 6 LPMVTVX              Mortgage approvals for house purchase (SA) 1993-04-30</span></span>
+<code class="sourceCode R"><span><span class="va">boe_series</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/grep.html" class="external-link">grepl</a></span><span class="op">(</span><span class="st">"mortgage"</span>, <span class="va">boe_series</span><span class="op">$</span><span class="va">title</span>, ignore.case <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"code"</span>, <span class="st">"title"</span>, <span class="st">"start_date"</span><span class="op">)</span><span class="op">]</span></span>
+<span><span class="co">#&gt;       code                                                   title start_date</span></span>
+<span><span class="co">#&gt; 49 IUMBV34             Quoted 2-year fixed-rate mortgage (75% LTV) 1995-01-31</span></span>
+<span><span class="co">#&gt; 50 IUMBV37             Quoted 3-year fixed-rate mortgage (75% LTV) 1995-01-31</span></span>
+<span><span class="co">#&gt; 51 IUMBV42             Quoted 5-year fixed-rate mortgage (75% LTV) 1995-01-31</span></span>
+<span><span class="co">#&gt; 52 IUMTLMV Quoted revert-to rate mortgage (standard variable rate) 1995-01-31</span></span>
+<span><span class="co">#&gt; 53 LPMVTVU             Mortgage approvals for house purchase (NSA) 1993-04-30</span></span>
+<span><span class="co">#&gt; 54 LPMVTVX              Mortgage approvals for house purchase (SA) 1993-04-30</span></span>
 <span></span>
 <span><span class="fu"><a href="reference/boe_get.html">boe_get</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"IUDBEDR"</span>, <span class="st">"IUDSOIA"</span><span class="op">)</span>, from <span class="op">=</span> <span class="st">"2024-01-02"</span>, to <span class="op">=</span> <span class="st">"2024-01-03"</span><span class="op">)</span></span>
 <span><span class="co">#&gt; # BoE [boe_get]: 2 series [IUDBEDR,IUDSOIA] · 4 obs · 2024-01-02 to 2024-01-03</span></span>
@@ -226,11 +226,6 @@
 <td><code><a href="reference/boe_curve.html">boe_curve()</a></code></td>
 <td>Yield curves at every maturity: government bonds, real, inflation, swaps and commercial banks</td>
 <td>1970</td>
-</tr>
-<tr>
-<td><code><a href="reference/boe_yield_curve.html">boe_yield_curve()</a></code></td>
-<td>Government bond yields at 5, 10 and 20 years, from the database</td>
-<td>1982</td>
 </tr>
 <tr>
 <td><code><a href="reference/boe_exchange_rate.html">boe_exchange_rate()</a></code></td>
@@ -321,12 +316,7 @@
 <tbody>
 <tr>
 <td><code><a href="reference/boe_get.html">boe_get()</a></code></td>
-<td>Any series in the database, by its code</td>
-</tr>
-<tr>
-<td><code><a href="reference/boe_search.html">boe_search()</a></code></td>
-<td>The codes of the series that have their own function, also in the table <code>boe_series</code>
-</td>
+<td>Any series in the database, by its code. The table <code>boe_series</code> has 54 of them</td>
 </tr>
 <tr>
 <td><code><a href="reference/clear_cache.html">clear_cache()</a></code></td>
