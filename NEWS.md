@@ -1,5 +1,11 @@
 # boe (development version)
 
+## Headings of stacked tables
+
+`rbind()` of two tables kept only the first one's heading, so the ten-year yield under
+Bank Rate was labelled Bank Rate, with its dates. The heading now names both series and
+covers the dates of both. With rows from elsewhere the result is a plain data frame.
+
 ## Corrections from the last check
 
 * `boe_get()`, and the functions that use it, kept every answer for 30 days. With a last

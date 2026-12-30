@@ -27,3 +27,32 @@ print.boe_tbl <- function(x, ...) {
       paste(parts, collapse = " \u00b7 "), "\n", sep = "")
   NextMethod()
 }
+
+# rbind() would leave what was asked for the first table on top of all the rows. The
+# record of a stack has every series and the whole range, and nothing that differs.
+#' @export
+rbind.boe_tbl <- function(..., deparse.level = 1, make.row.names = TRUE,
+                          stringsAsFactors = FALSE, factor.exclude = TRUE) {
+  out    <- rbind.data.frame(..., make.row.names = make.row.names,
+                             stringsAsFactors = stringsAsFactors,
+                             factor.exclude = factor.exclude)
+  tables <- Filter(length, list(...))
+  asked  <- lapply(tables, attr, "boe_query")
+  if (any(vapply(asked, is.null, NA))) {
+    attr(out, "boe_query") <- NULL
+    class(out) <- "data.frame"
+    return(out)
+  }
+  of   <- function(field) lapply(asked, `[[`, field)
+  ends <- function(field, f) f(as.Date(vapply(of(field), format, "")))
+  fields <- unique(unlist(lapply(asked, names)))
+  same   <- vapply(fields, function(f) length(unique(of(f))) == 1L, NA)
+  record <- asked[[1L]][fields[same]]
+  record$function_name <- paste(unique(unlist(of("function_name"))), collapse = ", ")
+  record$series_codes  <- unique(unlist(of("series_codes")))
+  dated <- !any(vapply(c(of("from"), of("to")), is.null, NA))
+  if (dated && !same[["from"]]) record$from <- ends("from", min)
+  if (dated && !same[["to"]])   record$to   <- ends("to", max)
+  attr(out, "boe_query") <- record
+  out
+}
