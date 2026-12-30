@@ -219,7 +219,7 @@ There are two longer guides: [UK yield curves](https://charlescoverdale.github.i
 
 | Function | What you get |
 |---|---|
-| `boe_get()` | Any series in the database, by its code. The table `boe_series` has the codes used most |
+| `boe_get()` | Any series in the database, by its code. The table `boe_series` has 54 of them |
 | `clear_cache()` | Deletes the files the package has saved |
 
 ### Good to know

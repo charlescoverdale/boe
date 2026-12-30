@@ -1,4 +1,4 @@
-# Named functions for the series people use most. Each is boe_get() with the code
+# Named functions for single series. Each is boe_get() with the code
 # looked up in the table `boe_series` (data/boe_series.R), so a code that changes
 # is changed there and nowhere else.
 

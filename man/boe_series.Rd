@@ -3,7 +3,7 @@
 \docType{data}
 \name{boe_series}
 \alias{boe_series}
-\title{The codes of the series people use most}
+\title{The series behind the functions, and nine bond yields}
 \format{
 A data frame with one row for each series:
 \describe{
@@ -28,8 +28,14 @@ A data frame with one row for each series:
 boe_series
 }
 \description{
-The series behind the functions of this package, and nine yields on government
-bonds that \code{\link[=boe_get]{boe_get()}} fetches by code. The Bank's database has thousands more.
+The codes of the series behind the functions of this package, and of nine yields on
+government bonds that \code{\link[=boe_get]{boe_get()}} fetches by code. The Bank's database has thousands
+more.
+}
+\details{
+A par yield is the yield on a bond priced at its face value, here one that pays
+interest twice a year. A zero-coupon yield is that on a single payment at the end, and
+is continuously compounded. The Bank has no par yields for index-linked bonds.
 }
 \section{Days that are wrong in the database}{
 

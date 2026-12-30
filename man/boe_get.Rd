@@ -29,11 +29,14 @@ It has no rows, and there is a warning, if the Bank has no data in the range.
 Printing shows a line on where the data came from.
 }
 \description{
-Give one or more series codes and get their values. The other functions do
-this for the series people use most. Find the code of any other in the
+Give one or more series codes and get their values. \link{boe_series} has the codes behind
+the other functions. Find any other in the
 \href{https://www.bankofengland.co.uk/boeapps/database/}{Interactive Statistical Database}.
 }
 \details{
+On some days the database repeats the bond yields of an earlier day. \link{boe_series} says
+which.
+
 Each answer is saved and used again for 30 days, or for the number of hours
 in \code{options(boe.cache_ttl_h = )}. If \code{to} is in the last 180 days or later, the copy
 is used for a day, because new figures may still come out for that range.
@@ -47,5 +50,5 @@ options(op)
 }
 }
 \seealso{
-\link{boe_series} for the codes of the series people use most.
+\link{boe_series} for the codes behind the other functions.
 }

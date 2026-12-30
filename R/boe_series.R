@@ -1,7 +1,12 @@
-#' The codes of the series people use most
+#' The series behind the functions, and nine bond yields
 #'
-#' The series behind the functions of this package, and nine yields on government
-#' bonds that [boe_get()] fetches by code. The Bank's database has thousands more.
+#' The codes of the series behind the functions of this package, and of nine yields on
+#' government bonds that [boe_get()] fetches by code. The Bank's database has thousands
+#' more.
+#'
+#' A par yield is the yield on a bond priced at its face value, here one that pays
+#' interest twice a year. A zero-coupon yield is that on a single payment at the end, and
+#' is continuously compounded. The Bank has no par yields for index-linked bonds.
 #'
 #' @section Days that are wrong in the database:
 #' On some days the database repeats all the bond yields of an earlier day, to the

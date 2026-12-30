@@ -176,7 +176,7 @@ options(op)
 
 **Get any series from the Bank of England's database**
 
-Give one or more series codes and get their values. The other functions do this for the series people use most. Find the code of any other in the Interactive Statistical Database.
+Give one or more series codes and get their values. boe_series has the codes behind the other functions. Find any other in the Interactive Statistical Database.
 
 **Usage**
 

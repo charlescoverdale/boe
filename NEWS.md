@@ -40,7 +40,7 @@ is quicker to repair when the Bank of England changes a file.
 | `boe_mpc_decisions()` | `boe_bank_rate()` and `diff()`, as below |
 | `list_exchange_rates()` | `boe_series[boe_series$category == "exchange_rates", ]` |
 | `boe_browse()`, `boe_search()` | The table `boe_series` |
-| `boe_yield_curve()` | `boe_curve()`, for zero-coupon yields at every maturity. For the database's own series, `boe_get("IUDMNPY")` and the like: `boe_series` has the codes |
+| `boe_yield_curve()` | It gave par yields unless told otherwise: `boe_get(c("IUDSNPY", "IUDMNPY", "IUDLNPY"))` has them for 5, 10 and 20 years. `boe_curve()` has zero-coupon yields at every maturity, which are not the same: 4.31% against 4.01% at 20 years on 2 January 2024 |
 | `boe_cache_info()` | `list.files(tools::R_user_dir("boe", "cache"))` |
 
 One column for each maturity:

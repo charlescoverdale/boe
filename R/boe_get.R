@@ -5,9 +5,12 @@ BOE_FIRST_DATE <- as.Date("1963-01-01")
 
 #' Get any series from the Bank of England's database
 #'
-#' Give one or more series codes and get their values. The other functions do
-#' this for the series people use most. Find the code of any other in the
+#' Give one or more series codes and get their values. [boe_series] has the codes behind
+#' the other functions. Find any other in the
 #' [Interactive Statistical Database](https://www.bankofengland.co.uk/boeapps/database/).
+#'
+#' On some days the database repeats the bond yields of an earlier day. [boe_series] says
+#' which.
 #'
 #' Each answer is saved and used again for 30 days, or for the number of hours
 #' in `options(boe.cache_ttl_h = )`. If `to` is in the last 180 days or later, the copy
@@ -37,7 +40,7 @@ BOE_FIRST_DATE <- as.Date("1963-01-01")
 #' try(boe_get(c("IUDBEDR", "IUDSOIA"), from = "2024-01-02", to = "2024-01-05"))
 #' options(op)
 #' }
-#' @seealso [boe_series] for the codes of the series people use most.
+#' @seealso [boe_series] for the codes behind the other functions.
 #' @export
 boe_get <- function(series_codes, from = "1963-01-01", to = Sys.Date(), cache = TRUE) {
   codes <- if (is.character(series_codes)) unique(toupper(trimws(series_codes)))
