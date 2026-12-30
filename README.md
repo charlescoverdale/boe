@@ -214,7 +214,7 @@ There are two longer guides: [UK yield curves](https://charlescoverdale.github.i
 ### Good to know
 
 - **Excel files.** `boe_curve()`, `boe_mpc_votes()` and `boe_mpr_forecasts()` need the readxl package
-- **Saved files.** Downloads are kept in `tools::R_user_dir("boe", "cache")`: a day for the latest curves, votes and forecasts, a day for figures from the last 90 days, and 30 days for the rest. `cache = FALSE` downloads again, and `options(boe.cache_dir = "path")` saves elsewhere
+- **Saved files.** Downloads are kept in `tools::R_user_dir("boe", "cache")`: a day for the latest curves, votes and forecasts, a day for figures from the last 180 days, and 30 days for the rest. `cache = FALSE` downloads again, and `options(boe.cache_dir = "path")` saves elsewhere
 - **When the site is down,** you get the saved copy and a warning with its date, or an error if there is none. A database request that runs to today is new each day, so give a fixed `to` if you want to fall back on a copy
 - **When the Bank changes a file,** you get an error that names the sheet or label that has gone. Please [report it](https://github.com/charlescoverdale/boe/issues)
 - **Yield curves** are continuously compounded, and "inflation" there means the Retail Prices Index. From the curve for 18 December 2026 the Bank uses prices from other suppliers. It publishes no curves over Christmas and New Year, and fills them in during January

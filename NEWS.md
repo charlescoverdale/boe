@@ -4,7 +4,7 @@
 
 * `boe_get()`, and the functions that use it, kept every answer for 30 days. With a last
   date such as the end of this year, figures that came out in those 30 days were missing
-  and nothing said so. A request that ends in the last 90 days or later is now kept for
+  and nothing said so. A request that ends in the last 180 days or later is now kept for
   one day.
 * The help says that some reports give the central projection a second time among the
   scenarios, and warns about long maturities in the 1970s.

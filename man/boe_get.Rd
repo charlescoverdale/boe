@@ -35,7 +35,7 @@ this for the series people use most. Find the code of any other in the
 }
 \details{
 Each answer is saved and used again for 30 days, or for the number of hours
-in \code{options(boe.cache_ttl_h = )}. If \code{to} is in the last 90 days or later, the copy
+in \code{options(boe.cache_ttl_h = )}. If \code{to} is in the last 180 days or later, the copy
 is used for a day, because new figures may still come out for that range.
 }
 \examples{
