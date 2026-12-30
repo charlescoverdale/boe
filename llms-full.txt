@@ -391,7 +391,7 @@ A data frame with one row for each report, quarter, series and scenario:
 - `horizon`: The quarter, such as `"2026 Q1"`.
 - `horizon_date`: First day of the quarter.
 - `series`: The series.
-- `scenario`: Name of the scenario, or `NA` for the central projection.
+- `scenario`: Name of the scenario, or `NA` for the central projection. Some reports give the central projection again among the scenarios, as `"Memo: central projection"`.
 - `value`: Per cent, except that `gdp_level` is an index (2008 = 100) and `energy_prices` is the percentage points that energy adds to CPI inflation. Inflation, growth, earnings and export prices are changes on a year earlier. `output_gap` is per cent of potential GDP, and negative when output is below it.
 - `projection`: `TRUE` for a projection, `FALSE` for past data.
 

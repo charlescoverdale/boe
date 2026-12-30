@@ -32,7 +32,9 @@ A data frame with one row for each report, quarter, series and scenario:
 \item{horizon}{The quarter, such as \code{"2026 Q1"}.}
 \item{horizon_date}{First day of the quarter.}
 \item{series}{The series.}
-\item{scenario}{Name of the scenario, or \code{NA} for the central projection.}
+\item{scenario}{Name of the scenario, or \code{NA} for the central projection. Some
+reports give the central projection again among the scenarios, as
+\code{"Memo: central projection"}.}
 \item{value}{Per cent, except that \code{gdp_level} is an index (2008 = 100) and
 \code{energy_prices} is the percentage points that energy adds to CPI inflation.
 Inflation, growth, earnings and export prices are changes on a year earlier.

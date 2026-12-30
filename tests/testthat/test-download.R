@@ -89,3 +89,21 @@ test_that("clearing the cache leaves other files in the folder alone", {
   expect_equal(quiet(clear_cache()), length(ours))
   expect_setequal(list.files(dir), own)
 })
+
+test_that("a range that can still get new figures is asked for again after a day", {
+  dir <- local_cache()
+  ask <- function(to) quiet(boe_get("IUDBEDR", "2024-01-01", to))
+  recent <- list(Sys.Date() - 30, as.Date(paste0(format(Sys.Date(), "%Y"), "-12-31")) + 365)
+  for (to in recent) {
+    local_bank(list(IUDBEDR = c("DATE,IUDBEDR", "02 Jan 2024,5.25")))
+    expect_equal(nrow(ask(to)), 1L)
+    age_files(dir, days = 2)
+    local_bank(list(IUDBEDR = c("DATE,IUDBEDR", "02 Jan 2024,5.25", "03 Jan 2024,5.25")))
+    expect_equal(nrow(ask(to)), 2L)
+  }
+  local_bank(list(IUDBEDR = c("DATE,IUDBEDR", "02 Jan 2024,5.25")))
+  expect_equal(nrow(ask("2024-01-05")), 1L)
+  age_files(dir, days = 2)
+  local_bank_down()
+  expect_no_warning(ask("2024-01-05"))
+})

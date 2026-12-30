@@ -72,6 +72,9 @@ maturity, and a forward rate is the rate at that point. So the average rate
 between years \code{a} and \code{b} is \code{(b * spot_b - a * spot_a) / (b - a)}, from spot
 rates.
 
+Be careful with long maturities in the 1970s. At the end of December 1974 the Bank's
+nominal forward rate climbs from 21 per cent at ten years to 37 at 24.
+
 From the curve for 18 December 2026 the Bank uses prices from other suppliers. The
 method is the same, and in its tests the nominal and OIS curves moved by 0.5 to 2
 basis points on average. It publishes no curves over Christmas and New Year, and

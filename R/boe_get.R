@@ -10,7 +10,8 @@ BOE_FIRST_DATE <- as.Date("1963-01-01")
 #' [Interactive Statistical Database](https://www.bankofengland.co.uk/boeapps/database/).
 #'
 #' Each answer is saved and used again for 30 days, or for the number of hours
-#' in `options(boe.cache_ttl_h = )`. A request that runs to today is new each day.
+#' in `options(boe.cache_ttl_h = )`. If `to` is in the last 90 days or later, the copy
+#' is used for a day, because new figures may still come out for that range.
 #'
 #' @param series_codes One or more series codes, such as `"IUDBEDR"`. At most 300.
 #' @param from,to First and last date, as a `Date` or as text with the year first
@@ -64,8 +65,10 @@ boe_get <- function(series_codes, from = "1963-01-01", to = Sys.Date(), cache = 
     "&Datefrom=", database_date(from), "&Dateto=", database_date(to),
     "&SeriesCodes=", paste(codes, collapse = ",")
   )
+  # Monthly figures come out up to two months late, and a copy lasts at most a month
+  settled <- to < Sys.Date() - 90
   path <- boe_download(url, paste0("iadb-", md5(url), ".csv"),
-                       max_age_h = getOption("boe.cache_ttl_h", default = 720),
+                       max_age_h = getOption("boe.cache_ttl_h", default = if (settled) 720 else 24),
                        cache = cache, check = check_csv)
   out  <- read_csv(path)
 

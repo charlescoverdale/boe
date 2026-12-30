@@ -94,7 +94,9 @@ MPR_NO_CENTRAL      <- as.Date("2026-04-01")  # reports with scenarios only
 #'     \item{horizon}{The quarter, such as `"2026 Q1"`.}
 #'     \item{horizon_date}{First day of the quarter.}
 #'     \item{series}{The series.}
-#'     \item{scenario}{Name of the scenario, or `NA` for the central projection.}
+#'     \item{scenario}{Name of the scenario, or `NA` for the central projection. Some
+#'       reports give the central projection again among the scenarios, as
+#'       `"Memo: central projection"`.}
 #'     \item{value}{Per cent, except that `gdp_level` is an index (2008 = 100) and
 #'       `energy_prices` is the percentage points that energy adds to CPI inflation.
 #'       Inflation, growth, earnings and export prices are changes on a year earlier.
