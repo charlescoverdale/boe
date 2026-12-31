@@ -22,6 +22,31 @@ test_that("every exchange rate is foreign currency for one pound", {
   expect_equal(x$date, as.Date("2026-12-23"))
 })
 
+test_that("the line on top names the series behind the rows, also after a filter", {
+  local_cache()
+  local_bank(list(
+    "XUDLUSS,XUDLERS,XUDLBK27" = c("DATE,XUDLUSS,XUDLERS,XUDLBK27,XUDLBK35", "23 Dec 2026,1.2,1.1,22,343"),
+    "XUDLBK27,XUDLUSS" = c("DATE,XUDLBK27,XUDLUSS", "23 Dec 2026,22,1.2"),
+    "LPMVZRI,LPMVZRK" = c("DATE,LPMVZRI,LPMVZRK", "30 Apr 1993,3,2")
+  ))
+  series <- function(x) sub("^.*series \\[(.*)\\].*$", "\\1", capture.output(print(x))[1L])
+  day <- "2026-12-23"
+  x <- quiet(boe_exchange_rate(c("USD", "EUR", "CZK", "HUF"), day, day))
+  expect_identical(series(x), "XUDLUSS,XUDLERS,XUDLBK27,XUDLBK35")
+  expect_identical(series(x[x$currency == "EUR", ]), "XUDLERS")
+  expect_identical(series(x[x$currency == "USD", ]), "XUDLUSS")
+  # The koruna's rate for a pound is made from two series
+  expect_identical(series(x[x$currency == "CZK", ]), "XUDLBK27,XUDLUSS")
+  expect_identical(series(rbind(x[x$currency == "EUR", ], x[x$currency == "CZK", ])), "XUDLERS,XUDLBK27,XUDLUSS")
+  expect_identical(series(quiet(boe_exchange_rate("CZK", day, day))), "XUDLBK27,XUDLUSS")
+
+  x <- quiet(boe_consumer_credit(c("total", "other"), to = "1993-12-31", include_student_loans = TRUE))
+  codes <- attr(x, "boe_query")$series_codes
+  expect_identical(names(codes), c("total", "other"))
+  expect_identical(series(x), paste(codes, collapse = ","))
+  expect_identical(series(x[x$type == "other", ]), codes[["other"]])
+})
+
 test_that("gaps between series are left out and nothing else is", {
   local_cache()
   local_bank(list(SeriesCodes = c("DATE,AAA,BBB", "31 Jan 2024,1.5,", "29 Feb 2024,n/a,7")))

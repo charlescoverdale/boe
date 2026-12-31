@@ -81,7 +81,9 @@ YIELD_OIS_EARLY <- "2009 to 2015"
 #' @param curve One of the names in the table.
 #' @param measure `"spot"` or `"forward"`.
 #' @param segment `"standard"` or `"short"`.
-#' @param frequency `"daily"`, or `"monthly"` for the end of each month.
+#' @param frequency `"daily"`, or `"monthly"` for the end of each month. The Bank dates
+#'   these by the last day of the month until May 2024, even at a weekend, and by the last
+#'   working day since. So use the month, not the date, to match them with daily figures.
 #' @param from,to First and last date, as a `Date` or as text with the year first
 #'   (`"2020-01-31"`), or `NULL`.
 #' @param cache `TRUE` uses a saved copy if there is a recent one. `FALSE` downloads

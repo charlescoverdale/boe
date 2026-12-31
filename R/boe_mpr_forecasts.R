@@ -73,8 +73,9 @@ MPR_NO_CENTRAL      <- as.Date("2026-04-01")  # reports with scenarios only
 #' path for Bank Rate is in the workbooks of later reports: leave out `month` and `year`
 #' to get it.
 #'
-#' Each path starts with years of past data, except Bank Rate. `projection` tells them apart: it is
-#' `TRUE` from the quarter of the report on, or from one quarter earlier for GDP and
+#' Each path starts with past data, except Bank Rate. The first report with a series has
+#' none, and each later one has about a quarter more, so recent reports have many years.
+#' `projection` tells them apart: it is `TRUE` from the quarter of the report on, or from one quarter earlier for GDP and
 #' unemployment, whose data come out later. That is how the Bank shades its workbook.
 #'
 #' Reports before November 2025 have no databank of their own. Their projections are
@@ -182,7 +183,7 @@ boe_mpr_forecasts <- function(series = c("cpi_inflation", "gdp_growth", "gdp_lev
   out <- out[order(out$date, out$horizon_date, out$series, out$scenario, method = "radix"),
              c("date", "horizon", "horizon_date", "series", "scenario", "value", "projection")]
   new_boe_tbl(out, source$path, function_name = "boe_mpr_forecasts",
-              series_codes = paste0("MPR_", toupper(unique(out$series))),
+              series_codes = stats::setNames(paste0("MPR_", toupper(unique(out$series))), unique(out$series)),
               from = min(out$date), to = max(out$date), frequency = "quarterly",
               vintage = month_year(report), databank = month_year(source$report))
 }

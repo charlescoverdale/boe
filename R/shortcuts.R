@@ -18,6 +18,7 @@ shortcut <- function(helper, options, value, from, to, cache, label = NULL) {
   if (is.null(label)) out$label <- NULL
   source <- attr(x, "boe_query")
   source$function_name <- helper
+  source$series_codes  <- if (is.null(label)) rows$code else stats::setNames(rows$code, rows$option)
   source$frequency     <- rows$frequency[[1L]]
   rownames(out) <- NULL
   structure(out, boe_query = source, class = class(x))
@@ -120,6 +121,10 @@ boe_exchange_rate <- function(currency = "USD", from = "1975-01-02", to = Sys.Da
     out$rate[cross] <- out$rate[cross] * usd$rate[match(out$date[cross], usd$date)]
     out   <- out[out$currency %in% currency & !is.na(out$rate), ]
     rownames(out) <- NULL
+    # Those rates use the dollar's series too
+    codes <- attr(out, "boe_query")$series_codes
+    codes <- c(codes, stats::setNames(rep(codes[["USD"]], length(per_usd)), per_usd))
+    attr(out, "boe_query")$series_codes <- codes[names(codes) %in% currency]
   }
   out
 }
@@ -244,6 +249,8 @@ boe_consumer_credit <- function(type = c("total", "credit_card", "other"),
   check_flag(include_student_loans, "include_student_loans")
   if (include_student_loans) type <- sub("^(total|other)$", "\\1 with student loans", type)
   out <- shortcut("boe_consumer_credit", type, "amount_gbp_m", from, to, cache, label = "type")
-  out$type <- sub(" with student loans", "", out$type, fixed = TRUE)
+  short <- function(x) sub(" with student loans", "", x, fixed = TRUE)
+  out$type <- short(out$type)
+  names(attr(out, "boe_query")$series_codes) <- short(names(attr(out, "boe_query")$series_codes))
   out
 }

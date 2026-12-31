@@ -93,7 +93,7 @@ Banks trade on that question every day, in overnight index swaps. The Bank turns
 path <- boe_curve("ois", "forward", segment = "short")
 path <- path[path$date == max(path$date), ]
 path[path$maturity_years %in% c(0.5, 1, 2, 3, 5), ]
-#> # BoE [boe_curve]: 1 series [AS_OIS_FORWARD_SHORT] · 5 obs · 2026-12-01 to 2026-12-17 · freq=daily
+#> # BoE [boe_curve]: 1 series [AS_OIS_FORWARD_SHORT] · 5 obs · 2026-12-17 · freq=daily
 #>           date maturity_years rate_pct
 #> 726 2026-12-17            0.5 4.445133
 #> 732 2026-12-17            1.0 4.635423

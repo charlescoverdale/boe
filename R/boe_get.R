@@ -79,7 +79,8 @@ boe_get <- function(series_codes, from = "1963-01-01", to = Sys.Date(), cache = 
   if (length(empty) > 0L) {
     cli::cli_warn("The Bank of England has no data from {from} to {to} for {.val {empty}}.")
   }
-  new_boe_tbl(out, path, function_name = "boe_get", series_codes = codes, from = from, to = to)
+  new_boe_tbl(out, path, function_name = "boe_get",
+              series_codes = stats::setNames(codes, codes), from = from, to = to)
 }
 
 # "02/Jan/2024". Month names come from R's own list, not from format(), which

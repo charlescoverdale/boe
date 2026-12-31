@@ -68,8 +68,9 @@ scenarios and no central projection, so asking for it gives its scenarios alone.
 path for Bank Rate is in the workbooks of later reports: leave out \code{month} and \code{year}
 to get it.
 
-Each path starts with years of past data, except Bank Rate. \code{projection} tells them apart: it is
-\code{TRUE} from the quarter of the report on, or from one quarter earlier for GDP and
+Each path starts with past data, except Bank Rate. The first report with a series has
+none, and each later one has about a quarter more, so recent reports have many years.
+\code{projection} tells them apart: it is \code{TRUE} from the quarter of the report on, or from one quarter earlier for GDP and
 unemployment, whose data come out later. That is how the Bank shades its workbook.
 
 Reports before November 2025 have no databank of their own. Their projections are

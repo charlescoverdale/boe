@@ -25,7 +25,9 @@ boe_curve(
 
 \item{segment}{\code{"standard"} or \code{"short"}.}
 
-\item{frequency}{\code{"daily"}, or \code{"monthly"} for the end of each month.}
+\item{frequency}{\code{"daily"}, or \code{"monthly"} for the end of each month. The Bank dates
+these by the last day of the month until May 2024, even at a weekend, and by the last
+working day since. So use the month, not the date, to match them with daily figures.}
 
 \item{from, to}{First and last date, as a \code{Date} or as text with the year first
 (\code{"2020-01-31"}), or \code{NULL}.}

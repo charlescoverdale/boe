@@ -6,6 +6,16 @@
 Bank Rate was labelled Bank Rate, with its dates. The heading now names both series and
 covers the dates of both. With rows from elsewhere the result is a plain data frame.
 
+The heading now gives the series and dates of the rows below it. After a filter or `tail()`
+it still gave all that was asked for. `attr(x, "boe_query")` keeps the request.
+
+## Help pages
+
+* `boe_curve()`: month-ends are dated by the last day of the month until May 2024 and by the
+  last working day since, as the Bank has them. For government bonds, 171 of the 575
+  since 1979 are not days of the daily curve.
+* `boe_mpr_forecasts()`: the first reports have little or no past data, not years of it.
+
 ## Corrections from the last check
 
 * `boe_get()`, and the functions that use it, kept every answer for 30 days. With a last

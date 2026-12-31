@@ -115,7 +115,7 @@ boe_curve(
 - `curve`: One of the names in the table.
 - `measure`: `"spot"` or `"forward"`.
 - `segment`: `"standard"` or `"short"`.
-- `frequency`: `"daily"`, or `"monthly"` for the end of each month.
+- `frequency`: `"daily"`, or `"monthly"` for the end of each month. The Bank dates these by the last day of the month until May 2024, even at a weekend, and by the last working day since. So use the month, not the date, to match them with daily figures.
 - `from, to`: First and last date, as a `Date` or as text with the year first (`"2020-01-31"`), or `NULL`.
 - `cache`: `TRUE` uses a saved copy if there is a recent one. `FALSE` downloads again.
 - `cache_ttl_h`: How many hours a saved copy counts as recent. `NULL` means 24 for the current month and 720 (30 days) for the history.
