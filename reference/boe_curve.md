@@ -39,7 +39,10 @@ boe_curve(
 
 - frequency:
 
-  `"daily"`, or `"monthly"` for the end of each month.
+  `"daily"`, or `"monthly"` for the end of each month. The Bank dates
+  these by the last day of the month until May 2024, even at a weekend,
+  and by the last working day since. So use the month, not the date, to
+  match them with daily figures.
 
 - from, to:
 
@@ -127,7 +130,7 @@ op <- options(boe.cache_dir = tempdir())
 # The path of the overnight rate that markets price in, month by month
 try(head(boe_curve("ois", "forward", "short")))
 #> Downloading from the Bank of England.
-#> # BoE [boe_curve]: 1 series [AS_OIS_FORWARD_SHORT] · 6 obs · 2026-12-01 to 2026-12-17 · freq=daily
+#> # BoE [boe_curve]: 1 series [AS_OIS_FORWARD_SHORT] · 6 obs · 2026-12-01 · freq=daily
 #>         date maturity_years rate_pct
 #> 1 2026-12-01     0.08333333 4.160965
 #> 2 2026-12-01     0.16666667 4.264148

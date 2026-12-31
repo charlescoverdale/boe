@@ -83,7 +83,9 @@ Anderson and Sleath (2001).</p>
 
 
 <dt id="arg-frequency">frequency<a class="anchor" aria-label="anchor" href="#arg-frequency"></a></dt>
-<dd><p><code>"daily"</code>, or <code>"monthly"</code> for the end of each month.</p></dd>
+<dd><p><code>"daily"</code>, or <code>"monthly"</code> for the end of each month. The Bank dates
+these by the last day of the month until May 2024, even at a weekend, and by the last
+working day since. So use the month, not the date, to match them with daily figures.</p></dd>
 
 
 <dt id="arg-from-to">from, to<a class="anchor" aria-label="anchor" href="#arg-from-to"></a></dt>
@@ -153,7 +155,7 @@ curves. Bank of England Working Paper 126.
 <span class="r-in"><span><span class="co"># The path of the overnight rate that markets price in, month by month</span></span></span>
 <span class="r-in"><span><span class="kw"><a href="https://rdrr.io/r/base/try.html" class="external-link">try</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="fu">boe_curve</span><span class="op">(</span><span class="st">"ois"</span>, <span class="st">"forward"</span>, <span class="st">"short"</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span></span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> Downloading from the Bank of England.</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> # BoE [boe_curve]: 1 series [AS_OIS_FORWARD_SHORT] · 6 obs · 2026-12-01 to 2026-12-17 · freq=daily</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> # BoE [boe_curve]: 1 series [AS_OIS_FORWARD_SHORT] · 6 obs · 2026-12-01 · freq=daily</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>         date maturity_years rate_pct</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 1 2026-12-01     0.08333333 4.160965</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 2 2026-12-01     0.16666667 4.264148</span>

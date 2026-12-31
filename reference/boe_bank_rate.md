@@ -53,7 +53,7 @@ Other interest rates:
 op <- options(boe.cache_dir = tempdir())
 try(boe_bank_rate(from = "2024-07-01", to = "2024-12-31", frequency = "monthly"))
 #> Downloading from the Bank of England.
-#> # BoE [boe_bank_rate]: 1 series [IUMABEDR] · 6 obs · 2024-07-01 to 2024-12-31 · freq=monthly
+#> # BoE [boe_bank_rate]: 1 series [IUMABEDR] · 6 obs · 2024-07-31 to 2024-12-31 · freq=monthly
 #>         date rate_pct
 #> 1 2024-07-31   5.2500
 #> 2 2024-08-31   5.0000

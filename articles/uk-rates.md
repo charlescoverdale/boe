@@ -31,7 +31,7 @@ curve <- curve[curve$maturity_years <= 25, ]
 
 ten <- curve[curve$maturity_years == 10, ]
 ten[c(which.max(ten$rate_pct), which.min(ten$rate_pct)), ]
-#> # BoE [boe_curve]: 1 series [AS_NOMINAL_SPOT] · 2 obs · 1979-01-31 to 2026-11-30 · freq=monthly
+#> # BoE [boe_curve]: 1 series [AS_NOMINAL_SPOT] · 2 obs · 1981-09-30 to 2020-07-31 · freq=monthly
 #>             date maturity_years   rate_pct
 #> 1253  1981-09-30             10 15.4421070
 #> 24673 2020-07-31             10  0.1252194
@@ -147,7 +147,7 @@ bank <- boe_bank_rate(from = "2015-01-01")
 
 fixed <- mort[mort$type == "2yr_fixed", ]
 fixed[fixed$date >= as.Date("2022-08-01") & fixed$date <= as.Date("2022-11-30"), ]
-#> # BoE [boe_mortgage_rates]: 2 series [IUMBV34,IUMTLMV] · 4 obs · 2015-01-01 to 2026-12-29 · freq=monthly
+#> # BoE [boe_mortgage_rates]: 1 series [IUMBV34] · 4 obs · 2022-08-31 to 2022-11-30 · freq=monthly
 #>          date      type rate_pct
 #> 92 2022-08-31 2yr_fixed     3.60
 #> 93 2022-09-30 2yr_fixed     4.17

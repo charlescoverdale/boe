@@ -42,7 +42,15 @@
 <div class="section level3">
 <h3 id="headings-of-stacked-tables-development-version">Headings of stacked tables<a class="anchor" aria-label="anchor" href="#headings-of-stacked-tables-development-version"></a></h3>
 <p><code><a href="https://rdrr.io/r/base/cbind.html" class="external-link">rbind()</a></code> of two tables kept only the first one’s heading, so the ten-year yield under Bank Rate was labelled Bank Rate, with its dates. The heading now names both series and covers the dates of both. With rows from elsewhere the result is a plain data frame.</p>
+<p>The heading now gives the series and dates of the rows below it. After a filter or <code><a href="https://rdrr.io/r/utils/head.html" class="external-link">tail()</a></code> it still gave all that was asked for. <code>attr(x, "boe_query")</code> keeps the request.</p>
 </div>
+<div class="section level3">
+<h3 id="help-pages-development-version">Help pages<a class="anchor" aria-label="anchor" href="#help-pages-development-version"></a></h3>
+<ul><li>
+<code><a href="../reference/boe_curve.html">boe_curve()</a></code>: month-ends are dated by the last day of the month until May 2024 and by the last working day since, as the Bank has them. For government bonds, 171 of the 575 since 1979 are not days of the daily curve.</li>
+<li>
+<code><a href="../reference/boe_mpr_forecasts.html">boe_mpr_forecasts()</a></code>: the first reports have little or no past data, not years of it.</li>
+</ul></div>
 <div class="section level3">
 <h3 id="corrections-from-the-last-check-development-version">Corrections from the last check<a class="anchor" aria-label="anchor" href="#corrections-from-the-last-check-development-version"></a></h3>
 <ul><li>

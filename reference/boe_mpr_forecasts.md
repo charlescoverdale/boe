@@ -102,10 +102,12 @@ and no central projection, so asking for it gives its scenarios alone.
 Its path for Bank Rate is in the workbooks of later reports: leave out
 `month` and `year` to get it.
 
-Each path starts with years of past data, except Bank Rate. `projection`
-tells them apart: it is `TRUE` from the quarter of the report on, or
-from one quarter earlier for GDP and unemployment, whose data come out
-later. That is how the Bank shades its workbook.
+Each path starts with past data, except Bank Rate. The first report with
+a series has none, and each later one has about a quarter more, so
+recent reports have many years. `projection` tells them apart: it is
+`TRUE` from the quarter of the report on, or from one quarter earlier
+for GDP and unemployment, whose data come out later. That is how the
+Bank shades its workbook.
 
 Reports before November 2025 have no databank of their own. Their
 projections are read from the newest one, which keeps those of every
@@ -127,9 +129,9 @@ try({
   subset(cpi, date == max(date) & projection & is.na(scenario))
 })
 #> Downloading from the Bank of England.
+#> Downloading from the Bank of England.
 #> Waiting 2s for throttling delay ■■■■■■■■■■■■■■■                 
 #> Waiting 2s for throttling delay ■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■  
-#> Downloading from the Bank of England.
 #>            date horizon horizon_date        series scenario value projection
 #> 5616 2026-11-01 2026 Q4   2026-10-01 cpi_inflation     <NA>   3.8       TRUE
 #> 5620 2026-11-01 2027 Q1   2027-01-01 cpi_inflation     <NA>   4.4       TRUE

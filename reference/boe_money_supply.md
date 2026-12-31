@@ -58,7 +58,7 @@ Other credit and money:
 op <- options(boe.cache_dir = tempdir())
 try(boe_money_supply(from = "2024-01-01", to = "2024-06-30"))
 #> Downloading from the Bank of England.
-#> # BoE [boe_money_supply]: 1 series [LPMAUYN] · 6 obs · 2024-01-01 to 2024-06-30 · freq=monthly
+#> # BoE [boe_money_supply]: 1 series [LPMAUYN] · 6 obs · 2024-01-31 to 2024-06-30 · freq=monthly
 #>         date amount_gbp_m
 #> 1 2024-01-31      3001625
 #> 2 2024-02-29      3012179
